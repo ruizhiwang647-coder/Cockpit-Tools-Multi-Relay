@@ -465,6 +465,7 @@ codex mcp add cockpit-tools -- "/绝对路径/cockpit-cli" mcp
 
 ## 致谢
 
+- 本项目以 [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10) 作为参考进行开发，并在此基础上修改和扩展。感谢 jlcodes99 及原项目贡献者的开源工作，来源与许可信息见 [NOTICE.md](NOTICE.md)。
 - Antigravity 账号切号逻辑参考：[Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)
 - Codex API 服务集成 CLIProxyAPI，Codex Live WebRTC/sideband、Responses WebSocket 状态安全、canonical token accounting v2、Multi-Agent V2 兼容、Grok CLI 账号与 OAuth、Grok `apply_patch` 协议兼容，以及账号池错误分类与状态恢复边界参考其开源实现：[router-for-me/CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)（MIT）
 - Codex、Claude CLI 与 Claude Desktop Gateway 第三方供应商预设、模型映射，以及从会话 JSONL 汇总真实用量的方向参考：[CC Switch](https://github.com/farion1231/cc-switch)
@@ -486,6 +487,8 @@ codex mcp add cockpit-tools -- "/绝对路径/cockpit-cli" mcp
 ---
 
 ## 免责声明
+
+本项目以 [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10) 作为参考进行开发，是经修改和扩展的社区版本，与原项目作者及维护者无隶属或官方背书关系。原项目及其贡献者的署名与许可信息见 [NOTICE.md](NOTICE.md)。
 
 本项目仅供个人学习和研究使用。使用本项目即表示您同意：
 

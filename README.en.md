@@ -468,6 +468,7 @@ Select **Export skill** to save `SKILL.md`, or run `cockpit-cli skill` to get th
 
 ## Acknowledgments
 
+- This project was developed with [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10) as a reference, and modifies and extends that project. Thanks to jlcodes99 and the original contributors. See [NOTICE.md](NOTICE.md) for provenance and license information.
 - Antigravity account switching logic references: [Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)
 - The Codex API service integrates CLIProxyAPI. Codex Live WebRTC/sideband support, Responses WebSocket state safety, canonical token accounting v2, Multi-Agent V2 compatibility, Grok CLI accounts and OAuth, Grok `apply_patch` protocol compatibility, and account-pool error classification and recovery boundaries reference its open-source implementation: [router-for-me/CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) (MIT)
 - Third-party provider presets and model mapping for Codex, Claude CLI, and Claude Desktop Gateway, along with the approach to aggregating actual usage from session JSONL files, reference: [CC Switch](https://github.com/farion1231/cc-switch)
@@ -488,6 +489,8 @@ This project is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/lic
 ---
 
 ## Disclaimer
+
+This community edition was developed with [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10) as a reference and modifies and extends that project. It is not affiliated with or endorsed by the original author or maintainers. See [NOTICE.md](NOTICE.md) for attribution and license information.
 
 This project is for personal learning and research purposes only. By using this project, you agree to:
 
