@@ -1,0 +1,71 @@
+name: Build RelayShift Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_RELEASE_DEBUG: 0
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: . -> target
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run frontend tests
+        run: npm test
+      - name: Build Windows installer
+        run: node scripts/tauri.cjs build --ci --bundles nsis -- --locked
+      - name: Check packaged executable startup
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'target/release/cockpit-tools.exe'
+          if (!(Test-Path -LiteralPath $exe)) { throw 'Main executable missing' }
+          $env:COCKPIT_TOOLS_TEST_DATA_DIR = Join-Path $env:RUNNER_TEMP 'relayshift-startup-check'
+          $process = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 15
+          $process.Refresh()
+          if ($process.HasExited) { throw "Application exited with code $($process.ExitCode)" }
+          Stop-Process -Id $process.Id
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RelayShift-Windows
+          if-no-files-found: error
+          path: target/release/bundle/nsis/*-setup.exe
+      - name: Attach verified installer to draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $source = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $file = Join-Path $env:RUNNER_TEMP "RelayShift-$version-x64-setup.exe"
+          Copy-Item -LiteralPath $source.FullName -Destination $file
+          $archive = Join-Path $env:RUNNER_TEMP "RelayShift-$version-source.zip"
+          git archive --format=zip --prefix="RelayShift-$version/" --output=$archive HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive creation failed' }
+          $checksum = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
+          $lines = @($file, $archive) | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()
+            $hash + '  ' + [IO.Path]::GetFileName($_)
+          }
+          [IO.File]::WriteAllText($checksum, ($lines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
+          gh release upload "v$version" $file $archive $checksum --clobber --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw 'Release asset upload failed' }
