@@ -9,7 +9,7 @@ Google OAuth 已改为自行配置，相关变量与授权限制见说明。[Goo
 - 一键测试连接，查看响应耗时与错误信息，搜索和复制模型名称。
 - 集中管理 AI IDE 账号，保留多账号切换与多实例功能。
 
-本版已完成 Windows x64 安装与启动验证。macOS 提供打包源码与脚本。 [下载 v1.5.13](
+Windows x64 安装包通过 GitHub Actions 构建并进行启动检查。macOS 提供打包源码与脚本。 [下载 v1.5.13](
 
 [macOS 打包](BUILD-MACOS.md) · [项目来源与许可证](NOTICE.md)
 
@@ -374,7 +374,7 @@ Grok CLI 默认实例通常直接沿用官方 `~/.grok` 目录，启动时不设
 
 源码附件为 `RelayShift-1.5.13-source.zip`。在 Mac 上构建通用架构 DMG 的步骤见打包说明，本版 macOS 构建与启动验证待完成。[macOS 打包](BUILD-MACOS.md)
 
-Windows 安装和启动已验证，包括主程序 Common Controls v6 清单。若仍遇到 `0xc0000139`，请提交完整错误文字、Windows 版本和应用版本，便于定位缺失的入口点。
+Windows 主程序沿用已核对的 Common Controls v6 清单，本版发布构建包含启动检查。若仍遇到 `0xc0000139`，请提交完整错误文字、Windows 版本和应用版本，便于定位缺失的入口点。
 
 ---
 

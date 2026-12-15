@@ -26,8 +26,18 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: . -> target
+      - name: Test user OAuth configuration
+        shell: pwsh
+        run: |
+          $test = Join-Path $env:RUNNER_TEMP 'relayshift-oauth-config-test.exe'
+          rustc --edition=2021 --test crates/cockpit-core/src/modules/google_oauth_config.rs -o $test
+          if ($LASTEXITCODE -ne 0) { throw 'OAuth configuration test compilation failed' }
+          & $test
+          if ($LASTEXITCODE -ne 0) { throw 'OAuth configuration tests failed' }
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
+      - name: Check frontend types
+        run: npm run typecheck
       - name: Run frontend tests
         run: npm test
       - name: Build Windows installer

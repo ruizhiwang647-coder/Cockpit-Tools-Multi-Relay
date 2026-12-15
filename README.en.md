@@ -9,7 +9,7 @@ Google OAuth uses user-provided client credentials. [Google OAuth configuration]
 - Test connectivity, inspect latency and errors, and search or copy model names.
 - Manage AI IDE accounts with account switching and multi-instance support.
 
-Windows x64 installation and startup have been verified. macOS build source and a packaging script are included. [Download v1.5.13](
+Windows x64 packages are built and checked for startup through GitHub Actions. macOS build source and a packaging script are included. [Download v1.5.13](
 
 [Build for macOS](BUILD-MACOS.md) · [Attribution and license](NOTICE.md)
 
@@ -377,7 +377,7 @@ Download `RelayShift-1.5.13-x64-setup.exe` from this repository's Releases page 
 
 The source attachment is `RelayShift-1.5.13-source.zip`. Follow the macOS guide to build a universal DMG on a Mac. macOS builds and startup verification are pending. [Build for macOS](BUILD-MACOS.md)
 
-Windows installation and startup were verified, including the main executable's Common Controls v6 manifest. If `0xc0000139` persists, include the full error text, Windows version and application version in an issue.
+The Windows executable retains its verified Common Controls v6 manifest. The release build includes a startup check. If `0xc0000139` persists, include the full error text, Windows version and application version in an issue.
 
 ---
 
