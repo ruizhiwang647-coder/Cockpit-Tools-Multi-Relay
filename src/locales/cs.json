@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "Ukazatel kvóty",
     "desktopQuotaCapsuleRecommended": "Doporučeno",
     "desktopQuotaCapsuleTooltip": "Automaticky obnovuje kvótu v Cockpit čtením stavu z aktivní aplikace Antigravity bez spoléhání na automatické obnovení Cockpit. Funguje i při vypnutém „Automatickém obnovení kvóty“.",
-    "desktopQuotaCapsuleEnabledTooltip": "Funguje pouze tehdy, když je Antigravity spuštěna pomocí RelayShift.",
+    "desktopQuotaCapsuleEnabledTooltip": "Funguje pouze tehdy, když je Antigravity spuštěna pomocí Cockpit Tools Multi-Relay.",
     "restoreDesktopDefaults": "Obnovit výchozí nastavení klienta",
-    "desktopSettingsHint": "Rozložení a místní oprávnění se použijí při spuštění Antigravity z RelayShift.",
+    "desktopSettingsHint": "Rozložení a místní oprávnění se použijí při spuštění Antigravity z Cockpit Tools Multi-Relay.",
     "showCommonSettings": "Zobrazit běžná nastavení",
     "showCommonSettingsHint": "V přehledu účtů zobrazí jazyk aplikace, rozložení, oprávnění a kapsli kvóty.",
     "hideCommonSettings": "Zavřít běžná nastavení",
@@ -248,15 +248,15 @@
     "commonSettings": "Běžná nastavení",
     "automation": {
       "invalidPlatform": "Neznámá platforma účtu. Podporovaná ID zobrazíte příkazem cockpit-cli account platforms.",
-      "hostUnavailable": "Spusťte desktopovou aplikaci RelayShift s tímto adresářem dat a zkuste to znovu.",
-      "responseTimeout": "RelayShift nevrátil výsledek v časovém limitu. Před opakováním změny ověřte aktuální stav.",
+      "hostUnavailable": "Spusťte desktopovou aplikaci Cockpit Tools Multi-Relay s tímto adresářem dat a zkuste to znovu.",
+      "responseTimeout": "Cockpit Tools Multi-Relay nevrátil výsledek v časovém limitu. Před opakováním změny ověřte aktuální stav.",
       "versionMismatch": "CLI a desktopová aplikace používají různé verze automatizace účtů. Aktualizujte je společně.",
-      "hostFeatureUnavailable": "Pro tuto funkci aktualizujte aplikaci RelayShift.",
+      "hostFeatureUnavailable": "Pro tuto funkci aktualizujte aplikaci Cockpit Tools Multi-Relay.",
       "unauthorized": "Místní požadavek automatizace účtů se nepodařilo ověřit.",
       "invalidAccountId": "Zadejte ID účtu z vybrané platformy nebo seznamu členů služby API.",
       "accountNotFound": "Účet na vybrané platformě nebyl nalezen.",
-      "operationFailed": "RelayShift nemohl operaci dokončit. Podrobnosti najdete v protokolech aplikace.",
-      "appPathMissing": "Nastavte cestu ke klientu v RelayShift a zkuste účet přepnout znovu.",
+      "operationFailed": "Cockpit Tools Multi-Relay nemohl operaci dokončit. Podrobnosti najdete v protokolech aplikace.",
+      "appPathMissing": "Nastavte cestu ke klientu v Cockpit Tools Multi-Relay a zkuste účet přepnout znovu.",
       "appPathMissingAfterSwitch": "Účet byl přepnut. Před spuštěním nastavte cestu ke klientu.",
       "switchBusy": "Tento klient již přepíná účet. Počkejte na dokončení a zkuste to znovu.",
       "quotaUnsupported": "Tento typ účtu nepodporuje okamžitou obnovu kvóty tímto příkazem. Poslední uloženou kvótu zobrazíte bez --refresh.",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "Sdílený limit",
       "keyScope": "Tento klíč",
-      "upgradeRequired": "Aktualizujte RelayShift na počítači brány pro zobrazení statistik a historie požadavků.",
+      "upgradeRequired": "Aktualizujte Cockpit Tools Multi-Relay na počítači brány pro zobrazení statistik a historie požadavků.",
       "gatewayName": "Brána Cockpit",
       "accountingNote": "Zapsané platby se přepočtem cen nemění; odhady se mohou lišit. Rozpočty se obnovují podle UTC.",
       "preparing": "Historické statistiky se připravují na pozadí. Zkuste to později.",
@@ -366,7 +366,7 @@
       "waiting": "Čekání na záznamy využití chatu",
       "refreshFailed": "Kvótu se nepodařilo obnovit. Předchozí výsledky jsou zachovány. Zkuste to znovu.",
       "refreshPartial": "Některé kvóty se nepodařilo obnovit. Dostupné výsledky jsou zachovány.",
-      "hostUnavailable": "RelayShift není připojen. Obnovování je pozastaveno.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay není připojen. Obnovování je pozastaveno.",
       "refreshing": "Obnovování…",
       "recent": "Nedávné záznamy",
       "recentAccount": "Naposledy použitý účet",
@@ -852,7 +852,7 @@
       "desc": "Tato oblast je pevně umístěná vpravo nahoře na všech stránkách pro kampaně nebo brandové reklamy.",
       "action": "Zobrazit podrobnosti"
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "Sbalit",
     "confirmDelete": "Potvrdit smazání",
     "confirmDeleteTag": "Potvrdit smazání štítku",
@@ -1028,12 +1028,12 @@
   },
   "sponsors": {
     "pageTitle": "Sponzoři",
-    "pageDesc": "Děkujeme těmto sponzorům za podporu RelayShift.",
+    "pageDesc": "Děkujeme těmto sponzorům za podporu Cockpit Tools Multi-Relay.",
     "loading": "Načítání sponzorů...",
     "emptyTitle": "Zatím žádní sponzoři",
     "emptyDesc": "Vzdálený modul sponzorů je aktuálně vypnutý.",
     "listAriaLabel": "Seznam sponzorů",
-    "defaultDescription": "Děkujeme za podporu RelayShift.",
+    "defaultDescription": "Děkujeme za podporu Cockpit Tools Multi-Relay.",
     "openSponsor": "Otevřít"
   },
   "platformLayout": {
@@ -1284,12 +1284,12 @@
         "summary": "Modely bez předpony používají aktuální předplatné; modely s předponou jako cpa/gpt-5.6-sol jsou předávány do API třetích stran. Obojí závisí na místní službě směrování.",
         "rowSummary": "Modely bez předpony používají aktuální předplatné; modely s předponou jako cpa/gpt-5.6-sol jsou předávány do API třetích stran. Obojí závisí na místní službě směrování.",
         "confirmEnableTitle": "Povolit směrování API třetích stran?",
-        "confirmEnableMessage": "Požadavky na modely Codex budou směrovány přes místní službu RelayShift. Pokud služba neběží, modely předplatného i modely třetích stran mohou být nedostupné.\n\nPovolit směrování?",
+        "confirmEnableMessage": "Požadavky na modely Codex budou směrovány přes místní službu Cockpit Tools Multi-Relay. Pokud služba neběží, modely předplatného i modely třetích stran mohou být nedostupné.\n\nPovolit směrování?",
         "confirmEnableAction": "Povolit",
         "confirmDisableTitle": "Zakázat směrování API třetích stran?",
         "confirmDisableMessage": "Jakmile tato změna vstoupí v platnost, místní brána se zastaví, obnoví se přímý přístup k oficiálnímu předplatnému a modely třetích stran nebudou k dispozici.\n\nZakázat směrování?",
         "confirmDisableAction": "Zakázat",
-        "modalTip": "Modely předplatného i modely třetích stran procházejí místní službou směrování. Ponechte RelayShift spuštěné na pozadí. Služba se automaticky obnoví a po opakovaných selháních se vrátí k oficiální konfiguraci.",
+        "modalTip": "Modely předplatného i modely třetích stran procházejí místní službou směrování. Ponechte Cockpit Tools Multi-Relay spuštěné na pozadí. Služba se automaticky obnoví a po opakovaných selháních se vrátí k oficiální konfiguraci.",
         "modelRequired": "Každá povolená trasa API musí obsahovat alespoň jeden model.",
         "runningSaveTitle": "Kdy má směrování vstoupit v platnost?",
         "runningSaveMessage": "Tato instance Codexu je spuštěna. Nahrazení místní služby nyní přeruší probíhající konverzaci.\n\nZvolte „Uložit a restartovat Codex“ pro okamžité použití, nebo „Uložit na později“ pro zachování aktuální relace.",
@@ -1447,7 +1447,7 @@
       "available": "Volné místo na disku {{size}}",
       "updated": "Čas kontroly {{date}}",
       "partial": "Kontrola nebyla dokončena. Zobrazeny jsou dosud změřené hodnoty.",
-      "host": "Data RelayShift",
+      "host": "Data Cockpit Tools Multi-Relay",
       "worktrees": "Pracovní stromy",
       "sessions": "Relace",
       "runtimes": "Běhová prostředí",
@@ -1475,7 +1475,7 @@
       "platform": "Platforma"
     },
     "title": "Nastavení aplikace",
-    "subtitle": "Přizpůsobte si prostředí RelayShift.",
+    "subtitle": "Přizpůsobte si prostředí Cockpit Tools Multi-Relay.",
     "tabs": {
       "general": "Obecné",
       "network": "Síť",
@@ -1548,8 +1548,8 @@
       "floatingCardShowNowAction": "Zobrazit plovoucí kartu",
       "dataDir": "Datový adresář",
       "dataDirDesc": "Umístění pro uložení účtů a konfiguračních souborů.",
-      "dataDirPending": "Po restartu načte RelayShift data z {{path}}.",
-      "dataDirPendingDefault": "Po restartu použije RelayShift výchozí adresář.",
+      "dataDirPending": "Po restartu načte Cockpit Tools Multi-Relay data z {{path}}.",
+      "dataDirPendingDefault": "Po restartu použije Cockpit Tools Multi-Relay výchozí adresář.",
       "dataDirEnvironment": "Při aktuálním spuštění se používá adresář určený proměnnou COCKPIT_TOOLS_DATA_DIR.",
       "topRightAdVisible": "Zobrazit horní promo",
       "topRightAdVisibleDesc": "Skryje horní promo pozici v aplikaci. Stránka sponzorů zůstane beze změny.",
@@ -1570,7 +1570,7 @@
       "codexSyncWsl": "Synchronizovat Codex do WSL",
       "codexSyncWslDesc": "Po přepnutí výchozího účtu Codex se auth.json a config.toml zapíší také do adresáře Codex ve WSL.",
       "codexAppUiInjection": "Kvóta API služby",
-      "codexAppUiInjectionDesc": "Dolní lišta vstupu v Codex připojeném ke službě API zobrazuje kvótu vybraného modelu (5hodinové a týdenní kvóty GPT, zůstatek DeepSeek nebo kvótu Grok), rychlost výstupu a úspěšnost mezipaměti aktuálního chatu. Dialog obsahuje kvóty, ukazatele chatu a statistiky služby API. Záznamy požadavků lze přepínat mezi aktuálním chatem a celou službou, načítat další nebo obnovovat. Pokud nelze ověřit vazbu na chat nebo platné měření času, příslušné ukazatele zobrazí —. RelayShift musí běžet na pozadí; aktualizace kvót vyžaduje připojení k síti.",
+      "codexAppUiInjectionDesc": "Dolní lišta vstupu v Codex připojeném ke službě API zobrazuje kvótu vybraného modelu (5hodinové a týdenní kvóty GPT, zůstatek DeepSeek nebo kvótu Grok), rychlost výstupu a úspěšnost mezipaměti aktuálního chatu. Dialog obsahuje kvóty, ukazatele chatu a statistiky služby API. Záznamy požadavků lze přepínat mezi aktuálním chatem a celou službou, načítat další nebo obnovovat. Pokud nelze ověřit vazbu na chat nebo platné měření času, příslušné ukazatele zobrazí —. Cockpit Tools Multi-Relay musí běžet na pozadí; aktualizace kvót vyžaduje připojení k síti.",
       "codexAppUiInjectionPoolLabel": "Účty",
       "codexAppUiInjectionWeeklyLabel": "Týden",
       "codexAppUiInjectionFiveHourLabel": "5 h",
@@ -1584,7 +1584,7 @@
       "vscodeAppPathPlaceholder": "Výchozí cesta",
       "vscodePathSelect": "Vybrat",
       "vscodePathReset": "Obnovit výchozí",
-      "antigravityAppPath": "Cesta k aplikaci RelayShift",
+      "antigravityAppPath": "Cesta k aplikaci Cockpit Tools Multi-Relay",
       "antigravityTitle": "Spuštění Antigravity IDE",
       "commonTitle": "Obecné",
       "antigravitySettingsTitle": "Nastavení Antigravity IDE",
@@ -1691,7 +1691,7 @@
       "sideNavLayoutClassic": "Klasické rozložení",
       "antigravityDualSwitchNoRestart": "Duální přepnutí bez restartu",
       "antigravityDualSwitchNoRestartDesc": "Při přepnutí účtu se v jednom kroku zapíší lokální data účtu a provede plynulé přepnutí rozšíření bez restartu Antigravity IDE.",
-      "appAutoLaunch": "Spustit RelayShift po přihlášení",
+      "appAutoLaunch": "Spustit Cockpit Tools Multi-Relay po přihlášení",
       "appAutoLaunchDesc": "Spustit po přihlášení. Při chybě PowerShell při startu Windows vypněte.",
       "startupWakeupDisabled": "Vypnuto",
       "startupWakeupImmediate": "Probudit okamžitě",
@@ -1839,7 +1839,7 @@
         "quotaCompatDesc": "Odesílání textu je dostupné ve službě API i v instancích s klíčem API propojeným s OAuth, které přepnul Cockpit. Limity poskytovatele a obrázků nadále platí. Přepínač platí pro ručně nastavené kombinace OAuth a externího API.",
         "configFailed": "Nepodařilo se načíst nebo uložit nastavení: {{error}}",
         "nativePredictions": "Nativní návrhy dalšího kroku (Tab)",
-        "nativePredictionsDesc": "Ve výchozím nastavení je zapnuto. Návrhy používají poskytovatele API a model z aktuální konverzace a zvyšují spotřebu API. Po změně nastavení restartujte dotčené instance Codexu a nechte RelayShift spuštěné."
+        "nativePredictionsDesc": "Ve výchozím nastavení je zapnuto. Návrhy používají poskytovatele API a model z aktuální konverzace a zvyšují spotřebu API. Po změně nastavení restartujte dotčené instance Codexu a nechte Cockpit Tools Multi-Relay spuštěné."
       },
       "timeDisplayMode": "Zobrazený čas",
       "timeDisplayModeDesc": "Čas na kartách a v seznamu účtů. Výchozí je čas přepnutí účtu",
@@ -1907,7 +1907,7 @@
       "proxyUrlRequired": "Když je globální proxy zapnutá, URL proxy nesmí být prázdná."
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "Profesionální řešení pro správu účtů",
       "author": "Autor",
       "wechat": "WeChat​",
@@ -2719,7 +2719,7 @@
       "fromExtension": "Import z pluginu",
       "syncBadge": "Synchronizovat účty pluginu Antigravity Cockpit",
       "fromLocalApp": "Import z aplikace",
-      "localAppDesc": "Načte přihlašovací účty z RelayShift klienta v tomto zařízení",
+      "localAppDesc": "Načte přihlašovací účty z Cockpit Tools Multi-Relay klienta v tomto zařízení",
       "toolsDescMigrate": "Migrace účtů z ~/.antigravity_tools/",
       "importingTools": "Importuji z Antigravity Tools...",
       "importingLocal": "Importuji lokální účet...",
@@ -3055,7 +3055,7 @@
     "stopApiServiceFailedContinue": "Služba API se neukončila korektně. Přesto pokračuje restart...",
     "skipThisVersion": "Přeskočit tuto verzi",
     "skipFailed": "Tuto aktualizaci se nepodařilo přeskočit: {{error}}",
-    "installFailedTranslocated": "Aplikace běží z umístění pouze pro čtení (macOS App Translocation), proto nelze aktualizaci nainstalovat. Ukončete RelayShift, ve Finderu ji přesuňte do složky Aplikace, znovu ji otevřete a aktualizaci zopakujte."
+    "installFailedTranslocated": "Aplikace běží z umístění pouze pro čtení (macOS App Translocation), proto nelze aktualizaci nainstalovat. Ukončete Cockpit Tools Multi-Relay, ve Finderu ji přesuňte do složky Aplikace, znovu ji otevřete a aktualizaci zopakujte."
   },
   "closeDialog": {
     "minimizeWindow": "Minimalizovat",
@@ -3565,11 +3565,11 @@
     },
     "exportFormat": {
       "label": "Formát exportu",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "Oficiální auth.json",
       "sub2api": "sub2api formát",
       "cpa": "cpa formát",
-      "agentIdentityCpaUnsupported": "Účty Agent Identity nelze exportovat ve formátu cpa. Použijte RelayShift nebo sub2api.",
+      "agentIdentityCpaUnsupported": "Účty Agent Identity nelze exportovat ve formátu cpa. Použijte Cockpit Tools Multi-Relay nebo sub2api.",
       "agentIdentityPrivateKeyNotice": "Export obsahuje soukromý klíč Agent Identity, který umožňuje obnovit účet na jiném zařízení. Chraňte jej jako heslo.",
       "buildFailed": "Export nelze vytvořit: vybrané účty obsahují nepodporovaný typ nebo neúplné přihlašovací údaje.",
       "downloadAll": "Stáhnout vše",
@@ -3653,8 +3653,8 @@
       "testAuthFailed": "Služba je dosažitelná, ale ověření selhalo: {{detail}}. Zkontrolujte klíč API služby nebo stav přihlášení účtu.",
       "testServiceUnavailable": "Služba je dosažitelná, ale momentálně není dostupná: {{detail}}. Zkontrolujte, zda je služba zapnutá, kolekce účtů není prázdná a účty jsou použitelné.",
       "gatewayErrors": {
-        "authUnavailable": "Momentálně není k dispozici žádný účet pro směrování. Účet může být v čekací lhůtě, bez ověření nebo omezený kvótou. Zkontrolujte jeho stav v API službě RelayShift.",
-        "authNotFound": "V kolekci účtů není nastaven žádný použitelný účet. Přidejte nebo aktivujte účet v API službě RelayShift.",
+        "authUnavailable": "Momentálně není k dispozici žádný účet pro směrování. Účet může být v čekací lhůtě, bez ověření nebo omezený kvótou. Zkontrolujte jeho stav v API službě Cockpit Tools Multi-Relay.",
+        "authNotFound": "V kolekci účtů není nastaven žádný použitelný účet. Přidejte nebo aktivujte účet v API službě Cockpit Tools Multi-Relay.",
         "accountConcurrencyExceeded": "Byl dosažen limit souběžných požadavků účtu. Zkuste to později.",
         "providerRetryAfter": "Poskytovatel požaduje přestávku. Zkuste to znovu za {{seconds}} sekund.",
         "audioInvalidRequest": "Neplatný zvukový požadavek: {{detail}}",
@@ -9063,7 +9063,7 @@
       "backToCurrent": "Zpět",
       "switchToThisAccount": "Přepnout",
       "openDetails": "Otevřít detail",
-      "openCockpitTools": "Otevřít RelayShift"
+      "openCockpitTools": "Otevřít Cockpit Tools Multi-Relay"
     },
     "empty": {
       "title": "Žádné účty",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "Exkluzivní relay",
-    "pageDesc": "Partnerská API služba pro uživatele RelayShift použitelná s účty Codex API Key.",
+    "pageDesc": "Partnerská API služba pro uživatele Cockpit Tools Multi-Relay použitelná s účty Codex API Key.",
     "loading": "Načítání relay...",
     "emptyTitle": "Relay vypnutý",
     "emptyDesc": "Vzdálená konfigurace exkluzivní relay nepovolila.",
@@ -9414,7 +9414,7 @@
       "title": "Použít klíč API",
       "family": "Skupina",
       "platform": "Aktuální systém",
-      "unsupportedGroup": "RelayShift zatím nemá šablonu nastavení klienta pro rozhraní APIKEY.FUN {{family}}. Klienta, který toto rozhraní podporuje, můžete nastavit ručně."
+      "unsupportedGroup": "Cockpit Tools Multi-Relay zatím nemá šablonu nastavení klienta pro rozhraní APIKEY.FUN {{family}}. Klienta, který toto rozhraní podporuje, můžete nastavit ručně."
     },
     "campaign": {
       "badge": "11.11",
@@ -9824,8 +9824,8 @@
     "desc": "Správa klíčů OpenCode Go/Zen a filtr podle tier."
   },
   "chatgptPlan": {
-    "callbackReceived": "Odpověď autorizace byla přijata. Vraťte se do RelayShift a zkontrolujte výsledek.",
-    "callbackFailed": "Odpověď je neplatná nebo autorizace nebyla dokončena. Vraťte se do RelayShift a zkuste to znovu.",
+    "callbackReceived": "Odpověď autorizace byla přijata. Vraťte se do Cockpit Tools Multi-Relay a zkontrolujte výsledek.",
+    "callbackFailed": "Odpověď je neplatná nebo autorizace nebyla dokončena. Vraťte se do Cockpit Tools Multi-Relay a zkuste to znovu.",
     "title": "Tarif ChatGPT",
     "description": "Samostatně povolte použití tarifu ChatGPT pro požadavky služby API.",
     "localStatsHint": "Počty požadavků a tokenů zahrnují pouze volání přes tuto službu API. Využití tarifu ověřte v ChatGPT.",
@@ -9834,7 +9834,7 @@
     "manage": "Spravovat",
     "manageTitle": "Správa přístupu k tarifu",
     "connectTitle": "Oficiální autorizace OpenAI",
-    "consent": "Povolte RelayShift používat váš tarif ChatGPT pro požadavky modelům. Využití a limity spravujete v nastavení ChatGPT.",
+    "consent": "Povolte Cockpit Tools Multi-Relay používat váš tarif ChatGPT pro požadavky modelům. Využití a limity spravujete v nastavení ChatGPT.",
     "credentialsHint": "Přihlašovací údaje tarifu se ukládají zvlášť na tomto zařízení a obnovuje je služba API. Stávající přihlášení Codex a přepínání účtů zůstávají beze změny.",
     "waiting": "Čekání na autorizaci v prohlížeči…",
     "reopen": "Znovu otevřít",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "Úplné nové prohledání",
-      "message": "Vymazat místní mezipaměť skenování RelayShift a znovu načíst všechny soubory relací Antigravity v režimu pouze pro čtení. Pokračovat?"
+      "message": "Vymazat místní mezipaměť skenování Cockpit Tools Multi-Relay a znovu načíst všechny soubory relací Antigravity v režimu pouze pro čtení. Pokračovat?"
     },
     "status": {
       "scanning": "Prohledávání databází relací Antigravity…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "Zatím nejsou zaznamenána žádná pozorování kvót",
-        "desc": "Obnovte účty Antigravity v RelayShift během používání IDE, aby bylo možné spárovat pokles kvóty s lokální spotřebou tokenů."
+        "desc": "Obnovte účty Antigravity v Cockpit Tools Multi-Relay během používání IDE, aby bylo možné spárovat pokles kvóty s lokální spotřebou tokenů."
       },
       "attribution": {
         "attributed": "Spotřeba tokenů je přiřazena jednotlivým účtům podle intervalů desktopových relací.",
@@ -10452,7 +10452,7 @@
       "statusOn": "Zapnuto",
       "statusOff": "Vypnuto",
       "connection": "Po vypnutí telemetrie se telefon může dál spárovat a komunikovat s počítačem v reálném čase.",
-      "launchScope": "Telemetrie platí pro výchozí instanci spuštěnou z RelayShift.",
+      "launchScope": "Telemetrie platí pro výchozí instanci spuštěnou z Cockpit Tools Multi-Relay.",
       "restartPending": "Nastavení uloženo. Změny telemetrie se projeví po restartu T3 Code.",
       "environmentBlocked": "Vypnuto proměnnou prostředí {{variable}}.",
       "policyBlocked": "Vypnuto zásadami systému.",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "Nepropojeno",
     "usagePending": "Čeká na synchronizaci",
-    "syncUnavailable": "Kvótu tunelů se nepodařilo synchronizovat. Spusťte T3 Code z RelayShift a přihlaste se k tomuto účtu.",
+    "syncUnavailable": "Kvótu tunelů se nepodařilo synchronizovat. Spusťte T3 Code z Cockpit Tools Multi-Relay a přihlaste se k tomuto účtu.",
     "pendingSyncIdentity": "Spusťte T3 Code pro synch.",
     "overview": {
       "setDefaultAccount": "Nastavit jako výchozí",

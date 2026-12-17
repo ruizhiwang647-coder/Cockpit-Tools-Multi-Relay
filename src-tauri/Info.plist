@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDisplayName</key>
-  <string>RelayShift</string>
+  <string>Cockpit Tools Multi-Relay</string>
   <key>CFBundleName</key>
-  <string>RelayShift</string>
+  <string>Cockpit Tools Multi-Relay</string>
   <key>LSRequiresCarbon</key>
   <false/>
   <key>LSUIElement</key>

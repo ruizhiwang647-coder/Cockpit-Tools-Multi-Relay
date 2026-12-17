@@ -1,4 +1,6 @@
-# RelayShift
+# Cockpit Tools Multi-Relay
+
+Salve e alterne livremente entre vários relays de API. O aplicativo não impõe um limite ao número de relays cadastrados.
 
 [Build for macOS](BUILD-MACOS.md) · [Attribution and license](NOTICE.md)
 
@@ -321,6 +323,7 @@ npm run tauri build
 
 ## Agradecimentos
 
+- Este projeto foi desenvolvido a partir do [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10). Agradecemos a jlcodes99 e aos colaboradores do projeto original. [Créditos e licença](NOTICE.md)
 - Lógica de troca de contas do Antigravity IDE baseada em: [Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)
 - Implementação do serviço Codex API desenvolvida com referência a: [router-for-me/CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)
 
@@ -339,6 +342,8 @@ Este projeto está licenciado sob a licença [CC BY-NC-SA 4.0](https://creativec
 ---
 
 ## Aviso Legal
+
+Esta edição comunitária foi desenvolvida a partir do [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10) e não tem vínculo oficial nem endosso dos responsáveis pelo projeto original.
 
 Este projeto destina-se exclusivamente a fins de aprendizagem e pesquisa pessoal. Ao utilizar este projeto, você concorda em:
 

@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "Chỉ báo hạn mức",
     "desktopQuotaCapsuleRecommended": "Đề xuất",
     "desktopQuotaCapsuleTooltip": "Tự động làm mới hạn ngạch trong Cockpit bằng cách đọc trạng thái từ ứng dụng Antigravity đang chạy mà không phụ thuộc vào tự động làm mới của Cockpit. Cũng hoạt động khi đã tắt \"Tự động làm mới hạn ngạch\".",
-    "desktopQuotaCapsuleEnabledTooltip": "Chỉ hoạt động khi Antigravity được khởi chạy bằng RelayShift.",
+    "desktopQuotaCapsuleEnabledTooltip": "Chỉ hoạt động khi Antigravity được khởi chạy bằng Cockpit Tools Multi-Relay.",
     "restoreDesktopDefaults": "Khôi phục mặc định của ứng dụng",
-    "desktopSettingsHint": "Bố cục và quyền cục bộ được áp dụng khi khởi chạy Antigravity từ RelayShift.",
+    "desktopSettingsHint": "Bố cục và quyền cục bộ được áp dụng khi khởi chạy Antigravity từ Cockpit Tools Multi-Relay.",
     "showCommonSettings": "Hiện cài đặt thường dùng",
     "showCommonSettingsHint": "Hiện ngôn ngữ, bố cục, quyền và chỉ báo hạn mức trong tổng quan tài khoản.",
     "hideCommonSettings": "Đóng cài đặt thường dùng",
@@ -248,15 +248,15 @@
     "commonSettings": "Cài đặt thường dùng",
     "automation": {
       "invalidPlatform": "Không nhận ra nền tảng tài khoản. Chạy cockpit-cli account platforms để xem các mã được hỗ trợ.",
-      "hostUnavailable": "Khởi động ứng dụng RelayShift với thư mục dữ liệu này rồi thử lại.",
-      "responseTimeout": "RelayShift không trả kết quả đúng hạn. Kiểm tra trạng thái hiện tại trước khi lặp lại thay đổi.",
+      "hostUnavailable": "Khởi động ứng dụng Cockpit Tools Multi-Relay với thư mục dữ liệu này rồi thử lại.",
+      "responseTimeout": "Cockpit Tools Multi-Relay không trả kết quả đúng hạn. Kiểm tra trạng thái hiện tại trước khi lặp lại thay đổi.",
       "versionMismatch": "CLI và ứng dụng máy tính dùng các phiên bản tự động hóa tài khoản khác nhau. Hãy cập nhật cả hai.",
-      "hostFeatureUnavailable": "Cập nhật ứng dụng RelayShift trên máy tính để dùng tính năng này.",
+      "hostFeatureUnavailable": "Cập nhật ứng dụng Cockpit Tools Multi-Relay trên máy tính để dùng tính năng này.",
       "unauthorized": "Không thể xác thực yêu cầu tự động hóa tài khoản cục bộ.",
       "invalidAccountId": "Nhập mã tài khoản từ nền tảng đã chọn hoặc danh sách thành viên dịch vụ API.",
       "accountNotFound": "Không tìm thấy tài khoản trên nền tảng đã chọn.",
-      "operationFailed": "RelayShift không thể hoàn tất thao tác. Hãy xem nhật ký ứng dụng.",
-      "appPathMissing": "Đặt đường dẫn ứng dụng khách trong RelayShift rồi thử chuyển tài khoản lại.",
+      "operationFailed": "Cockpit Tools Multi-Relay không thể hoàn tất thao tác. Hãy xem nhật ký ứng dụng.",
+      "appPathMissing": "Đặt đường dẫn ứng dụng khách trong Cockpit Tools Multi-Relay rồi thử chuyển tài khoản lại.",
       "appPathMissingAfterSwitch": "Đã chuyển tài khoản. Đặt đường dẫn ứng dụng khách trước khi khởi động.",
       "switchBusy": "Ứng dụng khách này đang chuyển tài khoản. Thử lại sau khi hoàn tất.",
       "quotaUnsupported": "Loại tài khoản này không thể làm mới hạn mức trực tiếp bằng lệnh này. Xem hạn mức đã lưu khi bỏ --refresh.",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "Hạn mức chung",
       "keyScope": "Khóa này",
-      "upgradeRequired": "Cập nhật RelayShift trên máy tính cổng để xem thống kê và lịch sử yêu cầu.",
+      "upgradeRequired": "Cập nhật Cockpit Tools Multi-Relay trên máy tính cổng để xem thống kê và lịch sử yêu cầu.",
       "gatewayName": "Cổng Cockpit",
       "accountingNote": "Khoản trừ đã ghi không đổi khi tính lại giá; ước tính có thể khác. Ngân sách đặt lại theo UTC.",
       "preparing": "Đang chuẩn bị thống kê lịch sử trong nền. Hãy thử lại sau.",
@@ -366,7 +366,7 @@
       "waiting": "Đang chờ bản ghi sử dụng cuộc trò chuyện",
       "refreshFailed": "Không thể làm mới hạn mức. Đã giữ lại kết quả trước. Vui lòng thử lại.",
       "refreshPartial": "Không thể làm mới hạn mức của một số tài khoản. Đã giữ lại kết quả hiện có.",
-      "hostUnavailable": "RelayShift chưa kết nối. Đã tạm dừng làm mới.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay chưa kết nối. Đã tạm dừng làm mới.",
       "refreshing": "Đang làm mới…",
       "recent": "Bản ghi gần đây",
       "recentAccount": "Tài khoản dùng gần nhất",
@@ -852,7 +852,7 @@
       "desc": "Khu vực này được cố định ở góc trên bên phải trên mọi trang, phù hợp cho chiến dịch hoặc quảng cáo thương hiệu.",
       "action": "Xem chi tiết"
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "Thu gọn",
     "confirmDelete": "Xác nhận xóa",
     "confirmDeleteTag": "Xác nhận xóa thẻ",
@@ -972,7 +972,7 @@
     "flowNoticePermission": "Đọc/ghi cục bộ & mã hóa: macOS đọc/ghi account_config và thông tin mã hóa trong Chuỗi khóa; Windows lưu và hoán đổi nguyên tử thư mục phiên %APPDATA%\\Gemini, giải mã Cookie bằng DPAPI sau khi đăng nhập để nhận diện tài khoản.",
     "flowNoticeNetwork": "Phạm vi mạng: OAuth, nhận diện tài khoản và truy vấn hạn mức chỉ kết nối trực tiếp tới máy chủ chính thức của Google / Gemini, không tải khóa hay Cookie lên bên thứ ba.",
     "sessionLoginRequired": "Đã chuyển sang khe phiên độc lập và mở Gemini. Hãy đăng nhập một lần trong cửa sổ; các lần chuyển sau sẽ tự động.",
-    "windowsLoginDesc": "Nhấn nút bên dưới để mở trang đăng nhập Gemini trên máy tính. Sau khi đăng nhập Google, RelayShift sẽ tự lưu phiên cục bộ để chuyển nhanh một chạm.",
+    "windowsLoginDesc": "Nhấn nút bên dưới để mở trang đăng nhập Gemini trên máy tính. Sau khi đăng nhập Google, Cockpit Tools Multi-Relay sẽ tự lưu phiên cục bộ để chuyển nhanh một chạm.",
     "windowsLoginStart": "Đăng nhập trong Gemini",
     "windowsLoginWaiting": "Đang chờ hoàn tất đăng nhập trong cửa sổ Gemini...",
     "windowsLoginHint": "Phiên sẽ được tự động lưu ngay khi màn hình chính Gemini tải xong. Vui lòng không đóng cửa sổ sớm.",
@@ -1028,12 +1028,12 @@
   },
   "sponsors": {
     "pageTitle": "Nhà tài trợ",
-    "pageDesc": "Cảm ơn các nhà tài trợ đã hỗ trợ RelayShift.",
+    "pageDesc": "Cảm ơn các nhà tài trợ đã hỗ trợ Cockpit Tools Multi-Relay.",
     "loading": "Đang tải nhà tài trợ...",
     "emptyTitle": "Chưa có nhà tài trợ",
     "emptyDesc": "Mô-đun nhà tài trợ từ xa hiện đang tắt.",
     "listAriaLabel": "Danh sách nhà tài trợ",
-    "defaultDescription": "Cảm ơn bạn đã hỗ trợ RelayShift.",
+    "defaultDescription": "Cảm ơn bạn đã hỗ trợ Cockpit Tools Multi-Relay.",
     "openSponsor": "Mở"
   },
   "platformLayout": {
@@ -1284,12 +1284,12 @@
         "summary": "Các mô hình không có tiền tố sử dụng gói đăng ký hiện tại; các mô hình có tiền tố như cpa/gpt-5.6-sol được chuyển tiếp đến API của bên thứ ba. Cả hai đều phụ thuộc vào dịch vụ định tuyến cục bộ.",
         "rowSummary": "Các mô hình không có tiền tố sử dụng gói đăng ký hiện tại; các mô hình có tiền tố như cpa/gpt-5.6-sol được chuyển tiếp đến API của bên thứ ba. Cả hai đều phụ thuộc vào dịch vụ định tuyến cục bộ.",
         "confirmEnableTitle": "Bật định tuyến API của bên thứ ba?",
-        "confirmEnableMessage": "Các yêu cầu mô hình Codex sẽ được định tuyến qua dịch vụ RelayShift cục bộ. Nếu dịch vụ không chạy, cả mô hình đăng ký và bên thứ ba có thể không khả dụng.\n\nBật định tuyến?",
+        "confirmEnableMessage": "Các yêu cầu mô hình Codex sẽ được định tuyến qua dịch vụ Cockpit Tools Multi-Relay cục bộ. Nếu dịch vụ không chạy, cả mô hình đăng ký và bên thứ ba có thể không khả dụng.\n\nBật định tuyến?",
         "confirmEnableAction": "Bật",
         "confirmDisableTitle": "Tắt định tuyến API của bên thứ ba?",
         "confirmDisableMessage": "Sau khi thay đổi này có hiệu lực, cổng cục bộ sẽ dừng, quyền truy cập đăng ký chính thức sẽ được khôi phục và các mô hình của bên thứ ba sẽ không khả dụng.\n\nTắt định tuyến?",
         "confirmDisableAction": "Tắt",
-        "modalTip": "Cả mô hình đăng ký và bên thứ ba đều đi qua dịch vụ định tuyến cục bộ. Vui lòng duy trì RelayShift chạy ngầm. Dịch vụ tự động phục hồi và chuyển về cấu hình chính thức sau nhiều lần thất bại.",
+        "modalTip": "Cả mô hình đăng ký và bên thứ ba đều đi qua dịch vụ định tuyến cục bộ. Vui lòng duy trì Cockpit Tools Multi-Relay chạy ngầm. Dịch vụ tự động phục hồi và chuyển về cấu hình chính thức sau nhiều lần thất bại.",
         "modelRequired": "Mỗi tuyến API được bật phải bao gồm ít nhất một mô hình.",
         "runningSaveTitle": "Khi nào định tuyến có hiệu lực?",
         "runningSaveMessage": "Phiên bản Codex này đang chạy. Thay thế dịch vụ cục bộ ngay bây giờ sẽ làm gián đoạn cuộc trò chuyện hiện tại.\n\nChọn «Lưu và khởi động lại Codex» để áp dụng ngay, hoặc «Lưu để dùng sau» để giữ nguyên phiên hiện tại.",
@@ -1447,7 +1447,7 @@
       "available": "Dung lượng đĩa còn trống {{size}}",
       "updated": "Thời điểm quét {{date}}",
       "partial": "Quét chưa hoàn tất. Chỉ hiển thị kích thước đã đo được.",
-      "host": "Dữ liệu RelayShift",
+      "host": "Dữ liệu Cockpit Tools Multi-Relay",
       "worktrees": "Cây làm việc",
       "sessions": "Phiên",
       "runtimes": "Môi trường thực thi",
@@ -1475,7 +1475,7 @@
       "platform": "Nền tảng"
     },
     "title": "Cài đặt ứng dụng",
-    "subtitle": "Cá nhân hóa trải nghiệm Antigravity RelayShift của bạn.",
+    "subtitle": "Cá nhân hóa trải nghiệm Antigravity Cockpit Tools Multi-Relay của bạn.",
     "tabs": {
       "general": "Chung",
       "network": "Dịch vụ mạng",
@@ -1552,8 +1552,8 @@
       "floatingCardShowNowAction": "Hiển thị thẻ nổi",
       "dataDir": "Thư mục dữ liệu",
       "dataDirDesc": "Vị trí lưu trữ tài khoản và cấu hình.",
-      "dataDirPending": "Sau khi khởi động lại, RelayShift sẽ đọc dữ liệu từ {{path}}.",
-      "dataDirPendingDefault": "Sau khi khởi động lại, RelayShift sẽ dùng thư mục mặc định.",
+      "dataDirPending": "Sau khi khởi động lại, Cockpit Tools Multi-Relay sẽ đọc dữ liệu từ {{path}}.",
+      "dataDirPendingDefault": "Sau khi khởi động lại, Cockpit Tools Multi-Relay sẽ dùng thư mục mặc định.",
       "dataDirEnvironment": "Lần khởi động hiện tại dùng thư mục do COCKPIT_TOOLS_DATA_DIR chỉ định.",
       "topRightAdVisible": "Hiện quảng bá trên cùng",
       "topRightAdVisibleDesc": "Ẩn vị trí quảng bá trên cùng trong ứng dụng. Trang Nhà tài trợ không bị ảnh hưởng.",
@@ -1574,7 +1574,7 @@
       "codexSyncWsl": "Đồng bộ Codex sang WSL",
       "codexSyncWslDesc": "Sau khi chuyển tài khoản Codex mặc định, auth.json và config.toml cũng được ghi vào thư mục Codex trong WSL.",
       "codexAppUiInjection": "Hạn mức dịch vụ API",
-      "codexAppUiInjectionDesc": "Thanh nhập của Codex liên kết với dịch vụ API hiển thị hạn mức của mô hình đã chọn (hạn mức GPT 5 giờ và theo tuần, số dư DeepSeek hoặc hạn mức Grok), cùng tốc độ đầu ra và tỷ lệ trúng bộ nhớ đệm của hội thoại hiện tại. Hộp thoại có hạn mức, chỉ số hội thoại và thống kê dịch vụ API. Có thể chuyển lịch sử yêu cầu giữa hội thoại hiện tại và toàn dịch vụ, tải thêm hoặc làm mới. Khi không xác định được liên kết hội thoại hoặc thiếu thời gian đo hợp lệ, chỉ số tương ứng hiển thị —. Giữ RelayShift chạy nền; cập nhật hạn mức cần kết nối mạng.",
+      "codexAppUiInjectionDesc": "Thanh nhập của Codex liên kết với dịch vụ API hiển thị hạn mức của mô hình đã chọn (hạn mức GPT 5 giờ và theo tuần, số dư DeepSeek hoặc hạn mức Grok), cùng tốc độ đầu ra và tỷ lệ trúng bộ nhớ đệm của hội thoại hiện tại. Hộp thoại có hạn mức, chỉ số hội thoại và thống kê dịch vụ API. Có thể chuyển lịch sử yêu cầu giữa hội thoại hiện tại và toàn dịch vụ, tải thêm hoặc làm mới. Khi không xác định được liên kết hội thoại hoặc thiếu thời gian đo hợp lệ, chỉ số tương ứng hiển thị —. Giữ Cockpit Tools Multi-Relay chạy nền; cập nhật hạn mức cần kết nối mạng.",
       "codexAppUiInjectionPoolLabel": "Tài khoản",
       "codexAppUiInjectionWeeklyLabel": "Tuần",
       "codexAppUiInjectionFiveHourLabel": "5 giờ",
@@ -1588,7 +1588,7 @@
       "vscodeAppPathPlaceholder": "Đường dẫn mặc định",
       "vscodePathSelect": "Chọn",
       "vscodePathReset": "Đặt lại mặc định",
-      "antigravityAppPath": "Đường dẫn ứng dụng RelayShift",
+      "antigravityAppPath": "Đường dẫn ứng dụng Cockpit Tools Multi-Relay",
       "antigravityTitle": "Khởi chạy Antigravity IDE",
       "commonTitle": "Chung",
       "antigravitySettingsTitle": "Cài đặt Antigravity IDE",
@@ -1695,7 +1695,7 @@
       "sideNavLayoutClassic": "Bố cục cổ điển",
       "antigravityDualSwitchNoRestart": "Chuyển đôi không cần khởi động lại",
       "antigravityDualSwitchNoRestartDesc": "Khi chuyển tài khoản, việc ghi dữ liệu cục bộ và chuyển đổi liền mạch qua tiện ích mở rộng được thực hiện trong một luồng, không cần khởi động lại Antigravity IDE.",
-      "appAutoLaunch": "Khởi chạy RelayShift khi đăng nhập",
+      "appAutoLaunch": "Khởi chạy Cockpit Tools Multi-Relay khi đăng nhập",
       "appAutoLaunchDesc": "Tự khởi động sau đăng nhập. Nếu Windows báo lỗi PowerShell lúc boot, hãy tắt.",
       "startupWakeupDisabled": "Tắt",
       "startupWakeupImmediate": "Đánh thức ngay",
@@ -1839,7 +1839,7 @@
         "quotaCompatDesc": "Vẫn có thể gửi văn bản trong dịch vụ API và các phiên bản dùng khóa API liên kết OAuth do Cockpit chuyển đổi. Hạn mức của nhà cung cấp và giới hạn hình ảnh vẫn áp dụng. Tùy chọn này áp dụng cho cấu hình OAuth kết hợp API bên ngoài được thiết lập thủ công.",
         "configFailed": "Không thể đọc hoặc lưu cài đặt: {{error}}",
         "nativePredictions": "Dự đoán bước tiếp theo gốc (Tab)",
-        "nativePredictionsDesc": "Mặc định bật. Gợi ý sử dụng nhà cung cấp API và mô hình của cuộc trò chuyện hiện tại, làm tăng mức sử dụng API. Sau khi thay đổi cài đặt, hãy khởi động lại các phiên bản Codex bị ảnh hưởng và giữ RelayShift chạy."
+        "nativePredictionsDesc": "Mặc định bật. Gợi ý sử dụng nhà cung cấp API và mô hình của cuộc trò chuyện hiện tại, làm tăng mức sử dụng API. Sau khi thay đổi cài đặt, hãy khởi động lại các phiên bản Codex bị ảnh hưởng và giữ Cockpit Tools Multi-Relay chạy."
       },
       "timeDisplayMode": "Hiển thị thời gian",
       "timeDisplayModeDesc": "Thời gian trên thẻ và danh sách tài khoản. Mặc định là thời gian chuyển tài khoản",
@@ -1907,7 +1907,7 @@
       "proxyUrlRequired": "Không được để trống URL proxy khi bật proxy toàn cục."
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "Giải pháp quản lý tài khoản chuyên nghiệp",
       "author": "Tác giả chính",
       "wechat": "Tài khoản WeChat chính thức",
@@ -2719,7 +2719,7 @@
       "fromExtension": "Nhập từ Plugin",
       "syncBadge": "Đồng bộ tài khoản plugin Antigravity Cockpit",
       "fromLocalApp": "Nhập từ ứng dụng",
-      "localAppDesc": "Đọc tài khoản đăng nhập từ RelayShift Client trên máy này",
+      "localAppDesc": "Đọc tài khoản đăng nhập từ Cockpit Tools Multi-Relay Client trên máy này",
       "toolsDescMigrate": "Di chuyển tài khoản từ ~/.antigravity_tools/",
       "importingTools": "Đang nhập từ Antigravity Tools...",
       "importingLocal": "Đang nhập tài khoản cục bộ...",
@@ -3055,7 +3055,7 @@
     "stopApiServiceFailedContinue": "Dịch vụ API chưa dừng đúng cách. Vẫn tiếp tục khởi động lại...",
     "skipThisVersion": "Bỏ qua phiên bản này",
     "skipFailed": "Không thể bỏ qua bản cập nhật này: {{error}}",
-    "installFailedTranslocated": "Ứng dụng đang chạy từ vị trí chỉ đọc (macOS App Translocation), nên không thể cài đặt bản cập nhật. Hãy thoát RelayShift, di chuyển ứng dụng vào thư mục Applications trong Finder, mở lại rồi thử cập nhật lại."
+    "installFailedTranslocated": "Ứng dụng đang chạy từ vị trí chỉ đọc (macOS App Translocation), nên không thể cài đặt bản cập nhật. Hãy thoát Cockpit Tools Multi-Relay, di chuyển ứng dụng vào thư mục Applications trong Finder, mở lại rồi thử cập nhật lại."
   },
   "closeDialog": {
     "minimizeWindow": "Thu nhỏ",
@@ -3565,11 +3565,11 @@
     },
     "exportFormat": {
       "label": "Định dạng xuất",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "auth.json chính thức",
       "sub2api": "Định dạng sub2api",
       "cpa": "Định dạng cpa",
-      "agentIdentityCpaUnsupported": "Không thể xuất tài khoản Agent Identity ở định dạng cpa. Hãy dùng RelayShift hoặc sub2api.",
+      "agentIdentityCpaUnsupported": "Không thể xuất tài khoản Agent Identity ở định dạng cpa. Hãy dùng Cockpit Tools Multi-Relay hoặc sub2api.",
       "agentIdentityPrivateKeyNotice": "Bản xuất này chứa khóa riêng Agent Identity có thể khôi phục tài khoản trên thiết bị khác. Hãy bảo vệ khóa như mật khẩu.",
       "buildFailed": "Không thể tạo bản xuất: các tài khoản đã chọn có loại không được hỗ trợ hoặc thông tin xác thực chưa đầy đủ.",
       "downloadAll": "Tải xuống tất cả",
@@ -3653,8 +3653,8 @@
       "testAuthFailed": "Dịch vụ truy cập được nhưng xác thực thất bại: {{detail}}. Hãy kiểm tra khóa dịch vụ API hoặc trạng thái đăng nhập tài khoản.",
       "testServiceUnavailable": "Dịch vụ truy cập được nhưng hiện không khả dụng: {{detail}}. Hãy kiểm tra dịch vụ đã bật chưa, bộ sưu tập tài khoản có trống không hoặc tài khoản có dùng được không.",
       "gatewayErrors": {
-        "authUnavailable": "Hiện không có tài khoản nào có thể định tuyến. Tài khoản có thể đang tạm nghỉ, mất xác thực hoặc bị giới hạn hạn mức. Kiểm tra trạng thái trong dịch vụ API của RelayShift.",
-        "authNotFound": "Chưa cấu hình tài khoản khả dụng trong nhóm tài khoản. Hãy thêm hoặc bật tài khoản trong dịch vụ API của RelayShift.",
+        "authUnavailable": "Hiện không có tài khoản nào có thể định tuyến. Tài khoản có thể đang tạm nghỉ, mất xác thực hoặc bị giới hạn hạn mức. Kiểm tra trạng thái trong dịch vụ API của Cockpit Tools Multi-Relay.",
+        "authNotFound": "Chưa cấu hình tài khoản khả dụng trong nhóm tài khoản. Hãy thêm hoặc bật tài khoản trong dịch vụ API của Cockpit Tools Multi-Relay.",
         "accountConcurrencyExceeded": "Đã đạt giới hạn yêu cầu đồng thời của tài khoản. Vui lòng thử lại sau.",
         "providerRetryAfter": "Nhà cung cấp yêu cầu tạm dừng. Hãy thử lại sau {{seconds}} giây.",
         "audioInvalidRequest": "Yêu cầu âm thanh không hợp lệ: {{detail}}",
@@ -9063,7 +9063,7 @@
       "backToCurrent": "Quay lại",
       "switchToThisAccount": "Chuyển",
       "openDetails": "Mở chi tiết",
-      "openCockpitTools": "Mở RelayShift"
+      "openCockpitTools": "Mở Cockpit Tools Multi-Relay"
     },
     "empty": {
       "title": "Không có tài khoản",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "Trạm chuyển riêng",
-    "pageDesc": "Dịch vụ API đối tác dành cho người dùng RelayShift, dùng được với tài khoản Codex API Key.",
+    "pageDesc": "Dịch vụ API đối tác dành cho người dùng Cockpit Tools Multi-Relay, dùng được với tài khoản Codex API Key.",
     "loading": "Đang tải trạm chuyển...",
     "emptyTitle": "Trạm chuyển chưa bật",
     "emptyDesc": "Cấu hình từ xa chưa bật trạm chuyển riêng.",
@@ -9414,7 +9414,7 @@
       "title": "Dùng khóa API",
       "family": "Nhóm",
       "platform": "Hệ thống hiện tại",
-      "unsupportedGroup": "RelayShift chưa có mẫu cấu hình ứng dụng khách cho điểm cuối {{family}} của APIKEY.FUN. Bạn có thể cấu hình thủ công trong ứng dụng khách hỗ trợ điểm cuối này."
+      "unsupportedGroup": "Cockpit Tools Multi-Relay chưa có mẫu cấu hình ứng dụng khách cho điểm cuối {{family}} của APIKEY.FUN. Bạn có thể cấu hình thủ công trong ứng dụng khách hỗ trợ điểm cuối này."
     },
     "campaign": {
       "badge": "11.11",
@@ -9824,8 +9824,8 @@
     "desc": "Quản lý key OpenCode Go/Zen và lọc theo tier."
   },
   "chatgptPlan": {
-    "callbackReceived": "Đã nhận phản hồi ủy quyền. Quay lại RelayShift để xem kết quả.",
-    "callbackFailed": "Phản hồi không hợp lệ hoặc quá trình ủy quyền chưa hoàn tất. Quay lại RelayShift và thử lại.",
+    "callbackReceived": "Đã nhận phản hồi ủy quyền. Quay lại Cockpit Tools Multi-Relay để xem kết quả.",
+    "callbackFailed": "Phản hồi không hợp lệ hoặc quá trình ủy quyền chưa hoàn tất. Quay lại Cockpit Tools Multi-Relay và thử lại.",
     "title": "Gói ChatGPT",
     "description": "Cấp quyền riêng cho gói ChatGPT để gửi yêu cầu qua dịch vụ API.",
     "localStatsHint": "Số yêu cầu và token chỉ tính các lần gọi qua dịch vụ API này. Xem mức dùng của gói trong ChatGPT.",
@@ -9834,7 +9834,7 @@
     "manage": "Quản lý",
     "manageTitle": "Quản lý quyền truy cập gói",
     "connectTitle": "Cấp quyền chính thức của OpenAI",
-    "consent": "Cho phép RelayShift dùng gói ChatGPT của bạn để gửi yêu cầu đến mô hình. Quản lý mức dùng và giới hạn trong cài đặt ChatGPT.",
+    "consent": "Cho phép Cockpit Tools Multi-Relay dùng gói ChatGPT của bạn để gửi yêu cầu đến mô hình. Quản lý mức dùng và giới hạn trong cài đặt ChatGPT.",
     "credentialsHint": "Thông tin xác thực gói được lưu riêng trên thiết bị này và tự gia hạn qua dịch vụ API. Đăng nhập Codex và quy trình chuyển tài khoản hiện tại không thay đổi.",
     "waiting": "Đang chờ cấp quyền trong trình duyệt…",
     "reopen": "Mở lại",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "Quét lại toàn bộ",
-      "message": "Xóa bộ nhớ đệm quét cục bộ của RelayShift và đọc lại toàn bộ dữ liệu phiên Antigravity ở chế độ chỉ đọc. Tiếp tục?"
+      "message": "Xóa bộ nhớ đệm quét cục bộ của Cockpit Tools Multi-Relay và đọc lại toàn bộ dữ liệu phiên Antigravity ở chế độ chỉ đọc. Tiếp tục?"
     },
     "status": {
       "scanning": "Đang quét cơ sở dữ liệu phiên Antigravity…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "Chưa có lịch sử quan sát hạn mức",
-        "desc": "Hãy làm mới tài khoản Antigravity trong RelayShift khi đang dùng IDE để đối chiếu mức giảm hạn mức với lượng token cục bộ."
+        "desc": "Hãy làm mới tài khoản Antigravity trong Cockpit Tools Multi-Relay khi đang dùng IDE để đối chiếu mức giảm hạn mức với lượng token cục bộ."
       },
       "attribution": {
         "attributed": "Chi phí token được phân bổ theo từng tài khoản dựa trên khoảng thời gian phiên desktop.",
@@ -10452,7 +10452,7 @@
       "statusOn": "Bật",
       "statusOff": "Tắt",
       "connection": "Khi tắt dữ liệu đo từ xa, điện thoại vẫn có thể ghép nối và liên lạc với máy tính theo thời gian thực.",
-      "launchScope": "Cài đặt đo từ xa áp dụng cho phiên bản mặc định khởi chạy từ RelayShift.",
+      "launchScope": "Cài đặt đo từ xa áp dụng cho phiên bản mặc định khởi chạy từ Cockpit Tools Multi-Relay.",
       "restartPending": "Đã lưu cài đặt. Khởi động lại T3 Code để áp dụng thay đổi đo từ xa.",
       "environmentBlocked": "Đã tắt bởi biến môi trường {{variable}}.",
       "policyBlocked": "Đã tắt bởi chính sách hệ thống.",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "Chưa liên kết",
     "usagePending": "Đang chờ đồng bộ",
-    "syncUnavailable": "Không thể đồng bộ hạn mức đường hầm. Mở T3 Code từ RelayShift và đăng nhập vào tài khoản này.",
+    "syncUnavailable": "Không thể đồng bộ hạn mức đường hầm. Mở T3 Code từ Cockpit Tools Multi-Relay và đăng nhập vào tài khoản này.",
     "pendingSyncIdentity": "Mở T3 Code để đồng bộ",
     "overview": {
       "setDefaultAccount": "Đặt làm mặc định",

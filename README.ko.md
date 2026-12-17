@@ -1,4 +1,6 @@
-# RelayShift
+# Cockpit Tools Multi-Relay
+
+여러 API 중계 서버를 저장하고 자유롭게 전환할 수 있습니다. 앱은 등록할 수 있는 중계 서버 수에 제한을 두지 않습니다.
 
 [Build for macOS](BUILD-MACOS.md) · [Attribution and license](NOTICE.md)
 
@@ -352,6 +354,7 @@ npm run tauri build
 
 ## 감사의 말
 
+- 이 프로젝트는 [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10)을 바탕으로 수정 및 확장했습니다. jlcodes99와 원본 프로젝트의 기여자들에게 감사드립니다. [출처 및 라이선스](NOTICE.md)
 - Antigravity 계정 전환 로직 참고: [Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)
 - Codex API 서비스는 CLIProxyAPI를 통합합니다. Codex Live WebRTC/sideband, Responses WebSocket 상태 안전성, canonical token accounting v2, Multi-Agent V2 호환, Grok CLI 계정 및 OAuth, Grok `apply_patch` 프로토콜 호환, 계정 풀 오류 분류 및 상태 복구 경계는 그 오픈소스 구현을 참고했습니다: [router-for-me/CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) (MIT)
 - Codex, Claude CLI, Claude Desktop Gateway의 서드파티 제공자 프리셋과 모델 매핑, 그리고 세션 JSONL에서 실제 사용량을 집계하는 방향 참고: [CC Switch](https://github.com/farion1231/cc-switch)
@@ -373,6 +376,8 @@ npm run tauri build
 ---
 
 ## 면책 조항
+
+이 커뮤니티 버전은 [Cockpit Tools v1.5.10](https://github.com/jlcodes99/cockpit-tools/releases/tag/v1.5.10)을 바탕으로 개발되었습니다. 원본 프로젝트의 작성자나 관리자가 공식적으로 제휴하거나 보증하는 버전이 아닙니다.
 
 이 프로젝트는 개인 학습 및 연구 목적으로만 제공됩니다. 이 프로젝트를 사용하면 다음에 동의하는 것으로 간주됩니다:
 

@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "Wskaźnik limitu",
     "desktopQuotaCapsuleRecommended": "Polecane",
     "desktopQuotaCapsuleTooltip": "Automatycznie odświeża limit w Cockpit, odczytując stan z aktywnej aplikacji Antigravity bez polegania na automatycznym odświeżaniu Cockpit. Działa również wtedy, gdy „Automatyczne odświeżanie limitu” jest wyłączone.",
-    "desktopQuotaCapsuleEnabledTooltip": "Działa tylko wtedy, gdy Antigravity jest uruchamiana za pomocą RelayShift.",
+    "desktopQuotaCapsuleEnabledTooltip": "Działa tylko wtedy, gdy Antigravity jest uruchamiana za pomocą Cockpit Tools Multi-Relay.",
     "restoreDesktopDefaults": "Przywróć ustawienia domyślne klienta",
-    "desktopSettingsHint": "Układ i domyślne uprawnienia lokalne są stosowane przy uruchamianiu Antigravity z RelayShift.",
+    "desktopSettingsHint": "Układ i domyślne uprawnienia lokalne są stosowane przy uruchamianiu Antigravity z Cockpit Tools Multi-Relay.",
     "showCommonSettings": "Pokaż częste ustawienia",
     "showCommonSettingsHint": "Wyświetla język aplikacji, układ, uprawnienia i wskaźnik limitu w przeglądzie kont.",
     "hideCommonSettings": "Zamknij częste ustawienia",
@@ -248,15 +248,15 @@
     "commonSettings": "Częste ustawienia",
     "automation": {
       "invalidPlatform": "Nieznana platforma konta. Polecenie cockpit-cli account platforms wyświetla obsługiwane identyfikatory.",
-      "hostUnavailable": "Uruchom aplikację RelayShift z tym katalogiem danych i spróbuj ponownie.",
-      "responseTimeout": "RelayShift nie odpowiedział w wyznaczonym czasie. Sprawdź bieżący stan przed ponowieniem zmiany.",
+      "hostUnavailable": "Uruchom aplikację Cockpit Tools Multi-Relay z tym katalogiem danych i spróbuj ponownie.",
+      "responseTimeout": "Cockpit Tools Multi-Relay nie odpowiedział w wyznaczonym czasie. Sprawdź bieżący stan przed ponowieniem zmiany.",
       "versionMismatch": "CLI i aplikacja używają różnych wersji automatyzacji kont. Zaktualizuj je razem.",
-      "hostFeatureUnavailable": "Zaktualizuj aplikację RelayShift, aby skorzystać z tej funkcji.",
+      "hostFeatureUnavailable": "Zaktualizuj aplikację Cockpit Tools Multi-Relay, aby skorzystać z tej funkcji.",
       "unauthorized": "Nie udało się uwierzytelnić lokalnego żądania automatyzacji kont.",
       "invalidAccountId": "Podaj identyfikator konta z wybranej platformy lub listy członków usługi API.",
       "accountNotFound": "Nie znaleziono konta na wybranej platformie.",
-      "operationFailed": "RelayShift nie mógł ukończyć operacji. Sprawdź dzienniki aplikacji.",
-      "appPathMissing": "Ustaw ścieżkę klienta w RelayShift i ponów przełączenie konta.",
+      "operationFailed": "Cockpit Tools Multi-Relay nie mógł ukończyć operacji. Sprawdź dzienniki aplikacji.",
+      "appPathMissing": "Ustaw ścieżkę klienta w Cockpit Tools Multi-Relay i ponów przełączenie konta.",
       "appPathMissingAfterSwitch": "Konto zostało przełączone. Ustaw ścieżkę klienta przed jego uruchomieniem.",
       "switchBusy": "Trwa już przełączanie konta tego klienta. Spróbuj ponownie po zakończeniu.",
       "quotaUnsupported": "To polecenie nie odświeża limitu tego typu konta na żywo. Sprawdź ostatni zapisany limit bez --refresh.",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "Wspólny limit",
       "keyScope": "Ten klucz",
-      "upgradeRequired": "Zaktualizuj RelayShift na komputerze bramy, aby wyświetlić statystyki i historię żądań.",
+      "upgradeRequired": "Zaktualizuj Cockpit Tools Multi-Relay na komputerze bramy, aby wyświetlić statystyki i historię żądań.",
       "gatewayName": "Brama Cockpit",
       "accountingNote": "Zapisane obciążenia nie zmieniają się przy przeliczaniu cen; szacunki mogą się różnić. Budżety są resetowane według UTC.",
       "preparing": "Statystyki historyczne są przygotowywane w tle. Spróbuj ponownie później.",
@@ -366,7 +366,7 @@
       "waiting": "Oczekiwanie na dane użycia czatu",
       "refreshFailed": "Nie udało się odświeżyć limitu. Zachowano poprzednie wyniki. Spróbuj ponownie.",
       "refreshPartial": "Nie udało się odświeżyć części limitów. Zachowano dostępne wyniki.",
-      "hostUnavailable": "RelayShift jest rozłączony. Odświeżanie wstrzymane.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay jest rozłączony. Odświeżanie wstrzymane.",
       "refreshing": "Odświeżanie…",
       "recent": "Ostatnie zapisy",
       "recentAccount": "Ostatnio użyte konto",
@@ -852,7 +852,7 @@
       "desc": "Ten obszar jest przypięty w prawym górnym rogu na wszystkich stronach i nadaje się do kampanii lub reklam marki.",
       "action": "Zobacz szczegóły"
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "Zwiń",
     "confirmDelete": "Potwierdź usunięcie",
     "confirmDeleteTag": "Potwierdź usunięcie tagu",
@@ -1028,12 +1028,12 @@
   },
   "sponsors": {
     "pageTitle": "Sponsorzy",
-    "pageDesc": "Dziękujemy tym sponsorom za wsparcie RelayShift.",
+    "pageDesc": "Dziękujemy tym sponsorom za wsparcie Cockpit Tools Multi-Relay.",
     "loading": "Ładowanie sponsorów...",
     "emptyTitle": "Brak sponsorów",
     "emptyDesc": "Zdalny moduł sponsorów jest obecnie wyłączony.",
     "listAriaLabel": "Lista sponsorów",
-    "defaultDescription": "Dziękujemy za wsparcie RelayShift.",
+    "defaultDescription": "Dziękujemy za wsparcie Cockpit Tools Multi-Relay.",
     "openSponsor": "Otwórz"
   },
   "platformLayout": {
@@ -1284,12 +1284,12 @@
         "summary": "Modele bez prefiksu korzystają z bieżącej subskrypcji; modele z prefiksem, takie jak cpa/gpt-5.6-sol, są przekazywane do zewnętrznego API. Oba zależą od lokalnej usługi routingu.",
         "rowSummary": "Modele bez prefiksu korzystają z bieżącej subskrypcji; modele z prefiksem, takie jak cpa/gpt-5.6-sol, są przekazywane do zewnętrznego API. Oba zależą od lokalnej usługi routingu.",
         "confirmEnableTitle": "Włączyć routing API innych firm?",
-        "confirmEnableMessage": "Żądania modeli Codex będą kierowane przez lokalną usługę RelayShift. Jeśli usługa nie działa, zarówno modele subskrypcyjne, jak i zewnętrzne mogą być niedostępne.\n\nWłączyć routing?",
+        "confirmEnableMessage": "Żądania modeli Codex będą kierowane przez lokalną usługę Cockpit Tools Multi-Relay. Jeśli usługa nie działa, zarówno modele subskrypcyjne, jak i zewnętrzne mogą być niedostępne.\n\nWłączyć routing?",
         "confirmEnableAction": "Włącz",
         "confirmDisableTitle": "Wyłączyć routing API innych firm?",
         "confirmDisableMessage": "Gdy ta zmiana wejdzie w życie, lokalna brama zostanie zatrzymana, bezpośredni dostęp do oficjalnej subskrypcji zostanie przywrócony, a modele innych firm będą niedostępne.\n\nWyłączyć routing?",
         "confirmDisableAction": "Wyłącz",
-        "modalTip": "Zarówno modele subskrypcyjne, jak i innych firm przechodzą przez lokalną usługę routingu. Pozostaw RelayShift uruchomione w tle. Usługa odzyskuje sprawność automatycznie, a po wielokrotnych niepowodzeniach powraca do oficjalnej konfiguracji.",
+        "modalTip": "Zarówno modele subskrypcyjne, jak i innych firm przechodzą przez lokalną usługę routingu. Pozostaw Cockpit Tools Multi-Relay uruchomione w tle. Usługa odzyskuje sprawność automatycznie, a po wielokrotnych niepowodzeniach powraca do oficjalnej konfiguracji.",
         "modelRequired": "Każda włączona trasa API musi zawierać co najmniej jeden model.",
         "runningSaveTitle": "Kiedy routing ma wejść w życie?",
         "runningSaveMessage": "Ta instancja Codex jest uruchomiona. Zastąpienie lokalnej usługi teraz przerwie bieżącą rozmowę.\n\nWybierz „Zapisz i zrestartuj Codex”, aby zastosować teraz, lub „Zapisz na później”, aby zachować bieżącą sesję bez zmian.",
@@ -1447,7 +1447,7 @@
       "available": "Wolne miejsce na dysku {{size}}",
       "updated": "Skan z {{date}}",
       "partial": "Skanowanie nie zostało ukończone. Wyświetlane są dotychczasowe pomiary.",
-      "host": "Dane RelayShift",
+      "host": "Dane Cockpit Tools Multi-Relay",
       "worktrees": "Drzewa robocze",
       "sessions": "Sesje",
       "runtimes": "Środowiska uruchomieniowe",
@@ -1475,7 +1475,7 @@
       "platform": "Platforma"
     },
     "title": "Ustawienia aplikacji",
-    "subtitle": "Dostosuj działanie narzędzi RelayShift.",
+    "subtitle": "Dostosuj działanie narzędzi Cockpit Tools Multi-Relay.",
     "tabs": {
       "general": "Ogólne",
       "network": "Sieć",
@@ -1552,8 +1552,8 @@
       "floatingCardShowNowAction": "Pokaż kartę pływającą",
       "dataDir": "Katalog danych",
       "dataDirDesc": "Lokalizacja przechowywania kont i plików konfiguracji.",
-      "dataDirPending": "Po ponownym uruchomieniu RelayShift odczyta dane z {{path}}.",
-      "dataDirPendingDefault": "Po ponownym uruchomieniu RelayShift użyje katalogu domyślnego.",
+      "dataDirPending": "Po ponownym uruchomieniu Cockpit Tools Multi-Relay odczyta dane z {{path}}.",
+      "dataDirPendingDefault": "Po ponownym uruchomieniu Cockpit Tools Multi-Relay użyje katalogu domyślnego.",
       "dataDirEnvironment": "Bieżące uruchomienie używa katalogu wskazanego przez COCKPIT_TOOLS_DATA_DIR.",
       "topRightAdVisible": "Pokaż górną promocję",
       "topRightAdVisibleDesc": "Ukrywa górny obszar promocyjny w aplikacji. Strona sponsorów pozostaje bez zmian.",
@@ -1574,7 +1574,7 @@
       "codexSyncWsl": "Synchronizuj Codex z WSL",
       "codexSyncWslDesc": "Po przełączeniu domyślnego konta Codex pliki auth.json i config.toml są też zapisywane w katalogu Codex w WSL.",
       "codexAppUiInjection": "Limit usługi API",
-      "codexAppUiInjectionDesc": "Dolny pasek pola wpisywania w Codex połączonym z usługą API pokazuje limit wybranego modelu (5-godzinne i tygodniowe limity GPT, saldo DeepSeek lub limit Grok), szybkość wyjścia i trafienia pamięci podręcznej bieżącego czatu. Okno zawiera limity, wskaźniki czatu i statystyki usługi API. Można przełączać żądania bieżącego czatu i całej usługi, wczytywać kolejne lub odświeżać dane. Gdy brakuje pewnego powiązania z czatem albo prawidłowego pomiaru czasu, odpowiednie wskaźniki pokazują —. RelayShift musi działać w tle; aktualizacja limitów wymaga połączenia z siecią.",
+      "codexAppUiInjectionDesc": "Dolny pasek pola wpisywania w Codex połączonym z usługą API pokazuje limit wybranego modelu (5-godzinne i tygodniowe limity GPT, saldo DeepSeek lub limit Grok), szybkość wyjścia i trafienia pamięci podręcznej bieżącego czatu. Okno zawiera limity, wskaźniki czatu i statystyki usługi API. Można przełączać żądania bieżącego czatu i całej usługi, wczytywać kolejne lub odświeżać dane. Gdy brakuje pewnego powiązania z czatem albo prawidłowego pomiaru czasu, odpowiednie wskaźniki pokazują —. Cockpit Tools Multi-Relay musi działać w tle; aktualizacja limitów wymaga połączenia z siecią.",
       "codexAppUiInjectionPoolLabel": "Konta",
       "codexAppUiInjectionWeeklyLabel": "Tydzień",
       "codexAppUiInjectionFiveHourLabel": "5 godz.",
@@ -1588,7 +1588,7 @@
       "vscodeAppPathPlaceholder": "Domyślna ścieżka",
       "vscodePathSelect": "Wybierz",
       "vscodePathReset": "Przywróć domyślne",
-      "antigravityAppPath": "Ścieżka aplikacji RelayShift",
+      "antigravityAppPath": "Ścieżka aplikacji Cockpit Tools Multi-Relay",
       "antigravityTitle": "Uruchamianie Antigravity IDE",
       "commonTitle": "Ogólne",
       "antigravitySettingsTitle": "Ustawienia Antigravity IDE",
@@ -1695,7 +1695,7 @@
       "sideNavLayoutClassic": "Układ klasyczny",
       "antigravityDualSwitchNoRestart": "Podwójne przełączanie bez restartu",
       "antigravityDualSwitchNoRestartDesc": "Podczas przełączania konta zapis lokalnych danych i płynne przełączenie przez rozszerzenie są wykonywane w jednym przebiegu, bez restartu Antigravity IDE.",
-      "appAutoLaunch": "Uruchamiaj RelayShift po zalogowaniu",
+      "appAutoLaunch": "Uruchamiaj Cockpit Tools Multi-Relay po zalogowaniu",
       "appAutoLaunchDesc": "Uruchom po zalogowaniu. Jeśli Windows zgłasza błąd PowerShell przy starcie, wyłącz.",
       "startupWakeupDisabled": "Wyłączone",
       "startupWakeupImmediate": "Wybudź natychmiast",
@@ -1839,7 +1839,7 @@
         "quotaCompatDesc": "Wysyłanie tekstu pozostaje dostępne w usłudze API i w instancjach z kluczem API powiązanym z OAuth, przełączonych przez Cockpit. Limity dostawcy i obrazów nadal obowiązują. Przełącznik dotyczy ręcznych konfiguracji OAuth z zewnętrznym API.",
         "configFailed": "Nie udało się odczytać lub zapisać ustawień: {{error}}",
         "nativePredictions": "Natywne przewidywanie następnego kroku (Tab)",
-        "nativePredictionsDesc": "Domyślnie włączone. Sugestie korzystają z dostawcy API i modelu bieżącej rozmowy oraz zwiększają użycie API. Po zmianie ustawienia uruchom ponownie odpowiednie instancje Codex i pozostaw RelayShift uruchomione."
+        "nativePredictionsDesc": "Domyślnie włączone. Sugestie korzystają z dostawcy API i modelu bieżącej rozmowy oraz zwiększają użycie API. Po zmianie ustawienia uruchom ponownie odpowiednie instancje Codex i pozostaw Cockpit Tools Multi-Relay uruchomione."
       },
       "timeDisplayMode": "Wyświetlany czas",
       "timeDisplayModeDesc": "Czas na kartach i listach kont. Domyślnie czas przełączenia konta",
@@ -1907,7 +1907,7 @@
       "proxyUrlRequired": "Adres URL proxy nie może być pusty, gdy globalny proxy jest włączony."
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "Profesjonalne rozwiązanie do zarządzania kontami",
       "author": "Autor",
       "wechat": "WeChat​",
@@ -2719,7 +2719,7 @@
       "fromExtension": "Import z wtyczki",
       "syncBadge": "Synchronizuj konta wtyczki Antigravity Cockpit",
       "fromLocalApp": "Importuj z aplikacji",
-      "localAppDesc": "Odczytaj konta logowania z klienta RelayShift na tym urządzeniu",
+      "localAppDesc": "Odczytaj konta logowania z klienta Cockpit Tools Multi-Relay na tym urządzeniu",
       "toolsDescMigrate": "Migracja kont z ~/.antigravity_tools/",
       "importingTools": "Importowanie z Antigravity Tools...",
       "importingLocal": "Importowanie lokalnego konta...",
@@ -3055,7 +3055,7 @@
     "stopApiServiceFailedContinue": "Usługa API nie zatrzymała się poprawnie. Mimo to trwa ponowne uruchamianie...",
     "skipThisVersion": "Pomiń tę wersję",
     "skipFailed": "Nie udało się pominąć tej aktualizacji: {{error}}",
-    "installFailedTranslocated": "Aplikacja działa z lokalizacji tylko do odczytu (macOS App Translocation), więc nie można zainstalować aktualizacji. Zamknij RelayShift, przenieś aplikację do folderu Aplikacje w Finderze, otwórz ją ponownie i ponów aktualizację."
+    "installFailedTranslocated": "Aplikacja działa z lokalizacji tylko do odczytu (macOS App Translocation), więc nie można zainstalować aktualizacji. Zamknij Cockpit Tools Multi-Relay, przenieś aplikację do folderu Aplikacje w Finderze, otwórz ją ponownie i ponów aktualizację."
   },
   "closeDialog": {
     "minimizeWindow": "Minimalizuj",
@@ -3565,11 +3565,11 @@
     },
     "exportFormat": {
       "label": "Format eksportu",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "Oficjalny auth.json",
       "sub2api": "Format sub2api",
       "cpa": "Format cpa",
-      "agentIdentityCpaUnsupported": "Kont Agent Identity nie można eksportować w formacie cpa. Użyj RelayShift lub sub2api.",
+      "agentIdentityCpaUnsupported": "Kont Agent Identity nie można eksportować w formacie cpa. Użyj Cockpit Tools Multi-Relay lub sub2api.",
       "agentIdentityPrivateKeyNotice": "Ten eksport zawiera klucz prywatny Agent Identity, który umożliwia odtworzenie konta na innym urządzeniu. Chroń go jak hasło.",
       "buildFailed": "Nie można utworzyć eksportu: wybrane konta mają nieobsługiwany typ lub niekompletne dane uwierzytelniające.",
       "downloadAll": "Pobierz wszystko",
@@ -3653,8 +3653,8 @@
       "testAuthFailed": "Usługa jest osiągalna, ale uwierzytelnianie nie powiodło się: {{detail}}. Sprawdź klucz usługi API lub stan logowania konta.",
       "testServiceUnavailable": "Usługa jest osiągalna, ale obecnie niedostępna: {{detail}}. Sprawdź, czy usługa jest włączona, kolekcja kont nie jest pusta i konta są używalne.",
       "gatewayErrors": {
-        "authUnavailable": "Obecnie nie ma konta dostępnego do routingu. Konto może być w czasie oczekiwania, bez autoryzacji lub ograniczone limitem. Sprawdź jego stan w usłudze API RelayShift.",
-        "authNotFound": "W puli kont nie skonfigurowano użytecznego konta. Dodaj lub włącz konto w usłudze API RelayShift.",
+        "authUnavailable": "Obecnie nie ma konta dostępnego do routingu. Konto może być w czasie oczekiwania, bez autoryzacji lub ograniczone limitem. Sprawdź jego stan w usłudze API Cockpit Tools Multi-Relay.",
+        "authNotFound": "W puli kont nie skonfigurowano użytecznego konta. Dodaj lub włącz konto w usłudze API Cockpit Tools Multi-Relay.",
         "accountConcurrencyExceeded": "Osiągnięto limit jednoczesnych żądań konta. Spróbuj później.",
         "providerRetryAfter": "Dostawca zażądał przerwy. Spróbuj ponownie za {{seconds}} sekund.",
         "audioInvalidRequest": "Nieprawidłowe żądanie audio: {{detail}}",
@@ -9063,7 +9063,7 @@
       "backToCurrent": "Wróć",
       "switchToThisAccount": "Przełącz",
       "openDetails": "Otwórz szczegóły",
-      "openCockpitTools": "Otwórz RelayShift"
+      "openCockpitTools": "Otwórz Cockpit Tools Multi-Relay"
     },
     "empty": {
       "title": "Brak kont",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "Ekskluzywny relay",
-    "pageDesc": "Partnerska usługa API dla użytkowników RelayShift, dostępna dla kont Codex API Key.",
+    "pageDesc": "Partnerska usługa API dla użytkowników Cockpit Tools Multi-Relay, dostępna dla kont Codex API Key.",
     "loading": "Ładowanie relay...",
     "emptyTitle": "Relay wyłączony",
     "emptyDesc": "Zdalna konfiguracja nie włączyła ekskluzywnego relay.",
@@ -9414,7 +9414,7 @@
       "title": "Użyj klucza API",
       "family": "Grupa",
       "platform": "Bieżący system",
-      "unsupportedGroup": "RelayShift nie ma jeszcze szablonu konfiguracji klienta dla interfejsu {{family}} usługi APIKEY.FUN. Możesz skonfigurować go ręcznie w zgodnym kliencie."
+      "unsupportedGroup": "Cockpit Tools Multi-Relay nie ma jeszcze szablonu konfiguracji klienta dla interfejsu {{family}} usługi APIKEY.FUN. Możesz skonfigurować go ręcznie w zgodnym kliencie."
     },
     "campaign": {
       "badge": "11.11",
@@ -9824,8 +9824,8 @@
     "desc": "Zarządzaj kluczami OpenCode Go/Zen i filtruj po tier."
   },
   "chatgptPlan": {
-    "callbackReceived": "Odebrano odpowiedź autoryzacji. Wróć do RelayShift, aby sprawdzić wynik.",
-    "callbackFailed": "Odpowiedź jest nieprawidłowa lub autoryzacja nie została ukończona. Wróć do RelayShift i spróbuj ponownie.",
+    "callbackReceived": "Odebrano odpowiedź autoryzacji. Wróć do Cockpit Tools Multi-Relay, aby sprawdzić wynik.",
+    "callbackFailed": "Odpowiedź jest nieprawidłowa lub autoryzacja nie została ukończona. Wróć do Cockpit Tools Multi-Relay i spróbuj ponownie.",
     "title": "Plan ChatGPT",
     "description": "Osobno zezwól na używanie planu ChatGPT do żądań usługi API.",
     "localStatsHint": "Liczniki żądań i tokenów obejmują tylko wywołania tej usługi API. Użycie planu sprawdzisz w ChatGPT.",
@@ -9834,7 +9834,7 @@
     "manage": "Zarządzaj",
     "manageTitle": "Zarządzaj dostępem do planu",
     "connectTitle": "Oficjalna autoryzacja OpenAI",
-    "consent": "Zezwól RelayShift na używanie planu ChatGPT do żądań modeli. Użyciem i limitami zarządzasz w ustawieniach ChatGPT.",
+    "consent": "Zezwól Cockpit Tools Multi-Relay na używanie planu ChatGPT do żądań modeli. Użyciem i limitami zarządzasz w ustawieniach ChatGPT.",
     "credentialsHint": "Dane dostępu do planu są zapisywane osobno na tym urządzeniu i odnawiane przez usługę API. Dotychczasowe logowanie do Codex i przełączanie kont pozostają bez zmian.",
     "waiting": "Oczekiwanie na autoryzację w przeglądarce…",
     "reopen": "Otwórz ponownie",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "Pełne ponowne skanowanie",
-      "message": "Wyczyścić lokalną pamięć skanowania RelayShift i ponownie odczytać wszystkie pliki sesji Antigravity w trybie tylko do odczytu. Kontynuować?"
+      "message": "Wyczyścić lokalną pamięć skanowania Cockpit Tools Multi-Relay i ponownie odczytać wszystkie pliki sesji Antigravity w trybie tylko do odczytu. Kontynuować?"
     },
     "status": {
       "scanning": "Skanowanie baz sesji Antigravity…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "Brak zarejestrowanej historii obserwacji limitów",
-        "desc": "Odświeżaj konta Antigravity w RelayShift podczas pracy w IDE, aby powiązać spadki limitów z lokalnym zużyciem tokenów."
+        "desc": "Odświeżaj konta Antigravity w Cockpit Tools Multi-Relay podczas pracy w IDE, aby powiązać spadki limitów z lokalnym zużyciem tokenów."
       },
       "attribution": {
         "attributed": "Koszt tokenów jest przypisywany do kont na podstawie przedziałów sesji desktopowych.",
@@ -10452,7 +10452,7 @@
       "statusOn": "Włączone",
       "statusOff": "Wyłączone",
       "connection": "Po wyłączeniu telemetrii telefon nadal można sparować i połączyć z komputerem w czasie rzeczywistym.",
-      "launchScope": "Telemetria dotyczy domyślnej instancji uruchamianej z RelayShift.",
+      "launchScope": "Telemetria dotyczy domyślnej instancji uruchamianej z Cockpit Tools Multi-Relay.",
       "restartPending": "Zapisano ustawienia. Uruchom ponownie T3 Code, aby zastosować zmiany telemetrii.",
       "environmentBlocked": "Wyłączone przez zmienną środowiskową {{variable}}.",
       "policyBlocked": "Wyłączone przez zasady systemowe.",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "Niepołączone",
     "usagePending": "Oczekuje na synchronizację",
-    "syncUnavailable": "Nie udało się zsynchronizować limitu tuneli. Uruchom T3 Code z RelayShift i zaloguj się na to konto.",
+    "syncUnavailable": "Nie udało się zsynchronizować limitu tuneli. Uruchom T3 Code z Cockpit Tools Multi-Relay i zaloguj się na to konto.",
     "pendingSyncIdentity": "Uruchom T3 Code do synch.",
     "overview": {
       "setDefaultAccount": "Ustaw jako domyślne",

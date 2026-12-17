@@ -6,7 +6,7 @@ pub(crate) fn client_config(prefix: &str) -> Result<(String, String), String> {
             .ok()
             .map(|value| value.trim().to_owned())
             .filter(|value| !value.is_empty())
-            .ok_or_else(|| format!("未配置 Google OAuth。请设置环境变量 {name} 后重新启动 RelayShift。"))
+            .ok_or_else(|| format!("未配置 Google OAuth。请设置环境变量 {name} 后重新启动 Cockpit Tools Multi-Relay。"))
     };
     Ok((read("ID")?, read("SECRET")?))
 }

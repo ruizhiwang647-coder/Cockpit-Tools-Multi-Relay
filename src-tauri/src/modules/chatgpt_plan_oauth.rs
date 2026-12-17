@@ -479,7 +479,7 @@ fn callback_html(locale: &str, received: bool) -> String {
     };
     let text = crate::modules::i18n::translate(locale, key, &[]);
     format!(
-        "<!doctype html><html lang=\"{}\"><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>RelayShift</title><body><h1>RelayShift</h1><p>{}</p></body></html>",
+        "<!doctype html><html lang=\"{}\"><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Cockpit Tools Multi-Relay</title><body><h1>Cockpit Tools Multi-Relay</h1><p>{}</p></body></html>",
         escape_html(locale),
         escape_html(&text),
     )
@@ -499,7 +499,7 @@ async fn respond(stream: &mut TcpStream, received: bool) {
         Ok(callback_html(locale, received))
     })
     .await
-    .unwrap_or_else(|_| "RelayShift".to_string());
+    .unwrap_or_else(|_| "Cockpit Tools Multi-Relay".to_string());
     let response = format!("HTTP/1.1 {}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'\r\nConnection: close\r\n\r\n{}", if received { "200 OK" } else { "400 Bad Request" }, body.len(), body);
     let _ = tokio::time::timeout(
         Duration::from_secs(2),

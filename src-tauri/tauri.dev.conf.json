@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RelayShift Dev",
+  "productName": "Cockpit Tools Multi-Relay Dev",
   "identifier": "app.relayshift.desktop.dev",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "RelayShift Dev",
+        "title": "Cockpit Tools Multi-Relay Dev",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
@@ -19,7 +19,7 @@
       },
       {
         "label": "floating-card",
-        "title": "RelayShift Dev",
+        "title": "Cockpit Tools Multi-Relay Dev",
         "create": false,
         "width": 250,
         "height": 290,

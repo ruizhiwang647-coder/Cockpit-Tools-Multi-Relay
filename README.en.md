@@ -1,15 +1,16 @@
-# RelayShift
+# Cockpit Tools Multi-Relay
 
-## v1.5.13
+Save and switch between multiple API relays. The app sets no limit on the number of relay profiles. Each relay stores its own endpoint, model, and encrypted API key.
 
 Google OAuth uses user-provided client credentials. [Google OAuth configuration](GOOGLE-OAUTH.md)
 
-- Add, edit and switch relay providers with separate connection profiles and encrypted API keys.
 - Paste or import a Codex `config.toml`, preview the parsed configuration and save it.
 - Test connectivity, inspect latency and errors, and search or copy model names.
 - Manage AI IDE accounts with account switching and multi-instance support.
 
-Windows x64 packages are built and checked for startup through GitHub Actions. macOS build source and a packaging script are included. [Download v1.5.13](
+## Download
+
+Windows x64 packages are built and checked for startup through GitHub Actions. macOS build source and a packaging script are included. The published v1.5.13 installer displays the former name, RelayShift. [Download v1.5.13](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/tag/v1.5.13)
 
 [Build for macOS](BUILD-MACOS.md) · [Attribution and license](NOTICE.md)
 

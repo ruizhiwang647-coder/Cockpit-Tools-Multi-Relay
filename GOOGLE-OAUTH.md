@@ -1,10 +1,10 @@
 # Google OAuth 自行配置
 
-RelayShift 的 Antigravity 与 Gemini 桌面版 Google 登录使用用户自行提供的 OAuth 客户端。发布源码和新安装包会移除上游内置的 Google OAuth 客户端 ID 与客户端密钥。
+Cockpit Tools Multi-Relay 的 Antigravity 与 Gemini 桌面版 Google 登录使用用户自行提供的 OAuth 客户端。发布源码和新安装包会移除上游内置的 Google OAuth 客户端 ID 与客户端密钥。
 
 在 Google Cloud 中创建适用于桌面应用的 OAuth 客户端，并配置所需 API、同意屏幕及测试用户。Google 对账号、应用权限和 scope 的审核可能限制服务可用性。
 
-在运行 RelayShift 的当前用户环境中设置对应变量，并完全退出后重新启动应用。
+在运行 Cockpit Tools Multi-Relay 的当前用户环境中设置对应变量，并完全退出后重新启动应用。
 
 | 功能 | 客户端 ID | 客户端密钥 |
 | --- | --- | --- |

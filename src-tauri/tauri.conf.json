@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RelayShift",
+  "productName": "Cockpit Tools Multi-Relay",
   "version": "1.5.13",
   "identifier": "app.relayshift.desktop",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "RelayShift",
+        "title": "Cockpit Tools Multi-Relay",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
@@ -27,7 +27,7 @@
       },
       {
         "label": "floating-card",
-        "title": "RelayShift",
+        "title": "Cockpit Tools Multi-Relay",
         "create": false,
         "width": 250,
         "height": 290,
@@ -102,11 +102,11 @@
       "../NOTICE.md": "licenses/NOTICE.md"
     },
     "macOS": {
-      "bundleName": "RelayShift",
+      "bundleName": "Cockpit Tools Multi-Relay",
       "hardenedRuntime": true,
       "infoPlist": "Info.plist"
     },
-    "publisher": "RelayShift"
+    "publisher": "Cockpit Tools Multi-Relay"
   },
   "plugins": {
     "deep-link": {

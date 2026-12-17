@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "额度胶囊",
     "desktopQuotaCapsuleRecommended": "推荐",
     "desktopQuotaCapsuleTooltip": "无需依赖 Cockpit 自动刷新，直接从当前运行的 Antigravity 应用读取状态并自动刷新 Cockpit 内的配额；即使关闭“配额自动刷新”也能正常工作。",
-    "desktopQuotaCapsuleEnabledTooltip": "仅在使用 RelayShift 启动 Antigravity 时生效。",
+    "desktopQuotaCapsuleEnabledTooltip": "仅在使用 Cockpit Tools Multi-Relay 启动 Antigravity 时生效。",
     "restoreDesktopDefaults": "恢复客户端默认",
-    "desktopSettingsHint": "从 RelayShift 启动 Antigravity 桌面版时，应用布局和本机默认权限。",
+    "desktopSettingsHint": "从 Cockpit Tools Multi-Relay 启动 Antigravity 桌面版时，应用布局和本机默认权限。",
     "showCommonSettings": "显示常用功能",
     "showCommonSettingsHint": "在账号总览显示桌面语言、布局、权限和额度胶囊。",
     "hideCommonSettings": "关闭常用功能",
@@ -248,15 +248,15 @@
     "commonSettings": "常用设置",
     "automation": {
       "invalidPlatform": "未知账号平台。运行 cockpit-cli account platforms 查看支持的平台 ID。",
-      "hostUnavailable": "请启动使用此数据目录的 RelayShift 桌面端后重试。",
-      "responseTimeout": "RelayShift 未在限时内返回结果。重复修改前，请先核对当前状态。",
+      "hostUnavailable": "请启动使用此数据目录的 Cockpit Tools Multi-Relay 桌面端后重试。",
+      "responseTimeout": "Cockpit Tools Multi-Relay 未在限时内返回结果。重复修改前，请先核对当前状态。",
       "versionMismatch": "CLI 与桌面端的账号自动化协议版本不一致，请同步更新。",
-      "hostFeatureUnavailable": "请更新 RelayShift 桌面端以使用此功能。",
+      "hostFeatureUnavailable": "请更新 Cockpit Tools Multi-Relay 桌面端以使用此功能。",
       "unauthorized": "本机账号自动化请求鉴权失败。",
       "invalidAccountId": "请传入所选平台或 API 服务成员列表中的账号 ID。",
       "accountNotFound": "在所选平台中未找到该账号。",
-      "operationFailed": "RelayShift 未能完成操作，请查看应用日志。",
-      "appPathMissing": "请在 RelayShift 中设置客户端路径后重试切号。",
+      "operationFailed": "Cockpit Tools Multi-Relay 未能完成操作，请查看应用日志。",
+      "appPathMissing": "请在 Cockpit Tools Multi-Relay 中设置客户端路径后重试切号。",
       "appPathMissingAfterSwitch": "账号已切换，请先设置客户端路径再启动。",
       "switchBusy": "该客户端正在切号，请等待完成后重试。",
       "quotaUnsupported": "此账号类型无法通过该命令实时刷新额度，可去掉 --refresh 查询上次保存的额度。",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "共享额度",
       "keyScope": "当前 Key",
-      "upgradeRequired": "请升级网关所在电脑的 RelayShift，以查看统计和请求记录。",
+      "upgradeRequired": "请升级网关所在电脑的 Cockpit Tools Multi-Relay，以查看统计和请求记录。",
       "gatewayName": "Cockpit 网关",
       "accountingNote": "已记录扣额不随价格重算变化；估算价值可能不同。预算按 UTC 重置。",
       "preparing": "正在后台整理历史统计，请稍后重试。",
@@ -366,7 +366,7 @@
       "waiting": "等待会话用量记录",
       "refreshFailed": "额度刷新失败，已保留上次结果。请重试。",
       "refreshPartial": "部分账号额度刷新失败，已保留可用结果。",
-      "hostUnavailable": "RelayShift 未连接，已暂停刷新。",
+      "hostUnavailable": "Cockpit Tools Multi-Relay 未连接，已暂停刷新。",
       "refreshing": "刷新中…",
       "recent": "最近记录",
       "recentAccount": "最近使用账号",
@@ -852,7 +852,7 @@
         "launchFailed": "无法打开浏览器，请重试。"
       }
     },
-    "appName": "RelayShift",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "收起",
     "confirmDelete": "确认删除",
     "confirmDeleteTag": "确认删除标签",
@@ -933,7 +933,7 @@
       "backToCurrent": "返回",
       "switchToThisAccount": "切换",
       "openDetails": "打开详情页",
-      "openCockpitTools": "打开 RelayShift"
+      "openCockpitTools": "打开 Cockpit Tools Multi-Relay"
     },
     "empty": {
       "title": "暂无账号",
@@ -1019,7 +1019,7 @@
     "flowNoticePermission": "本机读写与加解密：macOS 读写官方客户端 account_config 与登录钥匙串加密凭据；Windows 保存并原子替换 %APPDATA%\\Gemini 登录会话目录，并在登录完成时通过本机 DPAPI 解密读取认证 Cookie 以识别账号身份，不修改其他应用数据。",
     "flowNoticeNetwork": "网络与上传范围：OAuth 授权、账号身份识别与官方用量查询仅直连 Google / Gemini 官方接口，不上传本地密钥、Cookie 或聊天记录到任何第三方服务。",
     "sessionLoginRequired": "已切换到该账号的独立会话槽位并打开 Gemini，首次使用请在窗口中完成一次登录，后续切号将自动免登切换。",
-    "windowsLoginDesc": "点击下方按钮将打开 Gemini 桌面端登录页；完成一次 Google 登录后，RelayShift 会自动保存该账号的本机落盘会话，后续可一键免登切换。",
+    "windowsLoginDesc": "点击下方按钮将打开 Gemini 桌面端登录页；完成一次 Google 登录后，Cockpit Tools Multi-Relay 会自动保存该账号的本机落盘会话，后续可一键免登切换。",
     "windowsLoginStart": "打开 Gemini 登录授权",
     "windowsLoginWaiting": "等待在 Gemini 窗口中完成登录...",
     "windowsLoginHint": "登录成功进入 Gemini 主界面后将自动识别并保存，请勿提前关闭窗口。",
@@ -1075,17 +1075,17 @@
   },
   "sponsors": {
     "pageTitle": "赞助商",
-    "pageDesc": "感谢以下赞助商支持 RelayShift。",
+    "pageDesc": "感谢以下赞助商支持 Cockpit Tools Multi-Relay。",
     "loading": "正在加载赞助商...",
     "emptyTitle": "暂无赞助商",
     "emptyDesc": "当前远端未开启赞助商模块。",
     "listAriaLabel": "赞助商列表",
-    "defaultDescription": "感谢支持 RelayShift。",
+    "defaultDescription": "感谢支持 Cockpit Tools Multi-Relay。",
     "openSponsor": "查看"
   },
   "relay": {
     "pageTitle": "专属中转站",
-    "pageDesc": "为 RelayShift 用户提供的合作 API 服务，可用于 Codex API Key 账号。",
+    "pageDesc": "为 Cockpit Tools Multi-Relay 用户提供的合作 API 服务，可用于 Codex API Key 账号。",
     "loading": "正在加载中转站...",
     "emptyTitle": "中转站未开启",
     "emptyDesc": "当前远端配置未开启专属中转站。",
@@ -1114,7 +1114,7 @@
   },
   "apiKeyFun": {
     "relayUI": {
-      "title": "中转站",
+      "title": "多中转站",
       "import": "导入 Codex 配置",
       "findSite": "搜索中转站",
       "noMatch": "没有匹配项",
@@ -1328,7 +1328,7 @@
       "title": "使用 API 密钥",
       "family": "分组",
       "platform": "当前系统",
-      "unsupportedGroup": "RelayShift 暂无适用于 APIKEY.FUN {{family}} 接口的客户端配置模板。可以在支持该接口的客户端里手动配置。"
+      "unsupportedGroup": "Cockpit Tools Multi-Relay 暂无适用于 APIKEY.FUN {{family}} 接口的客户端配置模板。可以在支持该接口的客户端里手动配置。"
     }
   },
   "platformLayout": {
@@ -1584,12 +1584,12 @@
         "summary": "普通模型使用当前订阅；带前缀模型（如 cpa/gpt-5.6-sol）转发到第三方 API。两者都依赖本地分流服务。",
         "rowSummary": "普通模型使用当前订阅；带前缀模型（如 cpa/gpt-5.6-sol）转发到第三方 API。两者都依赖本地分流服务。",
         "confirmEnableTitle": "开启第三方 API 路由？",
-        "confirmEnableMessage": "开启后，Codex 的模型请求将通过 RelayShift 本地服务分流。服务未运行时，官方订阅和第三方模型都可能无法使用。\n\n确认开启吗？",
+        "confirmEnableMessage": "开启后，Codex 的模型请求将通过 Cockpit Tools Multi-Relay 本地服务分流。服务未运行时，官方订阅和第三方模型都可能无法使用。\n\n确认开启吗？",
         "confirmEnableAction": "确认开启",
         "confirmDisableTitle": "关闭第三方 API 路由？",
         "confirmDisableMessage": "关闭并生效后将停止本地网关、恢复官方原生直连，所有第三方模型将不可用。\n\n确认关闭吗？",
         "confirmDisableAction": "确认关闭",
-        "modalTip": "开启后，官方订阅和第三方模型都会经过本地分流服务。请保持 RelayShift 后台运行；服务异常时会自动恢复，连续失败则回退官方配置。",
+        "modalTip": "开启后，官方订阅和第三方模型都会经过本地分流服务。请保持 Cockpit Tools Multi-Relay 后台运行；服务异常时会自动恢复，连续失败则回退官方配置。",
         "modelRequired": "每个已启用的 API 路由至少需要选择一个模型。",
         "runningSaveTitle": "路由配置何时生效？",
         "runningSaveMessage": "此 Codex 实例正在运行。立即替换本地服务会中断当前对话。\n\n选择“保存并重启 Codex”立即生效；选择“仅保存，稍后生效”不会影响当前会话。",
@@ -1742,7 +1742,7 @@
       "available": "磁盘剩余 {{size}}",
       "updated": "扫描于 {{date}}",
       "partial": "扫描未完成，显示已统计的占用。",
-      "host": "RelayShift 数据",
+      "host": "Cockpit Tools Multi-Relay 数据",
       "worktrees": "工作区",
       "sessions": "会话",
       "runtimes": "运行时",
@@ -1770,7 +1770,7 @@
       "platform": "平台"
     },
     "title": "应用设置",
-    "subtitle": "个性化您的 RelayShift 体验。",
+    "subtitle": "个性化您的 Cockpit Tools Multi-Relay 体验。",
     "general": {
       "accountLevelRefreshSummary": "展开配置",
       "accountLevelRefreshSummaryActive": "已配置 {{count}} 个账号",
@@ -1847,7 +1847,7 @@
       "floatingCardStartupDesc": "应用启动后默认展示悬浮账号卡片",
       "floatingCardAlwaysOnTop": "悬浮卡片默认置顶",
       "floatingCardAlwaysOnTopDesc": "新打开的悬浮卡片窗口默认保持置顶",
-      "appAutoLaunch": "开机自启动 RelayShift",
+      "appAutoLaunch": "开机自启动 Cockpit Tools Multi-Relay",
       "appAutoLaunchDesc": "系统登录后自动启动应用。若 Windows 开机时出现 PowerShell 报错，请先关闭此选项。",
       "startupWakeupDisabled": "关闭",
       "startupWakeupImmediate": "立即唤醒",
@@ -1857,7 +1857,7 @@
       "floatingCardShowNowAction": "显示悬浮卡片",
       "dataDir": "数据目录",
       "dataDirDesc": "账号与配置文件的存储位置。",
-      "dataDirPending": "重启后，RelayShift 将读取 {{path}} 中的数据。",
+      "dataDirPending": "重启后，Cockpit Tools Multi-Relay 将读取 {{path}} 中的数据。",
       "dataDirPendingDefault": "重启后将使用默认目录。",
       "dataDirEnvironment": "当前启动使用 COCKPIT_TOOLS_DATA_DIR 指定的目录。",
       "topRightAdVisible": "显示顶部推广",
@@ -1882,7 +1882,7 @@
       "codexSyncWsl": "同步 Codex 到 WSL",
       "codexSyncWslDesc": "切换默认 Codex 账号后，同时把 auth.json 和 config.toml 写入 WSL 的 Codex 配置目录。",
       "codexAppUiInjection": "显示 API 服务额度",
-      "codexAppUiInjectionDesc": "绑定 API 服务的 Codex 底栏显示所选模型的额度（GPT 5h／周配额、DeepSeek 余额或 Grok 额度）及当前会话的输出速度、缓存命中率。点击可查看额度、会话指标和 API 服务统计，切换当前会话／全部服务的请求记录，查看更多或刷新。会话关联不明或有效计时不足时，对应指标显示 —。需保持 RelayShift 在后台运行；额度更新需要网络。",
+      "codexAppUiInjectionDesc": "绑定 API 服务的 Codex 底栏显示所选模型的额度（GPT 5h／周配额、DeepSeek 余额或 Grok 额度）及当前会话的输出速度、缓存命中率。点击可查看额度、会话指标和 API 服务统计，切换当前会话／全部服务的请求记录，查看更多或刷新。会话关联不明或有效计时不足时，对应指标显示 —。需保持 Cockpit Tools Multi-Relay 在后台运行；额度更新需要网络。",
       "codexAppUiInjectionPoolLabel": "账号",
       "codexAppUiInjectionWeeklyLabel": "周",
       "codexAppUiInjectionFiveHourLabel": "5h",
@@ -1896,7 +1896,7 @@
       "vscodeAppPathPlaceholder": "默认路径",
       "vscodePathSelect": "选择",
       "vscodePathReset": "重置默认",
-      "antigravityAppPath": "RelayShift 启动路径",
+      "antigravityAppPath": "Cockpit Tools Multi-Relay 启动路径",
       "antigravityTitle": "Antigravity IDE 启动",
       "commonTitle": "通用",
       "antigravitySettingsTitle": "Antigravity IDE 设置",
@@ -2137,7 +2137,7 @@
         "quotaCompatDesc": "API 服务和通过 Cockpit 切换的 OAuth 绑定 API Key 实例始终允许提交文本。上游真实额度和生图限制仍然生效。此开关适用于手动配置的 OAuth 与外部 API 混合模式。",
         "configFailed": "设置读取或保存失败：{{error}}",
         "nativePredictions": "原生下一步预测（Tab）",
-        "nativePredictionsDesc": "默认开启。使用当前对话的 API 供应商和模型生成下一条消息建议，会产生额外的 API 用量。修改后请重启相关 Codex 实例，并保持 RelayShift 运行。"
+        "nativePredictionsDesc": "默认开启。使用当前对话的 API 供应商和模型生成下一条消息建议，会产生额外的 API 用量。修改后请重启相关 Codex 实例，并保持 Cockpit Tools Multi-Relay 运行。"
       },
       "menuBarQuotaLayout": "额度布局",
       "menuBarQuotaLayoutDesc": "横向单行使用较大字体；紧凑双行同时展示两种窗口期剩余额度，节省菜单栏占用空间，仅有一个窗口期时回落为横向单行。",
@@ -2426,8 +2426,8 @@
       "license": "许可证",
       "publishedBy": "由 {{publisher}} 发布",
       "website": "官网",
-      "appName": "RelayShift",
-      "slogan": "自由切换 AI 账号与中转站",
+      "appName": "Cockpit Tools Multi-Relay",
+      "slogan": "自由切换 AI 账号与中转站，中转站数量不限",
       "author": "主作者",
       "wechat": "微信公众号",
       "github": "开源仓库",
@@ -3018,7 +3018,7 @@
       "fromExtension": "从插件导入",
       "syncBadge": "同步 Antigravity Cockpit 插件账号",
       "fromLocalApp": "从本机客户端导入",
-      "localAppDesc": "读取本机 RelayShift 客户端登录账号",
+      "localAppDesc": "读取本机 Cockpit Tools Multi-Relay 客户端登录账号",
       "toolsDescMigrate": "从 ~/.antigravity_tools/ 迁移历史账号",
       "importingTools": "导入 Antigravity Tools...",
       "importingLocal": "导入本地账号...",
@@ -3354,7 +3354,7 @@
     "stoppingApiService": "正在关闭 API 服务...",
     "stopApiServiceFailed": "无法关闭 API 服务，请先停用后重试。",
     "stopApiServiceFailedContinue": "API 服务未正常关闭，将继续重启...",
-    "installFailedTranslocated": "应用正在只读位置运行（macOS App Translocation），无法安装更新。请退出 RelayShift，在访达中将其移动到“应用程序”文件夹，重新打开后再重试更新。"
+    "installFailedTranslocated": "应用正在只读位置运行（macOS App Translocation），无法安装更新。请退出 Cockpit Tools Multi-Relay，在访达中将其移动到“应用程序”文件夹，重新打开后再重试更新。"
   },
   "closeDialog": {
     "minimizeWindow": "最小化",
@@ -3932,11 +3932,11 @@
     },
     "exportFormat": {
       "label": "导出格式",
-      "cockpitTools": "RelayShift",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "官方 auth.json",
       "sub2api": "sub2api 格式",
       "cpa": "cpa 格式",
-      "agentIdentityCpaUnsupported": "Agent Identity 账号不支持 cpa 格式，请使用 RelayShift 或 sub2api 格式导出。",
+      "agentIdentityCpaUnsupported": "Agent Identity 账号不支持 cpa 格式，请使用 Cockpit Tools Multi-Relay 或 sub2api 格式导出。",
       "agentIdentityPrivateKeyNotice": "导出内容包含 Agent Identity 私钥，可用于在其他设备恢复账号。请像密码一样妥善保管。",
       "buildFailed": "无法生成导出内容：所选账号包含不支持的类型或认证信息不完整。",
       "downloadAll": "一键下载全部",
@@ -4113,8 +4113,8 @@
       "testAuthFailed": "服务可达，但鉴权失败：{{detail}}。请检查 API 服务密钥或账号登录状态。",
       "testServiceUnavailable": "服务可达，但当前不可用：{{detail}}。请检查服务是否启用、账号集合是否为空或账号是否可用。",
       "gatewayErrors": {
-        "authUnavailable": "账号池当前没有可调度账号；账号可能正在冷却、授权失效或额度受限，请在 RelayShift 的 API 服务页查看账号状态。",
-        "authNotFound": "账号池当前没有已配置的可用账号，请在 RelayShift 的 API 服务页添加或启用账号。",
+        "authUnavailable": "账号池当前没有可调度账号；账号可能正在冷却、授权失效或额度受限，请在 Cockpit Tools Multi-Relay 的 API 服务页查看账号状态。",
+        "authNotFound": "账号池当前没有已配置的可用账号，请在 Cockpit Tools Multi-Relay 的 API 服务页添加或启用账号。",
         "accountConcurrencyExceeded": "账号并发已达上限，请稍后重试。",
         "providerRetryAfter": "供应商要求暂停请求，请在 {{seconds}} 秒后重试。",
         "audioInvalidRequest": "音频请求无效：{{detail}}",
@@ -8685,7 +8685,7 @@
       "statusOn": "已开启",
       "statusOff": "已关闭",
       "connection": "关闭遥测后，手机仍可配对并与电脑实时通信。",
-      "launchScope": "遥测设置适用于由 RelayShift 启动的 T3 Code 默认实例。",
+      "launchScope": "遥测设置适用于由 Cockpit Tools Multi-Relay 启动的 T3 Code 默认实例。",
       "restartPending": "设置已保存。重启 T3 Code 后，遥测设置生效。",
       "environmentBlocked": "已由环境变量 {{variable}} 关闭。",
       "policyBlocked": "已由系统策略关闭。",
@@ -8871,7 +8871,7 @@
     },
     "planUnlinked": "未关联",
     "usagePending": "待同步",
-    "syncUnavailable": "无法同步隧道配额。请从 RelayShift 启动 T3 Code 并登录此账号。",
+    "syncUnavailable": "无法同步隧道配额。请从 Cockpit Tools Multi-Relay 启动 T3 Code 并登录此账号。",
     "pendingSyncIdentity": "待启动同步身份",
     "overview": {
       "setDefaultAccount": "设为默认",
@@ -10184,8 +10184,8 @@
     "desc": "管理 OpenCode Go / Zen 档 API Key，并按档位筛选列表。密钥保存在本机应用数据目录。"
   },
   "chatgptPlan": {
-    "callbackReceived": "授权回调已接收，请返回 RelayShift 查看结果。",
-    "callbackFailed": "回调无效或授权未完成，请返回 RelayShift 重试。",
+    "callbackReceived": "授权回调已接收，请返回 Cockpit Tools Multi-Relay 查看结果。",
+    "callbackFailed": "回调无效或授权未完成，请返回 Cockpit Tools Multi-Relay 重试。",
     "title": "ChatGPT 套餐",
     "description": "独立授权 ChatGPT 套餐，为 API 服务提供模型调用。",
     "localStatsHint": "请求数和 Token 用量仅统计本 API 服务的调用；套餐余额请到 ChatGPT 查看。",
@@ -10194,7 +10194,7 @@
     "manage": "管理",
     "manageTitle": "管理套餐授权",
     "connectTitle": "OpenAI 官方授权",
-    "consent": "允许 RelayShift 使用你的 ChatGPT 套餐完成模型请求。用量和限额可在 ChatGPT 设置中管理。",
+    "consent": "允许 Cockpit Tools Multi-Relay 使用你的 ChatGPT 套餐完成模型请求。用量和限额可在 ChatGPT 设置中管理。",
     "credentialsHint": "套餐凭据独立保存在本机，由 API 服务自动续期。原有 Codex 授权和切号流程保持不变。",
     "waiting": "等待浏览器完成授权…",
     "reopen": "重新打开",
@@ -10603,7 +10603,7 @@
     },
     "rebuildConfirm": {
       "title": "重新扫描",
-      "message": "将清空 RelayShift 的本地扫描缓存，并以只读方式重新读取全部 Antigravity 会话数据。确认继续？"
+      "message": "将清空 Cockpit Tools Multi-Relay 的本地扫描缓存，并以只读方式重新读取全部 Antigravity 会话数据。确认继续？"
     },
     "status": {
       "scanning": "正在扫描 Antigravity 会话数据库…",
@@ -10713,7 +10713,7 @@
       },
       "empty": {
         "title": "暂无配额观测历史",
-        "desc": "在使用 Antigravity 期间于 RelayShift 中刷新账号配额，即可将配额扣减与本地 Token 消耗关联测算。"
+        "desc": "在使用 Antigravity 期间于 Cockpit Tools Multi-Relay 中刷新账号配额，即可将配额扣减与本地 Token 消耗关联测算。"
       },
       "attribution": {
         "attributed": "当前窗口的 Token 消耗已按桌面实例归属时段精确拆分至对应账号。",

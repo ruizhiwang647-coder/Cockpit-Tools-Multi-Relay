@@ -184,7 +184,7 @@ fn run(output: PathBuf) -> Result<(), String> {
         })
         .setup(move |app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("RelayShift — isolated frontend verification")
+                .title("Cockpit Tools Multi-Relay — isolated frontend verification")
                 .inner_size(1280.0, 800.0)
                 .visible(false)
                 .data_directory(output.join("webview"))

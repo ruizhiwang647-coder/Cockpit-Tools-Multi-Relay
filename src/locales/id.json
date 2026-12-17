@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "Indikator kuota",
     "desktopQuotaCapsuleRecommended": "Disarankan",
     "desktopQuotaCapsuleTooltip": "Menyegarkan kuota di dalam Cockpit secara otomatis dengan membaca status dari aplikasi Antigravity yang aktif tanpa bergantung pada penyegaran otomatis Cockpit. Tetap berfungsi saat \"Penyegaran Kuota Otomatis\" dinonaktifkan.",
-    "desktopQuotaCapsuleEnabledTooltip": "Hanya berfungsi saat Antigravity dijalankan menggunakan RelayShift.",
+    "desktopQuotaCapsuleEnabledTooltip": "Hanya berfungsi saat Antigravity dijalankan menggunakan Cockpit Tools Multi-Relay.",
     "restoreDesktopDefaults": "Pulihkan setelan bawaan klien",
-    "desktopSettingsHint": "Tata letak dan izin lokal berlaku saat Antigravity dijalankan dari RelayShift.",
+    "desktopSettingsHint": "Tata letak dan izin lokal berlaku saat Antigravity dijalankan dari Cockpit Tools Multi-Relay.",
     "showCommonSettings": "Tampilkan pengaturan umum",
     "showCommonSettingsHint": "Tampilkan bahasa desktop, tata letak, izin, dan kapsul kuota di ringkasan akun.",
     "hideCommonSettings": "Tutup pengaturan umum",
@@ -248,15 +248,15 @@
     "commonSettings": "Pengaturan umum",
     "automation": {
       "invalidPlatform": "Platform akun tidak dikenal. Jalankan cockpit-cli account platforms untuk melihat ID yang didukung.",
-      "hostUnavailable": "Jalankan aplikasi desktop RelayShift dengan direktori data ini, lalu coba lagi.",
-      "responseTimeout": "RelayShift tidak memberikan hasil tepat waktu. Periksa status saat ini sebelum mengulangi perubahan.",
+      "hostUnavailable": "Jalankan aplikasi desktop Cockpit Tools Multi-Relay dengan direktori data ini, lalu coba lagi.",
+      "responseTimeout": "Cockpit Tools Multi-Relay tidak memberikan hasil tepat waktu. Periksa status saat ini sebelum mengulangi perubahan.",
       "versionMismatch": "CLI dan aplikasi desktop memakai versi otomatisasi akun yang berbeda. Perbarui keduanya bersamaan.",
-      "hostFeatureUnavailable": "Perbarui aplikasi desktop RelayShift untuk memakai fitur ini.",
+      "hostFeatureUnavailable": "Perbarui aplikasi desktop Cockpit Tools Multi-Relay untuk memakai fitur ini.",
       "unauthorized": "Permintaan otomatisasi akun lokal tidak dapat diautentikasi.",
       "invalidAccountId": "Masukkan ID akun dari platform yang dipilih atau daftar anggota layanan API.",
       "accountNotFound": "Akun tidak ditemukan pada platform yang dipilih.",
-      "operationFailed": "RelayShift tidak dapat menyelesaikan operasi. Lihat log aplikasi untuk detailnya.",
-      "appPathMissing": "Atur lokasi klien di RelayShift, lalu coba beralih akun lagi.",
+      "operationFailed": "Cockpit Tools Multi-Relay tidak dapat menyelesaikan operasi. Lihat log aplikasi untuk detailnya.",
+      "appPathMissing": "Atur lokasi klien di Cockpit Tools Multi-Relay, lalu coba beralih akun lagi.",
       "appPathMissingAfterSwitch": "Akun telah dialihkan. Atur lokasi klien sebelum menjalankannya.",
       "switchBusy": "Peralihan akun sedang berlangsung untuk klien ini. Coba lagi setelah selesai.",
       "quotaUnsupported": "Jenis akun ini tidak mendukung penyegaran kuota langsung lewat perintah ini. Lihat kuota terakhir yang disimpan tanpa --refresh.",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "Kuota bersama",
       "keyScope": "Kunci ini",
-      "upgradeRequired": "Perbarui RelayShift di komputer gerbang untuk melihat statistik dan riwayat permintaan.",
+      "upgradeRequired": "Perbarui Cockpit Tools Multi-Relay di komputer gerbang untuk melihat statistik dan riwayat permintaan.",
       "gatewayName": "Gerbang Cockpit",
       "accountingNote": "Potongan tercatat tidak berubah saat harga dihitung ulang; perkiraan dapat berbeda. Anggaran direset menurut UTC.",
       "preparing": "Menyiapkan statistik historis di latar belakang. Coba lagi nanti.",
@@ -366,7 +366,7 @@
       "waiting": "Menunggu catatan penggunaan chat",
       "refreshFailed": "Kuota gagal diperbarui. Hasil sebelumnya dipertahankan. Coba lagi.",
       "refreshPartial": "Sebagian kuota akun gagal diperbarui. Hasil yang tersedia dipertahankan.",
-      "hostUnavailable": "RelayShift tidak terhubung. Pembaruan dijeda.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay tidak terhubung. Pembaruan dijeda.",
       "refreshing": "Memperbarui…",
       "recent": "Catatan terbaru",
       "recentAccount": "Akun terakhir dipakai",
@@ -852,7 +852,7 @@
         "launchFailed": "Browser tidak dapat dibuka. Coba lagi."
       }
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "Ciutkan",
     "confirmDelete": "Konfirmasi Hapus",
     "confirmDeleteTag": "Konfirmasi Hapus Tag",
@@ -933,7 +933,7 @@
       "backToCurrent": "Kembali",
       "switchToThisAccount": "Ganti",
       "openDetails": "Buka detail",
-      "openCockpitTools": "Buka RelayShift"
+      "openCockpitTools": "Buka Cockpit Tools Multi-Relay"
     },
     "empty": {
       "title": "Belum ada akun",
@@ -1019,7 +1019,7 @@
     "flowNoticePermission": "Baca/tulis lokal & enkripsi: macOS membaca/menulis account_config dan kredensial Keychain; Windows menyimpan serta menukar profil sesi %APPDATA%\\Gemini secara atomik dan mendekripsi Cookie via DPAPI setelah masuk untuk mengenali akun.",
     "flowNoticeNetwork": "Cakupan jaringan: OAuth, identifikasi akun, dan kueri penggunaan hanya terhubung langsung ke endpoint resmi Google / Gemini tanpa mengunggah kunci atau Cookie ke pihak ketiga.",
     "sessionLoginRequired": "Beralih ke slot sesi terisolasi dan membuka Gemini. Masuk sekali di jendela; perpindahan berikutnya akan otomatis.",
-    "windowsLoginDesc": "Klik tombol di bawah untuk membuka halaman masuk Gemini desktop. Setelah masuk dengan Google, RelayShift otomatis menyimpan sesi lokal untuk pindah akun sekali klik.",
+    "windowsLoginDesc": "Klik tombol di bawah untuk membuka halaman masuk Gemini desktop. Setelah masuk dengan Google, Cockpit Tools Multi-Relay otomatis menyimpan sesi lokal untuk pindah akun sekali klik.",
     "windowsLoginStart": "Masuk di Gemini",
     "windowsLoginWaiting": "Menunggu proses masuk selesai di jendela Gemini...",
     "windowsLoginHint": "Sesi akan disimpan otomatis setelah layar utama Gemini selesai dimuat. Jangan tutup jendela lebih awal.",
@@ -1075,12 +1075,12 @@
   },
   "sponsors": {
     "pageTitle": "Sponsor",
-    "pageDesc": "Terima kasih kepada sponsor berikut yang mendukung RelayShift.",
+    "pageDesc": "Terima kasih kepada sponsor berikut yang mendukung Cockpit Tools Multi-Relay.",
     "loading": "Memuat sponsor...",
     "emptyTitle": "Belum ada sponsor",
     "emptyDesc": "Modul sponsor jarak jauh saat ini dinonaktifkan.",
     "listAriaLabel": "Daftar sponsor",
-    "defaultDescription": "Terima kasih telah mendukung RelayShift.",
+    "defaultDescription": "Terima kasih telah mendukung Cockpit Tools Multi-Relay.",
     "openSponsor": "Buka"
   },
   "platformLayout": {
@@ -1343,12 +1343,12 @@
         "summary": "Model tanpa awalan menggunakan langganan saat ini; model dengan awalan seperti cpa/gpt-5.6-sol diteruskan ke API pihak ketiga. Keduanya bergantung pada layanan perutean lokal.",
         "rowSummary": "Model tanpa awalan menggunakan langganan saat ini; model dengan awalan seperti cpa/gpt-5.6-sol diteruskan ke API pihak ketiga. Keduanya bergantung pada layanan perutean lokal.",
         "confirmEnableTitle": "Aktifkan perutean API pihak ketiga?",
-        "confirmEnableMessage": "Permintaan model Codex akan dirutekan melalui layanan RelayShift lokal. Jika layanan tidak berjalan, model langganan dan pihak ketiga mungkin tidak tersedia.\n\nAktifkan perutean?",
+        "confirmEnableMessage": "Permintaan model Codex akan dirutekan melalui layanan Cockpit Tools Multi-Relay lokal. Jika layanan tidak berjalan, model langganan dan pihak ketiga mungkin tidak tersedia.\n\nAktifkan perutean?",
         "confirmEnableAction": "Aktifkan",
         "confirmDisableTitle": "Nonaktifkan perutean API pihak ketiga?",
         "confirmDisableMessage": "Setelah perubahan ini berlaku, gateway lokal akan berhenti, akses langganan resmi akan dipulihkan, dan model pihak ketiga tidak akan tersedia.\n\nNonaktifkan perutean?",
         "confirmDisableAction": "Nonaktifkan",
-        "modalTip": "Model langganan dan pihak ketiga keduanya melewati layanan perutean lokal. Biarkan RelayShift berjalan di latar belakang. Layanan pulih secara otomatis dan beralih kembali ke konfigurasi resmi setelah kegagalan berulang.",
+        "modalTip": "Model langganan dan pihak ketiga keduanya melewati layanan perutean lokal. Biarkan Cockpit Tools Multi-Relay berjalan di latar belakang. Layanan pulih secara otomatis dan beralih kembali ke konfigurasi resmi setelah kegagalan berulang.",
         "modelRequired": "Setiap rute API yang diaktifkan harus menyertakan setidaknya satu model.",
         "runningSaveTitle": "Kapan perutean harus berlaku?",
         "runningSaveMessage": "Instans Codex ini sedang berjalan. Mengganti layanan lokal sekarang akan memutus percakapan saat ini.\n\nPilih «Simpan dan mulai ulang Codex» untuk menerapkan sekarang, atau «Simpan untuk nanti» untuk mempertahankan sesi saat ini.",
@@ -1494,7 +1494,7 @@
       "available": "Ruang disk kosong {{size}}",
       "updated": "Dipindai {{date}}",
       "partial": "Pemindaian belum selesai. Ukuran yang ditampilkan adalah hasil sementara.",
-      "host": "Data RelayShift",
+      "host": "Data Cockpit Tools Multi-Relay",
       "worktrees": "Pohon kerja",
       "sessions": "Sesi",
       "runtimes": "Lingkungan eksekusi",
@@ -1522,7 +1522,7 @@
       "platform": "Jenis platform"
     },
     "title": "Pengaturan",
-    "subtitle": "Sesuaikan pengalaman RelayShift Anda.",
+    "subtitle": "Sesuaikan pengalaman Cockpit Tools Multi-Relay Anda.",
     "tabs": {
       "general": "Umum",
       "network": "Jaringan",
@@ -1596,7 +1596,7 @@
       "floatingCardStartupDesc": "Tampilkan kartu akun mengambang secara otomatis setelah aplikasi diluncurkan",
       "floatingCardAlwaysOnTop": "Kartu mengambang selalu di atas secara bawaan",
       "floatingCardAlwaysOnTopDesc": "Jendela kartu mengambang baru tetap di atas saat dibuka",
-      "appAutoLaunch": "Jalankan RelayShift saat login",
+      "appAutoLaunch": "Jalankan Cockpit Tools Multi-Relay saat login",
       "appAutoLaunchDesc": "Mulai setelah login. Jika Windows menampilkan error PowerShell saat boot, matikan.",
       "startupWakeupDisabled": "Nonaktif",
       "startupWakeupImmediate": "Bangunkan segera",
@@ -1606,8 +1606,8 @@
       "floatingCardShowNowAction": "Tampilkan kartu mengambang",
       "dataDir": "Direktori Data",
       "dataDirDesc": "Lokasi penyimpanan akun dan berkas konfigurasi.",
-      "dataDirPending": "Setelah dimulai ulang, RelayShift akan membaca data dari {{path}}.",
-      "dataDirPendingDefault": "Setelah dimulai ulang, RelayShift akan memakai direktori bawaan.",
+      "dataDirPending": "Setelah dimulai ulang, Cockpit Tools Multi-Relay akan membaca data dari {{path}}.",
+      "dataDirPendingDefault": "Setelah dimulai ulang, Cockpit Tools Multi-Relay akan memakai direktori bawaan.",
       "dataDirEnvironment": "Sesi saat ini memakai direktori yang ditetapkan oleh COCKPIT_TOOLS_DATA_DIR.",
       "topRightAdVisible": "Tampilkan promo atas",
       "topRightAdVisibleDesc": "Sembunyikan slot promo atas di aplikasi. Halaman Sponsor tidak terpengaruh.",
@@ -1631,7 +1631,7 @@
       "codexSyncWsl": "Sinkronkan Codex ke WSL",
       "codexSyncWslDesc": "Setelah mengganti akun Codex default, auth.json dan config.toml juga ditulis ke direktori Codex di WSL.",
       "codexAppUiInjection": "Kuota layanan API",
-      "codexAppUiInjectionDesc": "Bilah masukan Codex yang terhubung ke layanan API menampilkan kuota model terpilih (kuota GPT 5 jam dan mingguan, saldo DeepSeek, atau kuota Grok), serta kecepatan keluaran dan rasio cache obrolan saat ini. Dialog menampilkan kuota, metrik obrolan, dan statistik layanan API. Riwayat permintaan dapat dialihkan antara obrolan saat ini dan seluruh layanan, dimuat lebih banyak, atau disegarkan. Jika hubungan dengan obrolan atau pengukuran waktu yang valid tidak tersedia, metrik terkait menampilkan —. Biarkan RelayShift berjalan di latar belakang; pembaruan kuota memerlukan koneksi jaringan.",
+      "codexAppUiInjectionDesc": "Bilah masukan Codex yang terhubung ke layanan API menampilkan kuota model terpilih (kuota GPT 5 jam dan mingguan, saldo DeepSeek, atau kuota Grok), serta kecepatan keluaran dan rasio cache obrolan saat ini. Dialog menampilkan kuota, metrik obrolan, dan statistik layanan API. Riwayat permintaan dapat dialihkan antara obrolan saat ini dan seluruh layanan, dimuat lebih banyak, atau disegarkan. Jika hubungan dengan obrolan atau pengukuran waktu yang valid tidak tersedia, metrik terkait menampilkan —. Biarkan Cockpit Tools Multi-Relay berjalan di latar belakang; pembaruan kuota memerlukan koneksi jaringan.",
       "codexAppUiInjectionPoolLabel": "Akun",
       "codexAppUiInjectionWeeklyLabel": "Minggu",
       "codexAppUiInjectionFiveHourLabel": "5 jam",
@@ -1645,7 +1645,7 @@
       "vscodeAppPathPlaceholder": "Jalur bawaan",
       "vscodePathSelect": "Pilih",
       "vscodePathReset": "Atur ulang ke bawaan",
-      "antigravityAppPath": "Jalur Aplikasi RelayShift",
+      "antigravityAppPath": "Jalur Aplikasi Cockpit Tools Multi-Relay",
       "antigravityTitle": "Peluncuran Antigravity IDE",
       "commonTitle": "Umum",
       "antigravitySettingsTitle": "Pengaturan Antigravity IDE",
@@ -1886,7 +1886,7 @@
         "quotaCompatDesc": "Pengiriman teks tetap tersedia di layanan API dan instans kunci API yang ditautkan ke OAuth setelah dialihkan oleh Cockpit. Batas penggunaan penyedia dan gambar tetap berlaku. Sakelar ini berlaku untuk konfigurasi manual OAuth dan API eksternal.",
         "configFailed": "Gagal membaca atau menyimpan pengaturan: {{error}}",
         "nativePredictions": "Prediksi langkah berikutnya bawaan (Tab)",
-        "nativePredictionsDesc": "Aktif secara bawaan. Saran menggunakan penyedia API dan model percakapan saat ini serta menambah penggunaan API. Setelah mengubah pengaturan ini, mulai ulang instans Codex terkait dan biarkan RelayShift tetap berjalan."
+        "nativePredictionsDesc": "Aktif secara bawaan. Saran menggunakan penyedia API dan model percakapan saat ini serta menambah penggunaan API. Setelah mengubah pengaturan ini, mulai ulang instans Codex terkait dan biarkan Cockpit Tools Multi-Relay tetap berjalan."
       },
       "timeDisplayMode": "Tampilan waktu",
       "timeDisplayModeDesc": "Waktu pada kartu dan daftar akun. Bawaan menggunakan waktu pergantian akun",
@@ -1954,7 +1954,7 @@
       "proxyUrlRequired": "URL Proxy tidak boleh kosong saat proxy global diaktifkan."
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "Solusi Akun Profesional",
       "author": "Pengembang",
       "wechat": "WeChat​",
@@ -2766,7 +2766,7 @@
       "fromExtension": "Impor dari Plugin",
       "syncBadge": "Sinkronkan akun plugin Antigravity Cockpit",
       "fromLocalApp": "Impor dari aplikasi",
-      "localAppDesc": "Baca akun login dari RelayShift Client di mesin ini",
+      "localAppDesc": "Baca akun login dari Cockpit Tools Multi-Relay Client di mesin ini",
       "toolsDescMigrate": "Migrasi akun dari ~/.antigravity_tools/",
       "importingTools": "Mengimpor dari Antigravity Tools...",
       "importingLocal": "Mengimpor akun lokal...",
@@ -3102,7 +3102,7 @@
     "stoppingApiService": "Menghentikan layanan API...",
     "stopApiServiceFailed": "Layanan API tidak dapat dihentikan. Nonaktifkan dulu, lalu coba lagi.",
     "stopApiServiceFailedContinue": "Layanan API tidak berhenti dengan benar. Tetap melanjutkan mulai ulang...",
-    "installFailedTranslocated": "Aplikasi berjalan dari lokasi baca-saja (macOS App Translocation), sehingga pembaruan tidak dapat dipasang. Keluar dari RelayShift, pindahkan ke folder Applications di Finder, buka kembali, lalu coba perbarui lagi."
+    "installFailedTranslocated": "Aplikasi berjalan dari lokasi baca-saja (macOS App Translocation), sehingga pembaruan tidak dapat dipasang. Keluar dari Cockpit Tools Multi-Relay, pindahkan ke folder Applications di Finder, buka kembali, lalu coba perbarui lagi."
   },
   "closeDialog": {
     "minimizeWindow": "Perkecil",
@@ -3615,11 +3615,11 @@
     },
     "exportFormat": {
       "label": "Format ekspor",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "auth.json resmi",
       "sub2api": "Format sub2api",
       "cpa": "Format cpa",
-      "agentIdentityCpaUnsupported": "Akun Agent Identity tidak dapat diekspor dalam format cpa. Gunakan RelayShift atau sub2api.",
+      "agentIdentityCpaUnsupported": "Akun Agent Identity tidak dapat diekspor dalam format cpa. Gunakan Cockpit Tools Multi-Relay atau sub2api.",
       "agentIdentityPrivateKeyNotice": "Ekspor ini berisi kunci privat Agent Identity yang dapat memulihkan akun di perangkat lain. Lindungi seperti kata sandi.",
       "buildFailed": "Ekspor tidak dapat dibuat: akun yang dipilih memiliki jenis yang tidak didukung atau kredensial yang tidak lengkap.",
       "downloadAll": "Unduh semua",
@@ -3703,8 +3703,8 @@
       "testAuthFailed": "Layanan dapat dijangkau, tetapi autentikasi gagal: {{detail}}. Periksa kunci layanan API atau status masuk akun.",
       "testServiceUnavailable": "Layanan dapat dijangkau, tetapi saat ini tidak tersedia: {{detail}}. Periksa apakah layanan aktif, koleksi akun kosong, atau akun dapat digunakan.",
       "gatewayErrors": {
-        "authUnavailable": "Tidak ada akun yang dapat dirutekan saat ini. Akun mungkin sedang cooldown, tidak terautentikasi, atau dibatasi kuota. Periksa statusnya di layanan API RelayShift.",
-        "authNotFound": "Tidak ada akun yang dapat digunakan di kumpulan akun. Tambahkan atau aktifkan akun di layanan API RelayShift.",
+        "authUnavailable": "Tidak ada akun yang dapat dirutekan saat ini. Akun mungkin sedang cooldown, tidak terautentikasi, atau dibatasi kuota. Periksa statusnya di layanan API Cockpit Tools Multi-Relay.",
+        "authNotFound": "Tidak ada akun yang dapat digunakan di kumpulan akun. Tambahkan atau aktifkan akun di layanan API Cockpit Tools Multi-Relay.",
         "accountConcurrencyExceeded": "Batas permintaan bersamaan akun tercapai. Coba lagi nanti.",
         "providerRetryAfter": "Penyedia meminta jeda. Coba lagi dalam {{seconds}} detik.",
         "audioInvalidRequest": "Permintaan audio tidak valid: {{detail}}",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "Relay eksklusif",
-    "pageDesc": "Layanan API mitra untuk pengguna RelayShift yang dapat digunakan dengan akun API Key Codex.",
+    "pageDesc": "Layanan API mitra untuk pengguna Cockpit Tools Multi-Relay yang dapat digunakan dengan akun API Key Codex.",
     "loading": "Memuat relay...",
     "emptyTitle": "Relay nonaktif",
     "emptyDesc": "Konfigurasi jarak jauh belum mengaktifkan relay eksklusif.",
@@ -9414,7 +9414,7 @@
       "title": "Gunakan kunci API",
       "family": "Grup",
       "platform": "Sistem saat ini",
-      "unsupportedGroup": "RelayShift belum memiliki templat konfigurasi klien untuk antarmuka {{family}} dari APIKEY.FUN. Anda dapat mengaturnya secara manual pada klien yang mendukung antarmuka ini."
+      "unsupportedGroup": "Cockpit Tools Multi-Relay belum memiliki templat konfigurasi klien untuk antarmuka {{family}} dari APIKEY.FUN. Anda dapat mengaturnya secara manual pada klien yang mendukung antarmuka ini."
     },
     "campaign": {
       "badge": "11.11",
@@ -9824,8 +9824,8 @@
     "desc": "Kelola key OpenCode Go/Zen dan filter per tier."
   },
   "chatgptPlan": {
-    "callbackReceived": "Respons otorisasi diterima. Kembali ke RelayShift untuk melihat hasilnya.",
-    "callbackFailed": "Respons tidak valid atau otorisasi belum selesai. Kembali ke RelayShift dan coba lagi.",
+    "callbackReceived": "Respons otorisasi diterima. Kembali ke Cockpit Tools Multi-Relay untuk melihat hasilnya.",
+    "callbackFailed": "Respons tidak valid atau otorisasi belum selesai. Kembali ke Cockpit Tools Multi-Relay dan coba lagi.",
     "title": "Paket ChatGPT",
     "description": "Izinkan paket ChatGPT secara terpisah untuk permintaan layanan API.",
     "localStatsHint": "Jumlah permintaan dan token hanya mencakup panggilan melalui layanan API ini. Periksa penggunaan paket di ChatGPT.",
@@ -9834,7 +9834,7 @@
     "manage": "Kelola",
     "manageTitle": "Kelola akses paket",
     "connectTitle": "Otorisasi resmi OpenAI",
-    "consent": "Izinkan RelayShift memakai paket ChatGPT Anda untuk permintaan model. Kelola penggunaan dan batasnya di pengaturan ChatGPT.",
+    "consent": "Izinkan Cockpit Tools Multi-Relay memakai paket ChatGPT Anda untuk permintaan model. Kelola penggunaan dan batasnya di pengaturan ChatGPT.",
     "credentialsHint": "Kredensial paket disimpan terpisah di perangkat ini dan diperbarui oleh layanan API. Proses masuk Codex dan pergantian akun tetap seperti semula.",
     "waiting": "Menunggu otorisasi di peramban…",
     "reopen": "Buka lagi",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "Pindai Ulang Penuh",
-      "message": "Hapus tembolok pindai lokal RelayShift dan baca ulang seluruh berkas sesi Antigravity dalam mode baca-saja. Lanjutkan?"
+      "message": "Hapus tembolok pindai lokal Cockpit Tools Multi-Relay dan baca ulang seluruh berkas sesi Antigravity dalam mode baca-saja. Lanjutkan?"
     },
     "status": {
       "scanning": "Memindai basis data sesi Antigravity…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "Belum ada riwayat observasi kuota",
-        "desc": "Segarkan akun Antigravity Anda di RelayShift saat menggunakan IDE agar penurunan kuota dapat dikorelasikan dengan konsumsi token lokal."
+        "desc": "Segarkan akun Antigravity Anda di Cockpit Tools Multi-Relay saat menggunakan IDE agar penurunan kuota dapat dikorelasikan dengan konsumsi token lokal."
       },
       "attribution": {
         "attributed": "Penggunaan token dikaitkan per akun berdasarkan rentang sesi desktop.",
@@ -10452,7 +10452,7 @@
       "statusOn": "Aktif",
       "statusOff": "Nonaktif",
       "connection": "Saat telemetri nonaktif, ponsel tetap dapat dipasangkan dan berkomunikasi dengan komputer secara langsung.",
-      "launchScope": "Telemetri berlaku untuk instans bawaan yang dijalankan dari RelayShift.",
+      "launchScope": "Telemetri berlaku untuk instans bawaan yang dijalankan dari Cockpit Tools Multi-Relay.",
       "restartPending": "Setelan disimpan. Mulai ulang T3 Code untuk menerapkan perubahan telemetri.",
       "environmentBlocked": "Dinonaktifkan oleh variabel lingkungan {{variable}}.",
       "policyBlocked": "Dinonaktifkan oleh kebijakan sistem.",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "Belum tertaut",
     "usagePending": "Menunggu sinkronisasi",
-    "syncUnavailable": "Kuota terowongan gagal disinkronkan. Buka T3 Code dari RelayShift dan masuk ke akun ini.",
+    "syncUnavailable": "Kuota terowongan gagal disinkronkan. Buka T3 Code dari Cockpit Tools Multi-Relay dan masuk ke akun ini.",
     "pendingSyncIdentity": "Buka T3 Code untuk sinkron",
     "overview": {
       "setDefaultAccount": "Jadikan bawaan",

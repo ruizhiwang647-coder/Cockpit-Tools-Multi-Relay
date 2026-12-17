@@ -1,15 +1,16 @@
-# RelayShift
+# Cockpit Tools Multi-Relay
 
-## v1.5.13
+保存多个 API 中转站并随时切换。应用不设中转站数量上限，每个站点独立保存接口地址、模型和加密 API Key。
 
 Google OAuth 已改为自行配置，相关变量与授权限制见说明。[Google OAuth 配置](GOOGLE-OAUTH.md)
 
-- 自由添加、编辑和切换多个中转站，分别保存连接配置与加密 API Key。
 - 粘贴或导入 Codex `config.toml`，预览解析结果后保存。
 - 一键测试连接，查看响应耗时与错误信息，搜索和复制模型名称。
 - 集中管理 AI IDE 账号，保留多账号切换与多实例功能。
 
-Windows x64 安装包通过 GitHub Actions 构建并进行启动检查。macOS 提供打包源码与脚本。 [下载 v1.5.13](
+## 下载
+
+Windows x64 安装包通过 GitHub Actions 构建并进行启动检查。macOS 提供打包源码与脚本。已发布的 v1.5.13 安装包显示旧名称 RelayShift。[下载 v1.5.13](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/tag/v1.5.13)
 
 [macOS 打包](BUILD-MACOS.md) · [项目来源与许可证](NOTICE.md)
 

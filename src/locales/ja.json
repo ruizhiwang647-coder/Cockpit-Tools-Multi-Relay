@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "クォータ表示",
     "desktopQuotaCapsuleRecommended": "推奨",
     "desktopQuotaCapsuleTooltip": "Cockpit の自動更新に頼らず、実行中の Antigravity アプリから状態を読み取って Cockpit 内のクォータを自動更新します。「クォータ自動更新」が無効でも動作します。",
-    "desktopQuotaCapsuleEnabledTooltip": "RelayShift から Antigravity を起動した場合のみ動作します。",
+    "desktopQuotaCapsuleEnabledTooltip": "Cockpit Tools Multi-Relay から Antigravity を起動した場合のみ動作します。",
     "restoreDesktopDefaults": "クライアントの初期設定に戻す",
-    "desktopSettingsHint": "RelayShift から Antigravity を起動すると、レイアウトとローカルの既定権限が適用されます。",
+    "desktopSettingsHint": "Cockpit Tools Multi-Relay から Antigravity を起動すると、レイアウトとローカルの既定権限が適用されます。",
     "showCommonSettings": "よく使う設定を表示",
     "showCommonSettingsHint": "アカウント概要にデスクトップの言語、レイアウト、権限、クォータカプセルを表示します。",
     "hideCommonSettings": "よく使う設定を閉じる",
@@ -248,15 +248,15 @@
     "commonSettings": "よく使う設定",
     "automation": {
       "invalidPlatform": "不明なアカウントプラットフォームです。cockpit-cli account platforms で対応する ID を確認してください。",
-      "hostUnavailable": "このデータディレクトリを使う RelayShift のデスクトップアプリを起動してから再試行してください。",
-      "responseTimeout": "RelayShift から時間内に結果が返りませんでした。変更を再実行する前に現在の状態を確認してください。",
+      "hostUnavailable": "このデータディレクトリを使う Cockpit Tools Multi-Relay のデスクトップアプリを起動してから再試行してください。",
+      "responseTimeout": "Cockpit Tools Multi-Relay から時間内に結果が返りませんでした。変更を再実行する前に現在の状態を確認してください。",
       "versionMismatch": "CLI とデスクトップアプリのアカウント自動操作のバージョンが異なります。両方を更新してください。",
-      "hostFeatureUnavailable": "この機能を使用するには、RelayShift のデスクトップアプリを更新してください。",
+      "hostFeatureUnavailable": "この機能を使用するには、Cockpit Tools Multi-Relay のデスクトップアプリを更新してください。",
       "unauthorized": "ローカルのアカウント自動操作リクエストを認証できませんでした。",
       "invalidAccountId": "選択したプラットフォームまたは API サービスのメンバー一覧にあるアカウント ID を指定してください。",
       "accountNotFound": "選択したプラットフォームにアカウントが見つかりません。",
-      "operationFailed": "RelayShift が操作を完了できませんでした。アプリのログを確認してください。",
-      "appPathMissing": "RelayShift でクライアントのパスを設定してから切り替えを再試行してください。",
+      "operationFailed": "Cockpit Tools Multi-Relay が操作を完了できませんでした。アプリのログを確認してください。",
+      "appPathMissing": "Cockpit Tools Multi-Relay でクライアントのパスを設定してから切り替えを再試行してください。",
       "appPathMissingAfterSwitch": "アカウントは切り替わりました。起動前にクライアントのパスを設定してください。",
       "switchBusy": "このクライアントのアカウントを切り替え中です。完了後に再試行してください。",
       "quotaUnsupported": "このアカウント種別では、このコマンドでクォータを即時更新できません。--refresh を外して保存済みクォータを確認してください。",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "共有枠",
       "keyScope": "この Key",
-      "upgradeRequired": "統計とリクエスト履歴を表示するには、ゲートウェイ側の RelayShift を更新してください。",
+      "upgradeRequired": "統計とリクエスト履歴を表示するには、ゲートウェイ側の Cockpit Tools Multi-Relay を更新してください。",
       "gatewayName": "Cockpit ゲートウェイ",
       "accountingNote": "価格再計算でも記録済み課金額は変わりません。推定額とは異なる場合があります。予算は UTC 基準でリセットされます。",
       "preparing": "履歴統計をバックグラウンドで準備中です。後で再試行してください。",
@@ -366,7 +366,7 @@
       "waiting": "会話の使用量記録を待機中",
       "refreshFailed": "クォータの更新に失敗しました。前回の結果を保持しています。再試行してください。",
       "refreshPartial": "一部のアカウントのクォータを更新できませんでした。利用可能な結果を保持しています。",
-      "hostUnavailable": "RelayShift に接続されていないため、更新を停止しています。",
+      "hostUnavailable": "Cockpit Tools Multi-Relay に接続されていないため、更新を停止しています。",
       "refreshing": "更新中…",
       "recent": "直近の記録",
       "recentAccount": "最終使用アカウント",
@@ -852,7 +852,7 @@
       "desc": "このエリアは全ページの右上に固定表示され、キャンペーン情報やブランド広告の掲載に適しています。",
       "action": "詳細を見る"
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "折りたたむ",
     "confirmDelete": "削除を確認",
     "confirmDeleteTag": "タグ削除の確認",
@@ -1028,12 +1028,12 @@
   },
   "sponsors": {
     "pageTitle": "スポンサー",
-    "pageDesc": "RelayShift を支援してくださるスポンサーの皆さまに感謝します。",
+    "pageDesc": "Cockpit Tools Multi-Relay を支援してくださるスポンサーの皆さまに感謝します。",
     "loading": "スポンサーを読み込み中...",
     "emptyTitle": "スポンサーはまだありません",
     "emptyDesc": "リモートのスポンサーモジュールは現在無効です。",
     "listAriaLabel": "スポンサー一覧",
-    "defaultDescription": "RelayShift へのご支援ありがとうございます。",
+    "defaultDescription": "Cockpit Tools Multi-Relay へのご支援ありがとうございます。",
     "openSponsor": "開く"
   },
   "platformLayout": {
@@ -1284,12 +1284,12 @@
         "summary": "プレフィックスのないモデルは現在のサブスクリプションを使用し、cpa/gpt-5.6-sol などのプレフィックス付きモデルはサードパーティ API に転送されます。どちらもローカル ルーティング サービスに依存します。",
         "rowSummary": "プレフィックスのないモデルは現在のサブスクリプションを使用し、cpa/gpt-5.6-sol などのプレフィックス付きモデルはサードパーティ API に転送されます。どちらもローカル ルーティング サービスに依存します。",
         "confirmEnableTitle": "サードパーティ API ルーティングを有効にしますか？",
-        "confirmEnableMessage": "Codex モデルのリクエストはローカルの RelayShift サービスを経由してルーティングされます。サービスが実行されていない場合、サブスクリプション モデルとサードパーティ モデルの両方が利用できなくなる可能性があります。\n\nルーティングを有効にしますか？",
+        "confirmEnableMessage": "Codex モデルのリクエストはローカルの Cockpit Tools Multi-Relay サービスを経由してルーティングされます。サービスが実行されていない場合、サブスクリプション モデルとサードパーティ モデルの両方が利用できなくなる可能性があります。\n\nルーティングを有効にしますか？",
         "confirmEnableAction": "有効にする",
         "confirmDisableTitle": "サードパーティ API ルーティングを無効にしますか？",
         "confirmDisableMessage": "この変更が有効になると、ローカル ゲートウェイが停止し、ネイティブのサブスクリプション アクセスが復元され、サードパーティ モデルは利用できなくなります。\n\nルーティングを無効にしますか？",
         "confirmDisableAction": "無効にする",
-        "modalTip": "サブスクリプション モデルとサードパーティ モデルはどちらもローカル ルーティング サービスを通過します。RelayShift をバックグラウンドで実行したままにしてください。サービスは自動的に回復し、連続して失敗した場合は公式設定にフォールバックします。",
+        "modalTip": "サブスクリプション モデルとサードパーティ モデルはどちらもローカル ルーティング サービスを通過します。Cockpit Tools Multi-Relay をバックグラウンドで実行したままにしてください。サービスは自動的に回復し、連続して失敗した場合は公式設定にフォールバックします。",
         "modelRequired": "有効な各 API ルートには、少なくとも 1 つのモデルを含める必要があります。",
         "runningSaveTitle": "ルーティング設定はいつ有効になりますか？",
         "runningSaveMessage": "この Codex インスタンスは実行中です。今すぐローカル サービスを置き換えると、現在の会話が中断されます。\n\n今すぐ適用するには「保存して Codex を再起動」を、現在のセッションを変更しない場合は「保存して後で適用」を選択してください。",
@@ -1447,7 +1447,7 @@
       "available": "ディスクの空き容量 {{size}}",
       "updated": "スキャン日時 {{date}}",
       "partial": "スキャンが完了していません。計測済みの容量を表示しています。",
-      "host": "RelayShift のデータ",
+      "host": "Cockpit Tools Multi-Relay のデータ",
       "worktrees": "作業ツリー",
       "sessions": "セッション",
       "runtimes": "ランタイム",
@@ -1475,7 +1475,7 @@
       "platform": "プラットフォーム"
     },
     "title": "アプリ設定",
-    "subtitle": "RelayShift の利用体験をカスタマイズします。",
+    "subtitle": "Cockpit Tools Multi-Relay の利用体験をカスタマイズします。",
     "tabs": {
       "general": "全般",
       "network": "ネットワーク設定",
@@ -1552,8 +1552,8 @@
       "floatingCardShowNowAction": "フローティングカードを表示",
       "dataDir": "データディレクトリ",
       "dataDirDesc": "アカウントと設定ファイルの保存場所。",
-      "dataDirPending": "再起動後、RelayShift は {{path}} からデータを読み込みます。",
-      "dataDirPendingDefault": "再起動後、RelayShift は既定のディレクトリを使います。",
+      "dataDirPending": "再起動後、Cockpit Tools Multi-Relay は {{path}} からデータを読み込みます。",
+      "dataDirPendingDefault": "再起動後、Cockpit Tools Multi-Relay は既定のディレクトリを使います。",
       "dataDirEnvironment": "現在は COCKPIT_TOOLS_DATA_DIR で指定したディレクトリを使っています。",
       "topRightAdVisible": "上部プロモを表示",
       "topRightAdVisibleDesc": "アプリ上部のプロモ枠を非表示にします。スポンサー画面には影響しません。",
@@ -1574,7 +1574,7 @@
       "codexSyncWsl": "Codex を WSL に同期",
       "codexSyncWslDesc": "既定の Codex アカウントを切り替えた後、auth.json と config.toml も WSL 内の Codex ディレクトリへ書き込みます。",
       "codexAppUiInjection": "API サービスのクォータ",
-      "codexAppUiInjectionDesc": "API サービスに接続した Codex の入力欄下部に、選択中のモデルの利用枠（GPT の 5 時間・週間クォータ、DeepSeek の残高、または Grok のクォータ）と、現在の会話の出力速度・キャッシュヒット率を表示します。クリックすると、利用枠、会話の指標、API サービスの統計を確認できます。リクエスト履歴は現在の会話とサービス全体で切り替え、追加表示や更新が可能です。会話との紐づけや有効な計測時間を確認できない場合、該当する指標は — になります。RelayShift はバックグラウンドで起動したままにしてください。クォータ更新にはネットワーク接続が必要です。",
+      "codexAppUiInjectionDesc": "API サービスに接続した Codex の入力欄下部に、選択中のモデルの利用枠（GPT の 5 時間・週間クォータ、DeepSeek の残高、または Grok のクォータ）と、現在の会話の出力速度・キャッシュヒット率を表示します。クリックすると、利用枠、会話の指標、API サービスの統計を確認できます。リクエスト履歴は現在の会話とサービス全体で切り替え、追加表示や更新が可能です。会話との紐づけや有効な計測時間を確認できない場合、該当する指標は — になります。Cockpit Tools Multi-Relay はバックグラウンドで起動したままにしてください。クォータ更新にはネットワーク接続が必要です。",
       "codexAppUiInjectionPoolLabel": "アカウント",
       "codexAppUiInjectionWeeklyLabel": "週",
       "codexAppUiInjectionFiveHourLabel": "5時間",
@@ -1588,7 +1588,7 @@
       "vscodeAppPathPlaceholder": "既定のパス",
       "vscodePathSelect": "選択",
       "vscodePathReset": "既定に戻す",
-      "antigravityAppPath": "RelayShift アプリのパス",
+      "antigravityAppPath": "Cockpit Tools Multi-Relay アプリのパス",
       "antigravityTitle": "Antigravity IDE 起動",
       "commonTitle": "共通",
       "antigravitySettingsTitle": "Antigravity IDE 設定",
@@ -1695,7 +1695,7 @@
       "sideNavLayoutClassic": "クラシックレイアウト",
       "antigravityDualSwitchNoRestart": "再起動なしデュアル切替",
       "antigravityDualSwitchNoRestartDesc": "切替時にローカルのアカウントデータ書き込みと拡張機能のシームレス切替を1つのフローで実行し、Antigravity IDE を再起動しません。",
-      "appAutoLaunch": "ログイン時に RelayShift を起動",
+      "appAutoLaunch": "ログイン時に Cockpit Tools Multi-Relay を起動",
       "appAutoLaunchDesc": "サインイン後に自動起動。Windows 起動時に PowerShell エラーが出る場合はオフにしてください。",
       "startupWakeupDisabled": "無効",
       "startupWakeupImmediate": "すぐに起動",
@@ -1839,7 +1839,7 @@
         "quotaCompatDesc": "API サービスと、Cockpit で切り替えた OAuth 連携済み API キーのインスタンスでは、テキストを送信できます。接続先の利用上限と画像の利用枠は引き続き適用されます。この設定は、手動で設定した OAuth と外部 API の併用に適用されます。",
         "configFailed": "設定の読み込みまたは保存に失敗：{{error}}",
         "nativePredictions": "ネイティブの次のステップ予測（Tab）",
-        "nativePredictionsDesc": "既定ではオンです。候補の生成には現在の会話の API プロバイダーとモデルが使用され、API 使用量が増えます。設定を変更したら、対象の Codex インスタンスを再起動し、RelayShift は起動したままにしてください。"
+        "nativePredictionsDesc": "既定ではオンです。候補の生成には現在の会話の API プロバイダーとモデルが使用され、API 使用量が増えます。設定を変更したら、対象の Codex インスタンスを再起動し、Cockpit Tools Multi-Relay は起動したままにしてください。"
       },
       "timeDisplayMode": "時刻表示",
       "timeDisplayModeDesc": "アカウントカードと一覧に表示する時刻。既定は切替時刻です",
@@ -1907,7 +1907,7 @@
       "proxyUrlRequired": "グローバルプロキシを有効にする場合、プロキシ URL は必須です。"
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "プロフェッショナルなアカウント管理ソリューション",
       "author": "著者",
       "wechat": "WeChat 公衆号",
@@ -2719,7 +2719,7 @@
       "fromExtension": "プラグインからインポート",
       "syncBadge": "Antigravity Cockpit プラグインのアカウントを同期",
       "fromLocalApp": "アプリからインポート",
-      "localAppDesc": "このマシンの RelayShift クライアントからログインアカウントを読み込む",
+      "localAppDesc": "このマシンの Cockpit Tools Multi-Relay クライアントからログインアカウントを読み込む",
       "toolsDescMigrate": "~/.antigravity_tools/ からアカウントを移行",
       "importingTools": "Antigravity Tools からインポート中...",
       "importingLocal": "ローカルアカウントをインポート中...",
@@ -3055,7 +3055,7 @@
     "stopApiServiceFailedContinue": "API サービスは正常に停止しませんでした。再起動を続行します...",
     "skipThisVersion": "このバージョンをスキップ",
     "skipFailed": "この更新をスキップできませんでした: {{error}}",
-    "installFailedTranslocated": "アプリが読み取り専用の場所から実行されているため（macOS App Translocation）、アップデートをインストールできません。RelayShift を終了し、Finder で「アプリケーション」フォルダに移動してから再度開き、アップデートをやり直してください。"
+    "installFailedTranslocated": "アプリが読み取り専用の場所から実行されているため（macOS App Translocation）、アップデートをインストールできません。Cockpit Tools Multi-Relay を終了し、Finder で「アプリケーション」フォルダに移動してから再度開き、アップデートをやり直してください。"
   },
   "closeDialog": {
     "minimizeWindow": "最小化",
@@ -3565,11 +3565,11 @@
     },
     "exportFormat": {
       "label": "エクスポート形式",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "公式 auth.json",
       "sub2api": "sub2api 形式",
       "cpa": "cpa 形式",
-      "agentIdentityCpaUnsupported": "Agent Identity アカウントは cpa 形式ではエクスポートできません。RelayShift または sub2api を使用してください。",
+      "agentIdentityCpaUnsupported": "Agent Identity アカウントは cpa 形式ではエクスポートできません。Cockpit Tools Multi-Relay または sub2api を使用してください。",
       "agentIdentityPrivateKeyNotice": "このエクスポートには、別のデバイスでアカウントを復元できる Agent Identity 秘密鍵が含まれます。パスワードと同様に厳重に保管してください。",
       "buildFailed": "エクスポートを作成できません。選択したアカウントに未対応の種類または不完全な認証情報が含まれています。",
       "downloadAll": "すべてダウンロード",
@@ -3653,8 +3653,8 @@
       "testAuthFailed": "サービスには到達しましたが、認証に失敗しました: {{detail}}。API サービスキーまたはアカウントのログイン状態を確認してください。",
       "testServiceUnavailable": "サービスには到達しましたが、現在利用できません: {{detail}}。サービスが有効か、アカウント集合が空でないか、アカウントが利用可能かを確認してください。",
       "gatewayErrors": {
-        "authUnavailable": "現在、ルーティング可能なアカウントがありません。冷却中、認証失敗、またはクォータ制限の可能性があります。RelayShift の API サービスで状態を確認してください。",
-        "authNotFound": "利用可能なアカウントがアカウントプールに設定されていません。RelayShift の API サービスで追加または有効化してください。",
+        "authUnavailable": "現在、ルーティング可能なアカウントがありません。冷却中、認証失敗、またはクォータ制限の可能性があります。Cockpit Tools Multi-Relay の API サービスで状態を確認してください。",
+        "authNotFound": "利用可能なアカウントがアカウントプールに設定されていません。Cockpit Tools Multi-Relay の API サービスで追加または有効化してください。",
         "accountConcurrencyExceeded": "アカウントの同時リクエスト数が上限に達しました。しばらくしてから再試行してください。",
         "providerRetryAfter": "プロバイダーがリクエストの一時停止を要求しています。{{seconds}} 秒後に再試行してください。",
         "audioInvalidRequest": "音声リクエストが無効です：{{detail}}",
@@ -9063,7 +9063,7 @@
       "backToCurrent": "戻る",
       "switchToThisAccount": "切替",
       "openDetails": "詳細を開く",
-      "openCockpitTools": "RelayShift を開く"
+      "openCockpitTools": "Cockpit Tools Multi-Relay を開く"
     },
     "empty": {
       "title": "アカウントがありません",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "専用リレー",
-    "pageDesc": "RelayShift ユーザー向けの提携 API サービスで、Codex API Key アカウントに利用できます。",
+    "pageDesc": "Cockpit Tools Multi-Relay ユーザー向けの提携 API サービスで、Codex API Key アカウントに利用できます。",
     "loading": "リレーを読み込み中...",
     "emptyTitle": "リレーは無効です",
     "emptyDesc": "現在のリモート設定では専用リレーが有効になっていません。",
@@ -9414,7 +9414,7 @@
       "title": "API キーを使用",
       "family": "グループ",
       "platform": "現在のシステム",
-      "unsupportedGroup": "RelayShift には、APIKEY.FUN の {{family}} 接続先に対応するクライアント設定テンプレートがまだありません。この接続先に対応するクライアントで手動設定できます。"
+      "unsupportedGroup": "Cockpit Tools Multi-Relay には、APIKEY.FUN の {{family}} 接続先に対応するクライアント設定テンプレートがまだありません。この接続先に対応するクライアントで手動設定できます。"
     },
     "campaign": {
       "badge": "11.11",
@@ -9824,8 +9824,8 @@
     "desc": "OpenCode の Go/Zen API キーを管理し、ティアで絞り込みます。"
   },
   "chatgptPlan": {
-    "callbackReceived": "認証コールバックを受信しました。RelayShift に戻って結果を確認してください。",
-    "callbackFailed": "コールバックが無効か、認証が完了していません。RelayShift に戻って再試行してください。",
+    "callbackReceived": "認証コールバックを受信しました。Cockpit Tools Multi-Relay に戻って結果を確認してください。",
+    "callbackFailed": "コールバックが無効か、認証が完了していません。Cockpit Tools Multi-Relay に戻って再試行してください。",
     "title": "ChatGPT プラン",
     "description": "ChatGPT プランを個別に認証し、API サービスでモデルを利用します。",
     "localStatsHint": "リクエスト数とトークン数は、この API サービス経由の呼び出しのみを集計します。プランの使用量は ChatGPT で確認してください。",
@@ -9834,7 +9834,7 @@
     "manage": "管理",
     "manageTitle": "プラン認証の管理",
     "connectTitle": "OpenAI 公式認証",
-    "consent": "RelayShift が ChatGPT プランを使ってモデルにリクエストすることを許可します。使用量と上限は ChatGPT の設定で管理できます。",
+    "consent": "Cockpit Tools Multi-Relay が ChatGPT プランを使ってモデルにリクエストすることを許可します。使用量と上限は ChatGPT の設定で管理できます。",
     "credentialsHint": "プランの認証情報はこの端末に別途保存され、API サービスが自動更新します。既存の Codex 認証やアカウント切り替えは変更しません。",
     "waiting": "ブラウザーでの認証を待っています…",
     "reopen": "再度開く",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "完全再スキャン",
-      "message": "RelayShift のローカルスキャンキャッシュを消去し、Antigravity セッションファイルを読み取り専用で再読み込みします。続行しますか？"
+      "message": "Cockpit Tools Multi-Relay のローカルスキャンキャッシュを消去し、Antigravity セッションファイルを読み取り専用で再読み込みします。続行しますか？"
     },
     "status": {
       "scanning": "Antigravity セッション DB をスキャン中…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "クォータ観測履歴がまだありません",
-        "desc": "IDE の使用中に RelayShift でアカウントのクォータを更新すると、消費率とローカルのトークン消費量を相関させて容量を試算できます。"
+        "desc": "IDE の使用中に Cockpit Tools Multi-Relay でアカウントのクォータを更新すると、消費率とローカルのトークン消費量を相関させて容量を試算できます。"
       },
       "attribution": {
         "attributed": "デスクトップセッションの帰属情報に基づき、アカウント別にトークン消費を集計しています。",
@@ -10452,7 +10452,7 @@
       "statusOn": "オン",
       "statusOff": "オフ",
       "connection": "テレメトリをオフにしても、スマートフォンのペアリングとパソコンとのリアルタイム通信は利用できます。",
-      "launchScope": "テレメトリー設定は RelayShift から起動した既定のインスタンスに適用されます。",
+      "launchScope": "テレメトリー設定は Cockpit Tools Multi-Relay から起動した既定のインスタンスに適用されます。",
       "restartPending": "設定を保存しました。T3 Code を再起動すると反映されます。",
       "environmentBlocked": "環境変数 {{variable}} により無効です。",
       "policyBlocked": "システムポリシーにより無効です。",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "未連携",
     "usagePending": "同期待ち",
-    "syncUnavailable": "トンネルの上限を同期できませんでした。RelayShift から T3 Code を起動し、このアカウントにログインしてください。",
+    "syncUnavailable": "トンネルの上限を同期できませんでした。Cockpit Tools Multi-Relay から T3 Code を起動し、このアカウントにログインしてください。",
     "pendingSyncIdentity": "T3 Code 起動で同期",
     "overview": {
       "setDefaultAccount": "既定に設定",

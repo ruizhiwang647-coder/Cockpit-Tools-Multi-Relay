@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "Kota göstergesi",
     "desktopQuotaCapsuleRecommended": "Önerilen",
     "desktopQuotaCapsuleTooltip": "Cockpit’in otomatik yenilemesine bağlı kalmadan etkin Antigravity uygulamasından durumu okuyarak Cockpit içindeki kotayı otomatik yeniler. \"Kota Otomatik Yenileme\" devre dışı bırakıldığında da çalışır.",
-    "desktopQuotaCapsuleEnabledTooltip": "Yalnızca Antigravity, RelayShift kullanılarak başlatıldığında çalışır.",
+    "desktopQuotaCapsuleEnabledTooltip": "Yalnızca Antigravity, Cockpit Tools Multi-Relay kullanılarak başlatıldığında çalışır.",
     "restoreDesktopDefaults": "İstemci varsayılanlarını geri yükle",
-    "desktopSettingsHint": "Düzen ve yerel izinler, Antigravity RelayShift üzerinden başlatıldığında uygulanır.",
+    "desktopSettingsHint": "Düzen ve yerel izinler, Antigravity Cockpit Tools Multi-Relay üzerinden başlatıldığında uygulanır.",
     "showCommonSettings": "Sık kullanılan ayarları göster",
     "showCommonSettingsHint": "Masaüstü dilini, düzeni, izinleri ve kota kapsülünü hesap görünümünde gösterir.",
     "hideCommonSettings": "Sık kullanılan ayarları kapat",
@@ -248,15 +248,15 @@
     "commonSettings": "Sık kullanılan ayarlar",
     "automation": {
       "invalidPlatform": "Bilinmeyen hesap platformu. Desteklenen kimlikleri görmek için cockpit-cli account platforms komutunu çalıştırın.",
-      "hostUnavailable": "RelayShift masaüstü uygulamasını bu veri diziniyle başlatıp yeniden deneyin.",
-      "responseTimeout": "RelayShift zamanında sonuç vermedi. Değişikliği tekrarlamadan önce mevcut durumu kontrol edin.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay masaüstü uygulamasını bu veri diziniyle başlatıp yeniden deneyin.",
+      "responseTimeout": "Cockpit Tools Multi-Relay zamanında sonuç vermedi. Değişikliği tekrarlamadan önce mevcut durumu kontrol edin.",
       "versionMismatch": "CLI ve masaüstü uygulaması farklı hesap otomasyonu sürümleri kullanıyor. İkisini birlikte güncelleyin.",
-      "hostFeatureUnavailable": "Bu özelliği kullanmak için RelayShift masaüstü uygulamasını güncelleyin.",
+      "hostFeatureUnavailable": "Bu özelliği kullanmak için Cockpit Tools Multi-Relay masaüstü uygulamasını güncelleyin.",
       "unauthorized": "Yerel hesap otomasyonu isteğinin kimliği doğrulanamadı.",
       "invalidAccountId": "Seçilen platformdan veya API hizmeti üye listesinden bir hesap kimliği girin.",
       "accountNotFound": "Hesap seçilen platformda bulunamadı.",
-      "operationFailed": "RelayShift işlemi tamamlayamadı. Ayrıntılar için uygulama günlüklerine bakın.",
-      "appPathMissing": "RelayShift içinde istemci yolunu ayarlayıp hesap değiştirmeyi yeniden deneyin.",
+      "operationFailed": "Cockpit Tools Multi-Relay işlemi tamamlayamadı. Ayrıntılar için uygulama günlüklerine bakın.",
+      "appPathMissing": "Cockpit Tools Multi-Relay içinde istemci yolunu ayarlayıp hesap değiştirmeyi yeniden deneyin.",
       "appPathMissingAfterSwitch": "Hesap değiştirildi. Başlatmadan önce istemci yolunu ayarlayın.",
       "switchBusy": "Bu istemci için hesap değiştirme işlemi zaten sürüyor. Tamamlandıktan sonra yeniden deneyin.",
       "quotaUnsupported": "Bu hesap türünde komut kotayı anlık olarak yenileyemez. Son kaydedilen kotayı --refresh olmadan sorgulayın.",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "Ortak kota",
       "keyScope": "Bu anahtar",
-      "upgradeRequired": "İstatistikleri ve istek geçmişini görmek için ağ geçidi bilgisayarındaki RelayShift uygulamasını güncelleyin.",
+      "upgradeRequired": "İstatistikleri ve istek geçmişini görmek için ağ geçidi bilgisayarındaki Cockpit Tools Multi-Relay uygulamasını güncelleyin.",
       "gatewayName": "Cockpit Ağ Geçidi",
       "accountingNote": "Kayıtlı kesintiler fiyatlar yeniden hesaplandığında değişmez; tahminler farklı olabilir. Bütçeler UTC’ye göre sıfırlanır.",
       "preparing": "Geçmiş istatistikler arka planda hazırlanıyor. Biraz sonra yeniden deneyin.",
@@ -366,7 +366,7 @@
       "waiting": "Sohbet kullanım kayıtları bekleniyor",
       "refreshFailed": "Kota yenilenemedi. Önceki sonuçlar korundu. Yeniden deneyin.",
       "refreshPartial": "Bazı hesap kotaları yenilenemedi. Kullanılabilir sonuçlar korundu.",
-      "hostUnavailable": "RelayShift bağlı değil. Yenileme duraklatıldı.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay bağlı değil. Yenileme duraklatıldı.",
       "refreshing": "Yenileniyor…",
       "recent": "Son kayıtlar",
       "recentAccount": "Son kullanılan hesap",
@@ -852,7 +852,7 @@
       "desc": "Bu alan tüm sayfalarda sağ üstte sabitlenir ve kampanya ya da marka reklamları için uygundur.",
       "action": "Ayrıntıları görüntüle"
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "Daralt",
     "confirmDelete": "Silmeyi Onayla",
     "confirmDeleteTag": "Etiket Silmeyi Onayla",
@@ -1028,12 +1028,12 @@
   },
   "sponsors": {
     "pageTitle": "Sponsorlar",
-    "pageDesc": "RelayShift'u destekleyen sponsorlara teşekkür ederiz.",
+    "pageDesc": "Cockpit Tools Multi-Relay'u destekleyen sponsorlara teşekkür ederiz.",
     "loading": "Sponsorlar yükleniyor...",
     "emptyTitle": "Henüz sponsor yok",
     "emptyDesc": "Uzak sponsor modülü şu anda devre dışı.",
     "listAriaLabel": "Sponsor listesi",
-    "defaultDescription": "RelayShift'u desteklediğiniz için teşekkürler.",
+    "defaultDescription": "Cockpit Tools Multi-Relay'u desteklediğiniz için teşekkürler.",
     "openSponsor": "Aç"
   },
   "platformLayout": {
@@ -1284,12 +1284,12 @@
         "summary": "Ön eki olmayan modeller geçerli aboneliği kullanır; cpa/gpt-5.6-sol gibi ön ekli modeller üçüncü taraf bir API'ye iletilir. Her ikisi de yerel yönlendirme hizmetine bağlıdır.",
         "rowSummary": "Ön eki olmayan modeller geçerli aboneliği kullanır; cpa/gpt-5.6-sol gibi ön ekli modeller üçüncü taraf bir API'ye iletilir. Her ikisi de yerel yönlendirme hizmetine bağlıdır.",
         "confirmEnableTitle": "Üçüncü taraf API yönlendirmesi etkinleştirilsin mi?",
-        "confirmEnableMessage": "Codex model istekleri yerel RelayShift hizmeti üzerinden yönlendirilecektir. Hizmet çalışmıyorsa hem abonelik hem de üçüncü taraf modelleri kullanılamayabilir.\n\nYönlendirme etkinleştirilsin mi?",
+        "confirmEnableMessage": "Codex model istekleri yerel Cockpit Tools Multi-Relay hizmeti üzerinden yönlendirilecektir. Hizmet çalışmıyorsa hem abonelik hem de üçüncü taraf modelleri kullanılamayabilir.\n\nYönlendirme etkinleştirilsin mi?",
         "confirmEnableAction": "Etkinleştir",
         "confirmDisableTitle": "Üçüncü taraf API yönlendirmesi devre dışı bırakılsın mı?",
         "confirmDisableMessage": "Bu değişiklik yürürlüğe girdikten sonra yerel ağ geçidi durdurulacak, yerel abonelik erişimi geri yüklenecek ve üçüncü taraf modelleri kullanılamayacaktır.\n\nDevre dışı bırakılsın mı?",
         "confirmDisableAction": "Devre dışı bırak",
-        "modalTip": "Hem abonelik hem de üçüncü taraf modelleri yerel yönlendirme hizmetinden geçer. RelayShift'u arka planda çalışır durumda tutun. Hizmet otomatik olarak kurtarılır ve yinelenen arızalardan sonra resmi yapılandırmaya geri döner.",
+        "modalTip": "Hem abonelik hem de üçüncü taraf modelleri yerel yönlendirme hizmetinden geçer. Cockpit Tools Multi-Relay'u arka planda çalışır durumda tutun. Hizmet otomatik olarak kurtarılır ve yinelenen arızalardan sonra resmi yapılandırmaya geri döner.",
         "modelRequired": "Etkinleştirilen her API rotası en az bir model içermelidir.",
         "runningSaveTitle": "Yönlendirme ne zaman geçerli olsun?",
         "runningSaveMessage": "Bu Codex örneği çalışıyor. Yerel hizmeti şimdi değiştirmek mevcut görüşmeyi kesintiye uğratacaktır.\n\nŞimdi uygulamak için «Kaydet ve Codex'i yeniden başlat»ı veya mevcut oturumu değiştirmemek için «Daha sonra kaydet»i seçin.",
@@ -1447,7 +1447,7 @@
       "available": "Boş disk alanı {{size}}",
       "updated": "Tarama zamanı {{date}}",
       "partial": "Tarama tamamlanmadı. Şu ana kadar ölçülen boyutlar gösteriliyor.",
-      "host": "RelayShift verileri",
+      "host": "Cockpit Tools Multi-Relay verileri",
       "worktrees": "Çalışma ağaçları",
       "sessions": "Oturumlar",
       "runtimes": "Çalışma ortamları",
@@ -1475,7 +1475,7 @@
       "platform": "Platform türü"
     },
     "title": "Uygulama Ayarları",
-    "subtitle": "RelayShift deneyiminizi özelleştirin.",
+    "subtitle": "Cockpit Tools Multi-Relay deneyiminizi özelleştirin.",
     "tabs": {
       "general": "Genel",
       "network": "Ağ",
@@ -1552,8 +1552,8 @@
       "floatingCardShowNowAction": "Yüzen kartı göster",
       "dataDir": "Veri dizini",
       "dataDirDesc": "Hesaplar ve yapılandırma dosyaları için depolama konumu.",
-      "dataDirPending": "Yeniden başlatıldıktan sonra RelayShift verileri {{path}} konumundan okuyacak.",
-      "dataDirPendingDefault": "Yeniden başlatıldığında RelayShift varsayılan dizini kullanacak.",
+      "dataDirPending": "Yeniden başlatıldıktan sonra Cockpit Tools Multi-Relay verileri {{path}} konumundan okuyacak.",
+      "dataDirPendingDefault": "Yeniden başlatıldığında Cockpit Tools Multi-Relay varsayılan dizini kullanacak.",
       "dataDirEnvironment": "Geçerli oturum COCKPIT_TOOLS_DATA_DIR ile belirtilen dizini kullanıyor.",
       "topRightAdVisible": "Üst tanıtımı göster",
       "topRightAdVisibleDesc": "Uygulamadaki üst tanıtım alanını gizler. Sponsorlar sayfası etkilenmez.",
@@ -1574,7 +1574,7 @@
       "codexSyncWsl": "Codex'i WSL ile eşitle",
       "codexSyncWslDesc": "Varsayılan Codex hesabı değiştirildikten sonra auth.json ve config.toml WSL içindeki Codex dizinine de yazılır.",
       "codexAppUiInjection": "API hizmeti kotası",
-      "codexAppUiInjectionDesc": "API hizmetine bağlı Codex’in giriş çubuğu, seçili modelin kotasını (GPT 5 saatlik ve haftalık kotaları, DeepSeek bakiyesi veya Grok kotası), geçerli sohbetin çıktı hızını ve önbellek isabet oranını gösterir. Pencerede kotalar, sohbet ölçümleri ve API hizmeti istatistikleri yer alır. İstek kayıtlarında geçerli sohbet ile tüm hizmet arasında geçiş yapabilir, daha fazla kayıt yükleyebilir veya verileri yenileyebilirsiniz. Sohbet bağlantısı ya da geçerli zaman ölçümü doğrulanamıyorsa ilgili ölçümler — gösterir. RelayShift arka planda çalışmalıdır; kota güncellemeleri ağ bağlantısı gerektirir.",
+      "codexAppUiInjectionDesc": "API hizmetine bağlı Codex’in giriş çubuğu, seçili modelin kotasını (GPT 5 saatlik ve haftalık kotaları, DeepSeek bakiyesi veya Grok kotası), geçerli sohbetin çıktı hızını ve önbellek isabet oranını gösterir. Pencerede kotalar, sohbet ölçümleri ve API hizmeti istatistikleri yer alır. İstek kayıtlarında geçerli sohbet ile tüm hizmet arasında geçiş yapabilir, daha fazla kayıt yükleyebilir veya verileri yenileyebilirsiniz. Sohbet bağlantısı ya da geçerli zaman ölçümü doğrulanamıyorsa ilgili ölçümler — gösterir. Cockpit Tools Multi-Relay arka planda çalışmalıdır; kota güncellemeleri ağ bağlantısı gerektirir.",
       "codexAppUiInjectionPoolLabel": "Hesaplar",
       "codexAppUiInjectionWeeklyLabel": "Hafta",
       "codexAppUiInjectionFiveHourLabel": "5 sa",
@@ -1588,7 +1588,7 @@
       "vscodeAppPathPlaceholder": "Varsayılan yol",
       "vscodePathSelect": "Seç",
       "vscodePathReset": "Varsayılana sıfırla",
-      "antigravityAppPath": "RelayShift Uygulama Yolu",
+      "antigravityAppPath": "Cockpit Tools Multi-Relay Uygulama Yolu",
       "antigravityTitle": "Antigravity IDE Başlatma",
       "commonTitle": "Genel",
       "antigravitySettingsTitle": "Antigravity IDE Ayarları",
@@ -1695,7 +1695,7 @@
       "sideNavLayoutClassic": "Klasik Düzen",
       "antigravityDualSwitchNoRestart": "Yeniden başlatmadan çift geçiş",
       "antigravityDualSwitchNoRestartDesc": "Hesap değiştirirken yerel hesap verisi yazımı ve eklentinin kesintisiz geçişi tek akışta yürütülür; Antigravity IDE yeniden başlatılmaz.",
-      "appAutoLaunch": "Oturum açıldığında RelayShift'u başlat",
+      "appAutoLaunch": "Oturum açıldığında Cockpit Tools Multi-Relay'u başlat",
       "appAutoLaunchDesc": "Oturum açınca başlat. Windows açılışında PowerShell hatası görürseniz kapatın.",
       "startupWakeupDisabled": "Devre dışı",
       "startupWakeupImmediate": "Hemen uyandır",
@@ -1839,7 +1839,7 @@
         "quotaCompatDesc": "API hizmetinde ve Cockpit ile geçiş yapılan OAuth bağlantılı API anahtarı örneklerinde metin gönderilebilir. Sağlayıcı ve görsel sınırları geçerliliğini korur. Bu anahtar, OAuth ile harici API'nin elle yapılandırıldığı kurulumlar için geçerlidir.",
         "configFailed": "Ayarlar okunamadı veya kaydedilemedi: {{error}}",
         "nativePredictions": "Yerel sonraki adım tahminleri (Tab)",
-        "nativePredictionsDesc": "Varsayılan olarak açıktır. Öneriler mevcut konuşmanın API sağlayıcısını ve modelini kullanır ve API kullanımını artırır. Bu ayarı değiştirdikten sonra ilgili Codex örneklerini yeniden başlatın ve RelayShift’u çalışır durumda tutun."
+        "nativePredictionsDesc": "Varsayılan olarak açıktır. Öneriler mevcut konuşmanın API sağlayıcısını ve modelini kullanır ve API kullanımını artırır. Bu ayarı değiştirdikten sonra ilgili Codex örneklerini yeniden başlatın ve Cockpit Tools Multi-Relay’u çalışır durumda tutun."
       },
       "timeDisplayMode": "Zaman gösterimi",
       "timeDisplayModeDesc": "Hesap kartları ve listelerindeki zaman. Varsayılan, hesap değiştirme zamanıdır",
@@ -1907,7 +1907,7 @@
       "proxyUrlRequired": "Genel proxy etkin olduğunda proxy URL boş olamaz."
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "Profesyonel Hesap Yönetimi Çözümü",
       "author": "Yazar",
       "wechat": "WeChat​",
@@ -2719,7 +2719,7 @@
       "fromExtension": "Eklentiden İçe Aktar",
       "syncBadge": "Antigravity Cockpit eklenti hesaplarını senkronize et",
       "fromLocalApp": "Uygulamadan içe aktar",
-      "localAppDesc": "Bu makinedeki RelayShift İstemcisinden giriş hesaplarını oku",
+      "localAppDesc": "Bu makinedeki Cockpit Tools Multi-Relay İstemcisinden giriş hesaplarını oku",
       "toolsDescMigrate": "Hesapları ~/.antigravity_tools/ dizininden taşı",
       "importingTools": "Antigravity Tools'tan içe aktarılıyor...",
       "importingLocal": "Yerel hesap içe aktarılıyor...",
@@ -3055,7 +3055,7 @@
     "stopApiServiceFailedContinue": "API hizmeti düzgün kapanmadı. Yine de yeniden başlatılıyor...",
     "skipThisVersion": "Bu sürümü atla",
     "skipFailed": "Bu güncelleme atlanamadı: {{error}}",
-    "installFailedTranslocated": "Uygulama salt okunur bir konumdan çalışıyor (macOS App Translocation), bu nedenle güncelleme yüklenemiyor. RelayShift uygulamasından çıkın, Finder’da Uygulamalar klasörüne taşıyın, yeniden açın ve güncellemeyi tekrar deneyin."
+    "installFailedTranslocated": "Uygulama salt okunur bir konumdan çalışıyor (macOS App Translocation), bu nedenle güncelleme yüklenemiyor. Cockpit Tools Multi-Relay uygulamasından çıkın, Finder’da Uygulamalar klasörüne taşıyın, yeniden açın ve güncellemeyi tekrar deneyin."
   },
   "closeDialog": {
     "minimizeWindow": "Küçült",
@@ -3565,11 +3565,11 @@
     },
     "exportFormat": {
       "label": "Dışa aktarma biçimi",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "Resmi auth.json",
       "sub2api": "sub2api biçimi",
       "cpa": "cpa biçimi",
-      "agentIdentityCpaUnsupported": "Agent Identity hesapları cpa biçiminde dışa aktarılamaz. RelayShift veya sub2api kullanın.",
+      "agentIdentityCpaUnsupported": "Agent Identity hesapları cpa biçiminde dışa aktarılamaz. Cockpit Tools Multi-Relay veya sub2api kullanın.",
       "agentIdentityPrivateKeyNotice": "Bu dışa aktarım, hesabı başka bir cihazda geri yükleyebilen bir Agent Identity özel anahtarı içerir. Parola gibi koruyun.",
       "buildFailed": "Dışa aktarım oluşturulamıyor: seçilen hesaplarda desteklenmeyen bir tür veya eksik kimlik bilgileri var.",
       "downloadAll": "Tümünü indir",
@@ -3653,8 +3653,8 @@
       "testAuthFailed": "Hizmete erişiliyor ancak kimlik doğrulama başarısız: {{detail}}. API hizmeti anahtarını veya hesap oturum durumunu kontrol edin.",
       "testServiceUnavailable": "Hizmete erişiliyor ancak şu anda kullanılamıyor: {{detail}}. Hizmetin etkin olup olmadığını, hesap koleksiyonunun boş olup olmadığını veya hesapların kullanılabilirliğini kontrol edin.",
       "gatewayErrors": {
-        "authUnavailable": "Şu anda yönlendirilebilir hesap yok. Hesap beklemede, yetkisiz veya kota sınırlı olabilir. RelayShift API hizmetinde durumunu kontrol edin.",
-        "authNotFound": "Hesap havuzunda kullanılabilir hesap yapılandırılmamış. RelayShift API hizmetinde hesap ekleyin veya etkinleştirin.",
+        "authUnavailable": "Şu anda yönlendirilebilir hesap yok. Hesap beklemede, yetkisiz veya kota sınırlı olabilir. Cockpit Tools Multi-Relay API hizmetinde durumunu kontrol edin.",
+        "authNotFound": "Hesap havuzunda kullanılabilir hesap yapılandırılmamış. Cockpit Tools Multi-Relay API hizmetinde hesap ekleyin veya etkinleştirin.",
         "accountConcurrencyExceeded": "Hesabın eşzamanlı istek sınırına ulaşıldı. Daha sonra tekrar deneyin.",
         "providerRetryAfter": "Sağlayıcı duraklama istedi. {{seconds}} saniye sonra tekrar deneyin.",
         "audioInvalidRequest": "Geçersiz ses isteği: {{detail}}",
@@ -9063,7 +9063,7 @@
       "backToCurrent": "Geri",
       "switchToThisAccount": "Geç",
       "openDetails": "Ayrıntıları aç",
-      "openCockpitTools": "RelayShift'u aç"
+      "openCockpitTools": "Cockpit Tools Multi-Relay'u aç"
     },
     "empty": {
       "title": "Hesap yok",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "Özel aktarım",
-    "pageDesc": "RelayShift kullanıcıları için Codex API Key hesaplarıyla kullanılabilen iş ortaklığı API servisi.",
+    "pageDesc": "Cockpit Tools Multi-Relay kullanıcıları için Codex API Key hesaplarıyla kullanılabilen iş ortaklığı API servisi.",
     "loading": "Aktarım yükleniyor...",
     "emptyTitle": "Aktarım kapalı",
     "emptyDesc": "Uzak yapılandırma özel aktarımı etkinleştirmedi.",
@@ -9414,7 +9414,7 @@
       "title": "API anahtarını kullan",
       "family": "Grup",
       "platform": "Geçerli sistem",
-      "unsupportedGroup": "RelayShift’ta APIKEY.FUN {{family}} uç noktası için henüz bir istemci yapılandırma şablonu yok. Bu uç noktayı destekleyen bir istemciyi elle yapılandırabilirsiniz."
+      "unsupportedGroup": "Cockpit Tools Multi-Relay’ta APIKEY.FUN {{family}} uç noktası için henüz bir istemci yapılandırma şablonu yok. Bu uç noktayı destekleyen bir istemciyi elle yapılandırabilirsiniz."
     },
     "campaign": {
       "badge": "11.11",
@@ -9824,8 +9824,8 @@
     "desc": "OpenCode Go/Zen anahtarlarını yönetin ve kademeye göre süzün."
   },
   "chatgptPlan": {
-    "callbackReceived": "Yetkilendirme yanıtı alındı. Sonucu görmek için RelayShift uygulamasına dönün.",
-    "callbackFailed": "Yanıt geçersiz veya yetkilendirme tamamlanmadı. RelayShift uygulamasına dönüp tekrar deneyin.",
+    "callbackReceived": "Yetkilendirme yanıtı alındı. Sonucu görmek için Cockpit Tools Multi-Relay uygulamasına dönün.",
+    "callbackFailed": "Yanıt geçersiz veya yetkilendirme tamamlanmadı. Cockpit Tools Multi-Relay uygulamasına dönüp tekrar deneyin.",
     "title": "ChatGPT planı",
     "description": "API hizmeti istekleri için ChatGPT planınıza ayrı izin verin.",
     "localStatsHint": "İstek ve belirteç sayıları yalnızca bu API hizmeti üzerinden yapılan çağrıları kapsar. Plan kullanımını ChatGPT’den kontrol edin.",
@@ -9834,7 +9834,7 @@
     "manage": "Yönet",
     "manageTitle": "Plan erişimini yönet",
     "connectTitle": "Resmî OpenAI yetkilendirmesi",
-    "consent": "RelayShift’un model istekleri için ChatGPT planınızı kullanmasına izin verin. Kullanım ve sınırları ChatGPT ayarlarından yönetin.",
+    "consent": "Cockpit Tools Multi-Relay’un model istekleri için ChatGPT planınızı kullanmasına izin verin. Kullanım ve sınırları ChatGPT ayarlarından yönetin.",
     "credentialsHint": "Plan kimlik bilgileri bu cihazda ayrı saklanır ve API hizmeti tarafından yenilenir. Mevcut Codex oturumu ve hesap değiştirme akışı korunur.",
     "waiting": "Tarayıcıda yetkilendirme bekleniyor…",
     "reopen": "Yeniden aç",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "Tam Yeniden Tarama",
-      "message": "RelayShift yerel tarama önbelleği temizlenecek ve tüm Antigravity oturum dosyaları salt okunur modda yeniden okunacak. Devam edilsin mi?"
+      "message": "Cockpit Tools Multi-Relay yerel tarama önbelleği temizlenecek ve tüm Antigravity oturum dosyaları salt okunur modda yeniden okunacak. Devam edilsin mi?"
     },
     "status": {
       "scanning": "Antigravity oturum veritabanları taranıyor…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "Henüz kota gözlem geçmişi kaydedilmedi",
-        "desc": "Kota düşüşlerini yerel belirteç tüketimiyle ilişkilendirmek için IDE kullanırken RelayShift üzerinden Antigravity hesaplarınızı yenileyin."
+        "desc": "Kota düşüşlerini yerel belirteç tüketimiyle ilişkilendirmek için IDE kullanırken Cockpit Tools Multi-Relay üzerinden Antigravity hesaplarınızı yenileyin."
       },
       "attribution": {
         "attributed": "Belirteç harcaması masaüstü oturum aralıklarına göre hesap bazında ayrıştırıldı.",
@@ -10452,7 +10452,7 @@
       "statusOn": "Açık",
       "statusOff": "Kapalı",
       "connection": "Telemetri kapalıyken telefon yine de bilgisayarla eşleşebilir ve gerçek zamanlı iletişim kurabilir.",
-      "launchScope": "Telemetri ayarları RelayShift üzerinden başlatılan varsayılan örneğe uygulanır.",
+      "launchScope": "Telemetri ayarları Cockpit Tools Multi-Relay üzerinden başlatılan varsayılan örneğe uygulanır.",
       "restartPending": "Ayarlar kaydedildi. Telemetri değişiklikleri için T3 Code’u yeniden başlatın.",
       "environmentBlocked": "{{variable}} ortam değişkeniyle kapatıldı.",
       "policyBlocked": "Sistem ilkesiyle kapatıldı.",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "Bağlı değil",
     "usagePending": "Eşitleme bekleniyor",
-    "syncUnavailable": "Tünel kotası eşitlenemedi. T3 Code’u RelayShift üzerinden başlatıp bu hesapla oturum açın.",
+    "syncUnavailable": "Tünel kotası eşitlenemedi. T3 Code’u Cockpit Tools Multi-Relay üzerinden başlatıp bu hesapla oturum açın.",
     "pendingSyncIdentity": "Eşitlemek için T3 Code açın",
     "overview": {
       "setDefaultAccount": "Varsayılan yap",

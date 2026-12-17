@@ -584,9 +584,8 @@
   color: var(--text-primary);
   letter-spacing: 0.01em;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .side-nav.side-nav-classic .nav-items {

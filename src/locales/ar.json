@@ -21,9 +21,9 @@
     "desktopQuotaCapsule": "مؤشر الحصة",
     "desktopQuotaCapsuleRecommended": "موصى به",
     "desktopQuotaCapsuleTooltip": "يُحدّث الحصة تلقائياً داخل Cockpit عبر قراءة الحالة من تطبيق Antigravity النشط دون الاعتماد على التحديث التلقائي في Cockpit. يعمل أيضاً عند تعطيل \"التحديث التلقائي للحصة\".",
-    "desktopQuotaCapsuleEnabledTooltip": "يعمل فقط عند تشغيل Antigravity باستخدام RelayShift.",
+    "desktopQuotaCapsuleEnabledTooltip": "يعمل فقط عند تشغيل Antigravity باستخدام Cockpit Tools Multi-Relay.",
     "restoreDesktopDefaults": "استعادة إعدادات العميل",
-    "desktopSettingsHint": "يُطبَّق التخطيط والأذونات المحلية عند تشغيل Antigravity من RelayShift.",
+    "desktopSettingsHint": "يُطبَّق التخطيط والأذونات المحلية عند تشغيل Antigravity من Cockpit Tools Multi-Relay.",
     "showCommonSettings": "إظهار الإعدادات الشائعة",
     "showCommonSettingsHint": "اعرض لغة تطبيق سطح المكتب والتخطيط والأذونات وكبسولة الحصة في نظرة عامة على الحسابات.",
     "hideCommonSettings": "إغلاق الإعدادات الشائعة",
@@ -248,15 +248,15 @@
     "commonSettings": "إعدادات شائعة",
     "automation": {
       "invalidPlatform": "منصة حساب غير معروفة. شغّل cockpit-cli account platforms لعرض المعرّفات المدعومة.",
-      "hostUnavailable": "شغّل تطبيق RelayShift لسطح المكتب باستخدام مجلد البيانات هذا، ثم أعد المحاولة.",
-      "responseTimeout": "لم يُرجع RelayShift نتيجة في الوقت المحدد. تحقّق من الحالة الحالية قبل تكرار التغيير.",
+      "hostUnavailable": "شغّل تطبيق Cockpit Tools Multi-Relay لسطح المكتب باستخدام مجلد البيانات هذا، ثم أعد المحاولة.",
+      "responseTimeout": "لم يُرجع Cockpit Tools Multi-Relay نتيجة في الوقت المحدد. تحقّق من الحالة الحالية قبل تكرار التغيير.",
       "versionMismatch": "إصدار بروتوكول أتمتة الحسابات مختلف بين CLI وتطبيق سطح المكتب. حدّثهما معًا.",
-      "hostFeatureUnavailable": "حدّث تطبيق RelayShift لسطح المكتب لاستخدام هذه الميزة.",
+      "hostFeatureUnavailable": "حدّث تطبيق Cockpit Tools Multi-Relay لسطح المكتب لاستخدام هذه الميزة.",
       "unauthorized": "تعذّرت مصادقة طلب أتمتة الحسابات المحلي.",
       "invalidAccountId": "استخدم معرّف حساب من المنصة المختارة أو قائمة أعضاء خدمة API.",
       "accountNotFound": "لم يُعثر على الحساب في المنصة المختارة.",
-      "operationFailed": "تعذّر على RelayShift إكمال العملية. راجع سجلات التطبيق.",
-      "appPathMissing": "اضبط مسار العميل في RelayShift ثم أعد محاولة التبديل.",
+      "operationFailed": "تعذّر على Cockpit Tools Multi-Relay إكمال العملية. راجع سجلات التطبيق.",
+      "appPathMissing": "اضبط مسار العميل في Cockpit Tools Multi-Relay ثم أعد محاولة التبديل.",
       "appPathMissingAfterSwitch": "تم تبديل الحساب. اضبط مسار العميل قبل تشغيله.",
       "switchBusy": "يجري تبديل حساب لهذا العميل بالفعل. أعد المحاولة بعد اكتماله.",
       "quotaUnsupported": "لا يدعم هذا النوع من الحسابات تحديث الحصة مباشرةً بهذا الأمر. اعرض الحصة المحفوظة دون --refresh.",
@@ -288,7 +288,7 @@
     "apiBudget": {
       "sharedPool": "الحصة المشتركة",
       "keyScope": "هذا المفتاح",
-      "upgradeRequired": "حدّث RelayShift على حاسوب البوابة لعرض الإحصاءات وسجل الطلبات.",
+      "upgradeRequired": "حدّث Cockpit Tools Multi-Relay على حاسوب البوابة لعرض الإحصاءات وسجل الطلبات.",
       "gatewayName": "بوابة Cockpit",
       "accountingNote": "لا تتغير الخصومات المسجلة عند إعادة حساب الأسعار؛ وقد تختلف التقديرات. تُعاد الميزانيات حسب UTC.",
       "preparing": "يجري إعداد الإحصاءات السابقة في الخلفية. أعد المحاولة لاحقًا.",
@@ -366,7 +366,7 @@
       "waiting": "بانتظار سجلات استخدام المحادثة",
       "refreshFailed": "تعذر تحديث الحصة. تم الاحتفاظ بالنتائج السابقة. أعد المحاولة.",
       "refreshPartial": "تعذر تحديث حصص بعض الحسابات. تم الاحتفاظ بالنتائج المتاحة.",
-      "hostUnavailable": "RelayShift غير متصل. تم إيقاف التحديث مؤقتًا.",
+      "hostUnavailable": "Cockpit Tools Multi-Relay غير متصل. تم إيقاف التحديث مؤقتًا.",
       "refreshing": "جارٍ التحديث…",
       "recent": "السجلات الأخيرة",
       "recentAccount": "آخر حساب مستخدم",
@@ -852,7 +852,7 @@
       "desc": "تُثبَّت هذه المنطقة في أعلى يمين جميع الصفحات لعرض الحملات أو إعلانات العلامة التجارية.",
       "action": "عرض التفاصيل"
     },
-    "appName": "RelayShift​",
+    "appName": "Cockpit Tools Multi-Relay",
     "collapse": "طي",
     "confirmDelete": "تأكيد الحذف",
     "confirmDeleteTag": "تأكيد حذف الوسم",
@@ -932,7 +932,7 @@
       "backToCurrent": "رجوع",
       "switchToThisAccount": "تبديل",
       "openDetails": "فتح التفاصيل",
-      "openCockpitTools": "فتح RelayShift"
+      "openCockpitTools": "فتح Cockpit Tools Multi-Relay"
     },
     "empty": {
       "title": "لا توجد حسابات",
@@ -1019,7 +1019,7 @@
     "flowNoticePermission": "القراءة/الكتابة المحلية والتشفير: يقرأ macOS ويكتب account_config وبيانات سلسلة المفاتيح؛ ويحفظ Windows ملفات جلسة %APPDATA%\\Gemini ويبدّلها ذريًا ويفك تشفير ملفات Cookie عبر DPAPI بعد تسجيل الدخول للتعرف على الحساب.",
     "flowNoticeNetwork": "نطاق الشبكة: يتصل تفويض OAuth والتعرف على الحساب واستعلام الاستخدام مباشرةً بنقاط نهاية Google / Gemini الرسمية فقط دون رفع أي مفاتيح أو ملفات Cookie لجهات خارجية.",
     "sessionLoginRequired": "تم التبديل إلى جلسة معزولة وفتح Gemini. سجّل الدخول مرة واحدة في النافذة وسيتم التبديل تلقائيًا لاحقًا.",
-    "windowsLoginDesc": "انقر أدناه لفتح نافذة تسجيل الدخول في تطبيق Gemini. بعد إتمام الدخول بحساب Google، سيحفظ RelayShift الجلسة المحلية تلقائيًا للتبديل بنقرة واحدة.",
+    "windowsLoginDesc": "انقر أدناه لفتح نافذة تسجيل الدخول في تطبيق Gemini. بعد إتمام الدخول بحساب Google، سيحفظ Cockpit Tools Multi-Relay الجلسة المحلية تلقائيًا للتبديل بنقرة واحدة.",
     "windowsLoginStart": "تسجيل الدخول عبر Gemini",
     "windowsLoginWaiting": "بانتظار إكمال تسجيل الدخول في نافذة Gemini...",
     "windowsLoginHint": "سيتم حفظ الجلسة تلقائيًا فور تحميل الشاشة الرئيسية في Gemini. يرجى عدم إغلاق النافذة مبكرًا.",
@@ -1075,12 +1075,12 @@
   },
   "sponsors": {
     "pageTitle": "الرعاة",
-    "pageDesc": "شكرًا للرعاة التاليين على دعم RelayShift.",
+    "pageDesc": "شكرًا للرعاة التاليين على دعم Cockpit Tools Multi-Relay.",
     "loading": "جارٍ تحميل الرعاة...",
     "emptyTitle": "لا يوجد رعاة حاليًا",
     "emptyDesc": "وحدة الرعاة البعيدة معطّلة حاليًا.",
     "listAriaLabel": "قائمة الرعاة",
-    "defaultDescription": "شكرًا لدعم RelayShift.",
+    "defaultDescription": "شكرًا لدعم Cockpit Tools Multi-Relay.",
     "openSponsor": "فتح"
   },
   "platformLayout": {
@@ -1331,12 +1331,12 @@
         "summary": "تستخدم النماذج بدون بادئة الاشتراك الحالي؛ وتتم إعادة توجيه النماذج ذات البادئة مثل cpa/gpt-5.6-sol إلى واجهة برمجة تطبيقات تابعة لجهة خارجية. يعتمد كلاهما على خدمة التوجيه المحلية.",
         "rowSummary": "تستخدم النماذج بدون بادئة الاشتراك الحالي؛ وتتم إعادة توجيه النماذج ذات البادئة مثل cpa/gpt-5.6-sol إلى واجهة برمجة تطبيقات تابعة لجهة خارجية. يعتمد كلاهما على خدمة التوجيه المحلية.",
         "confirmEnableTitle": "هل تريد تمكين توجيه واجهة برمجة تطبيقات الطرف الثالث؟",
-        "confirmEnableMessage": "سيتم توجيه طلبات نموذج Codex عبر خدمة RelayShift المحلية. إذا كانت الخدمة لا تعمل، فقد لا تتوفر نماذج الاشتراك ونماذج الطرف الثالث.\n\nهل تريد تمكين التوجيه؟",
+        "confirmEnableMessage": "سيتم توجيه طلبات نموذج Codex عبر خدمة Cockpit Tools Multi-Relay المحلية. إذا كانت الخدمة لا تعمل، فقد لا تتوفر نماذج الاشتراك ونماذج الطرف الثالث.\n\nهل تريد تمكين التوجيه؟",
         "confirmEnableAction": "تمكين",
         "confirmDisableTitle": "هل تريد تعطيل توجيه واجهة برمجة تطبيقات الطرف الثالث؟",
         "confirmDisableMessage": "بعد سريان هذا التغيير، سيتم إيقاف البوابة المحلية، واستعادة الوصول المباشر للاشتراك الرسمي، ولن تتوفر نماذج الطرف الثالث.\n\nهل تريد تعطيل التوجيه؟",
         "confirmDisableAction": "تعطيل",
-        "modalTip": "تمر نماذج الاشتراك والطرف الثالث عبر خدمة التوجيه المحلية. يرجى إبقاء RelayShift قيد التشغيل في الخلفية. تستعيد الخدمة عملها تلقائيًا وتتراجع إلى التكوين الرسمي بعد حالات الفشل المتكررة.",
+        "modalTip": "تمر نماذج الاشتراك والطرف الثالث عبر خدمة التوجيه المحلية. يرجى إبقاء Cockpit Tools Multi-Relay قيد التشغيل في الخلفية. تستعيد الخدمة عملها تلقائيًا وتتراجع إلى التكوين الرسمي بعد حالات الفشل المتكررة.",
         "modelRequired": "يجب أن يتضمن كل مسار واجهة برمجة تطبيقات مُمكّن نموذجًا واحدًا على الأقل.",
         "runningSaveTitle": "متى يجب أن يسري تكوين التوجيه؟",
         "runningSaveMessage": "نسخة Codex هذه قيد التشغيل حاليًا. سيؤدي استبدال الخدمة المحلية الآن إلى مقاطعة المحادثة الحالية.\n\nاختر «حفظ وإعادة تشغيل Codex» للتطبيق الآن، أو «حفظ لوقت لاحق» للاحتفاظ بالجلسة الحالية دون تغيير.",
@@ -1494,7 +1494,7 @@
       "available": "مساحة القرص المتاحة {{size}}",
       "updated": "وقت الفحص {{date}}",
       "partial": "لم يكتمل الفحص. تُعرض المساحة التي قِيست حتى الآن.",
-      "host": "بيانات RelayShift",
+      "host": "بيانات Cockpit Tools Multi-Relay",
       "worktrees": "أشجار العمل",
       "sessions": "الجلسات",
       "runtimes": "بيئات التشغيل",
@@ -1522,7 +1522,7 @@
       "platform": "المنصة"
     },
     "title": "إعدادات التطبيق",
-    "subtitle": "قم بتخصيص تجربة Antigravity RelayShift الخاصة بك.",
+    "subtitle": "قم بتخصيص تجربة Antigravity Cockpit Tools Multi-Relay الخاصة بك.",
     "tabs": {
       "general": "عام",
       "network": "خدمات الشبكة",
@@ -1595,8 +1595,8 @@
       "floatingCardShowNowAction": "إظهار البطاقة العائمة",
       "dataDir": "مجلد البيانات",
       "dataDirDesc": "موقع تخزين الحسابات وملفات التكوين.",
-      "dataDirPending": "بعد إعادة التشغيل، سيقرأ RelayShift البيانات من {{path}}.",
-      "dataDirPendingDefault": "بعد إعادة التشغيل، سيستخدم RelayShift المجلد الافتراضي.",
+      "dataDirPending": "بعد إعادة التشغيل، سيقرأ Cockpit Tools Multi-Relay البيانات من {{path}}.",
+      "dataDirPendingDefault": "بعد إعادة التشغيل، سيستخدم Cockpit Tools Multi-Relay المجلد الافتراضي.",
       "dataDirEnvironment": "يستخدم التشغيل الحالي المجلد المحدد بواسطة COCKPIT_TOOLS_DATA_DIR.",
       "topRightAdVisible": "إظهار الترويج العلوي",
       "topRightAdVisibleDesc": "إخفاء موضع الترويج العلوي داخل التطبيق. لا تتأثر صفحة الرعاة.",
@@ -1617,7 +1617,7 @@
       "codexSyncWsl": "مزامنة Codex مع WSL",
       "codexSyncWslDesc": "بعد تبديل حساب Codex الافتراضي، تتم كتابة auth.json و config.toml أيضًا إلى مجلد إعدادات Codex في WSL.",
       "codexAppUiInjection": "عرض حصة خدمة API",
-      "codexAppUiInjectionDesc": "يعرض الشريط السفلي لحقل الإدخال في Codex المرتبط بخدمة API حصة النموذج المحدد (حصص GPT لخمس ساعات وللأسبوع، أو رصيد DeepSeek، أو حصة Grok)، مع سرعة الإخراج ونسبة إصابة الذاكرة المؤقتة للمحادثة الحالية. يتضمن مربع الحوار الحصص ومقاييس المحادثة وإحصاءات خدمة API. يمكن التبديل بين طلبات المحادثة الحالية والخدمة كاملة، وتحميل المزيد أو تحديث البيانات. عند تعذّر تأكيد الارتباط بالمحادثة أو توفر قياس زمني صالح، تعرض المقاييس المعنية —. أبقِ RelayShift قيد التشغيل في الخلفية؛ تحديث الحصص يتطلب اتصالاً بالشبكة.",
+      "codexAppUiInjectionDesc": "يعرض الشريط السفلي لحقل الإدخال في Codex المرتبط بخدمة API حصة النموذج المحدد (حصص GPT لخمس ساعات وللأسبوع، أو رصيد DeepSeek، أو حصة Grok)، مع سرعة الإخراج ونسبة إصابة الذاكرة المؤقتة للمحادثة الحالية. يتضمن مربع الحوار الحصص ومقاييس المحادثة وإحصاءات خدمة API. يمكن التبديل بين طلبات المحادثة الحالية والخدمة كاملة، وتحميل المزيد أو تحديث البيانات. عند تعذّر تأكيد الارتباط بالمحادثة أو توفر قياس زمني صالح، تعرض المقاييس المعنية —. أبقِ Cockpit Tools Multi-Relay قيد التشغيل في الخلفية؛ تحديث الحصص يتطلب اتصالاً بالشبكة.",
       "codexAppUiInjectionPoolLabel": "الحسابات",
       "codexAppUiInjectionWeeklyLabel": "أسبوع",
       "codexAppUiInjectionFiveHourLabel": "5 س",
@@ -1631,7 +1631,7 @@
       "vscodeAppPathPlaceholder": "المسار الافتراضي",
       "vscodePathSelect": "اختيار",
       "vscodePathReset": "إعادة التعيين إلى الافتراضي",
-      "antigravityAppPath": "مسار تطبيق RelayShift",
+      "antigravityAppPath": "مسار تطبيق Cockpit Tools Multi-Relay",
       "antigravityTitle": "تشغيل Antigravity IDE",
       "commonTitle": "عام",
       "antigravitySettingsTitle": "إعدادات Antigravity IDE",
@@ -1738,7 +1738,7 @@
       "sideNavLayoutClassic": "التخطيط الكلاسيكي",
       "antigravityDualSwitchNoRestart": "تبديل ثنائي بدون إعادة تشغيل",
       "antigravityDualSwitchNoRestartDesc": "عند تبديل الحساب، يتم تنفيذ كتابة بيانات الحساب محليًا والتبديل السلس عبر الإضافة في تدفق واحد، دون إعادة تشغيل Antigravity IDE.",
-      "appAutoLaunch": "تشغيل RelayShift عند تسجيل الدخول",
+      "appAutoLaunch": "تشغيل Cockpit Tools Multi-Relay عند تسجيل الدخول",
       "appAutoLaunchDesc": "تشغيل بعد تسجيل الدخول. إذا ظهر خطأ PowerShell عند إقلاع Windows فعطّله.",
       "startupWakeupDisabled": "معطل",
       "startupWakeupImmediate": "تنبيه فوري",
@@ -1886,7 +1886,7 @@
         "quotaCompatDesc": "يظل إرسال النص متاحًا في مثيلات خدمة API ومثيلات مفتاح API المرتبط بـ OAuth التي يبدّلها Cockpit. تبقى حدود الاستخدام لدى المزوّد وحدود الصور سارية. يخص هذا المفتاح إعدادات OAuth مع API خارجية المضبوطة يدويًا.",
         "configFailed": "تعذرت قراءة الإعدادات أو حفظها: {{error}}",
         "nativePredictions": "توقعات الخطوة التالية الأصلية (Tab)",
-        "nativePredictionsDesc": "مفعّل افتراضيًا. تستخدم الاقتراحات مزوّد API ونموذج المحادثة الحالية وتزيد استهلاك API. بعد تغيير الإعداد، أعد تشغيل مثيلات Codex المعنية وأبقِ RelayShift قيد التشغيل."
+        "nativePredictionsDesc": "مفعّل افتراضيًا. تستخدم الاقتراحات مزوّد API ونموذج المحادثة الحالية وتزيد استهلاك API. بعد تغيير الإعداد، أعد تشغيل مثيلات Codex المعنية وأبقِ Cockpit Tools Multi-Relay قيد التشغيل."
       },
       "timeDisplayMode": "عرض الوقت",
       "timeDisplayModeDesc": "الوقت المعروض في بطاقات الحسابات وقوائمها. الافتراضي هو وقت تبديل الحساب",
@@ -1954,7 +1954,7 @@
       "proxyUrlRequired": "لا يمكن أن يكون عنوان الوكيل فارغًا عند تفعيل الوكيل العام."
     },
     "about": {
-      "appName": "RelayShift​",
+      "appName": "Cockpit Tools Multi-Relay",
       "slogan": "حل احترافي لإدارة الحسابات",
       "author": "المؤلف الرئيسي",
       "wechat": "حساب WeChat الرسمي",
@@ -2766,7 +2766,7 @@
       "fromExtension": "استيراد من الملحق",
       "syncBadge": "مزامنة حسابات ملحق Antigravity Cockpit",
       "fromLocalApp": "استيراد محلي",
-      "localAppDesc": "قراءة حسابات تسجيل الدخول من عميل RelayShift على هذا الجهاز",
+      "localAppDesc": "قراءة حسابات تسجيل الدخول من عميل Cockpit Tools Multi-Relay على هذا الجهاز",
       "toolsDescMigrate": "ترحيل الحسابات من ~/.antigravity_tools/",
       "importingTools": "جارِ الاستيراد من Antigravity Tools...",
       "importingLocal": "جارِ استيراد الحساب المحلي...",
@@ -3102,7 +3102,7 @@
     "stopApiServiceFailedContinue": "لم تتوقف خدمة API بشكل صحيح. ستتم متابعة إعادة التشغيل...",
     "skipThisVersion": "تخطي هذا الإصدار",
     "skipFailed": "تعذر تخطي هذا التحديث: {{error}}",
-    "installFailedTranslocated": "يعمل التطبيق من موقع للقراءة فقط (macOS App Translocation)، لذا لا يمكن تثبيت التحديث. أغلق RelayShift، وانقله إلى مجلد التطبيقات في Finder، ثم افتحه مجددًا وأعد محاولة التحديث."
+    "installFailedTranslocated": "يعمل التطبيق من موقع للقراءة فقط (macOS App Translocation)، لذا لا يمكن تثبيت التحديث. أغلق Cockpit Tools Multi-Relay، وانقله إلى مجلد التطبيقات في Finder، ثم افتحه مجددًا وأعد محاولة التحديث."
   },
   "closeDialog": {
     "minimizeWindow": "تصغير",
@@ -3612,11 +3612,11 @@
     },
     "exportFormat": {
       "label": "تنسيق التصدير",
-      "cockpitTools": "RelayShift​",
+      "cockpitTools": "Cockpit Tools Multi-Relay",
       "authJson": "auth.json الرسمي",
       "sub2api": "تنسيق sub2api",
       "cpa": "تنسيق cpa",
-      "agentIdentityCpaUnsupported": "لا يمكن تصدير حسابات Agent Identity بتنسيق cpa. استخدم RelayShift أو sub2api.",
+      "agentIdentityCpaUnsupported": "لا يمكن تصدير حسابات Agent Identity بتنسيق cpa. استخدم Cockpit Tools Multi-Relay أو sub2api.",
       "agentIdentityPrivateKeyNotice": "يتضمن هذا التصدير مفتاح Agent Identity خاصًا يمكن استخدامه لاستعادة الحساب على جهاز آخر. احفظه كما تحفظ كلمة المرور.",
       "buildFailed": "تعذر إنشاء التصدير: تتضمن الحسابات المحددة نوعًا غير مدعوم أو بيانات اعتماد غير مكتملة.",
       "downloadAll": "تنزيل الكل",
@@ -3700,8 +3700,8 @@
       "testAuthFailed": "الخدمة قابلة للوصول، لكن المصادقة فشلت: {{detail}}. تحقق من مفتاح خدمة API أو حالة تسجيل الدخول للحساب.",
       "testServiceUnavailable": "الخدمة قابلة للوصول، لكنها غير متاحة حاليًا: {{detail}}. تحقق من تفعيل الخدمة، أو من أن مجموعة الحسابات ليست فارغة، أو من صلاحية الحسابات.",
       "gatewayErrors": {
-        "authUnavailable": "لا يوجد حاليًا حساب قابل للتوجيه. قد يكون الحساب في فترة تهدئة أو بلا مصادقة أو مقيّدًا بالحصّة. تحقّق من حالته في خدمة API داخل RelayShift.",
-        "authNotFound": "لا يوجد حساب صالح مُعدّ في مجموعة الحسابات. أضف حسابًا أو فعّله في خدمة API داخل RelayShift.",
+        "authUnavailable": "لا يوجد حاليًا حساب قابل للتوجيه. قد يكون الحساب في فترة تهدئة أو بلا مصادقة أو مقيّدًا بالحصّة. تحقّق من حالته في خدمة API داخل Cockpit Tools Multi-Relay.",
+        "authNotFound": "لا يوجد حساب صالح مُعدّ في مجموعة الحسابات. أضف حسابًا أو فعّله في خدمة API داخل Cockpit Tools Multi-Relay.",
         "accountConcurrencyExceeded": "تم بلوغ حد الطلبات المتزامنة للحساب. حاول لاحقًا.",
         "providerRetryAfter": "طلب المزوّد إيقاف الطلبات مؤقتًا. أعد المحاولة بعد {{seconds}} ثانية.",
         "audioInvalidRequest": "طلب صوت غير صالح: {{detail}}",
@@ -9232,7 +9232,7 @@
   },
   "relay": {
     "pageTitle": "ترحيل حصري",
-    "pageDesc": "خدمة API شريكة لمستخدمي RelayShift ويمكن استخدامها مع حسابات Codex API Key.",
+    "pageDesc": "خدمة API شريكة لمستخدمي Cockpit Tools Multi-Relay ويمكن استخدامها مع حسابات Codex API Key.",
     "loading": "جارٍ تحميل الترحيل...",
     "emptyTitle": "الترحيل غير مفعّل",
     "emptyDesc": "لم تفعّل الإعدادات البعيدة خدمة الترحيل الحصرية.",
@@ -9414,7 +9414,7 @@
       "title": "استخدام مفتاح API",
       "family": "المجموعة",
       "platform": "النظام الحالي",
-      "unsupportedGroup": "لا يتوفر في RelayShift حاليًا قالب إعداد للعميل يدعم واجهة APIKEY.FUN ‏{{family}}. يمكنك الإعداد يدويًا في عميل يدعم هذه الواجهة."
+      "unsupportedGroup": "لا يتوفر في Cockpit Tools Multi-Relay حاليًا قالب إعداد للعميل يدعم واجهة APIKEY.FUN ‏{{family}}. يمكنك الإعداد يدويًا في عميل يدعم هذه الواجهة."
     },
     "campaign": {
       "badge": "١١.١١",
@@ -9824,8 +9824,8 @@
     "desc": "إدارة مفاتيح OpenCode Go/Zen والتصفية حسب المستوى."
   },
   "chatgptPlan": {
-    "callbackReceived": "تم استلام ردّ التفويض. ارجع إلى RelayShift للاطلاع على النتيجة.",
-    "callbackFailed": "ردّ التفويض غير صالح أو لم يكتمل التفويض. ارجع إلى RelayShift وحاول مجددًا.",
+    "callbackReceived": "تم استلام ردّ التفويض. ارجع إلى Cockpit Tools Multi-Relay للاطلاع على النتيجة.",
+    "callbackFailed": "ردّ التفويض غير صالح أو لم يكتمل التفويض. ارجع إلى Cockpit Tools Multi-Relay وحاول مجددًا.",
     "title": "خطة ChatGPT",
     "description": "امنح إذنًا مستقلًا لخطة ChatGPT لاستخدامها في طلبات خدمة API.",
     "localStatsHint": "تشمل أعداد الطلبات والرموز المكالمات عبر خدمة API هذه فقط. راجع استخدام الخطة في ChatGPT.",
@@ -9834,7 +9834,7 @@
     "manage": "إدارة",
     "manageTitle": "إدارة إذن الخطة",
     "connectTitle": "تفويض OpenAI الرسمي",
-    "consent": "اسمح لتطبيق RelayShift باستخدام خطة ChatGPT لإرسال طلبات النماذج. يمكنك إدارة الاستخدام والحدود من إعدادات ChatGPT.",
+    "consent": "اسمح لتطبيق Cockpit Tools Multi-Relay باستخدام خطة ChatGPT لإرسال طلبات النماذج. يمكنك إدارة الاستخدام والحدود من إعدادات ChatGPT.",
     "credentialsHint": "تُحفظ بيانات اعتماد الخطة بشكل منفصل على هذا الجهاز وتجددها خدمة API تلقائيًا. يبقى تسجيل الدخول إلى Codex وتبديل الحسابات كما هو.",
     "waiting": "بانتظار إكمال التفويض في المتصفح…",
     "reopen": "فتح مجددًا",
@@ -10243,7 +10243,7 @@
     },
     "rebuildConfirm": {
       "title": "إعادة فحص كاملة",
-      "message": "مسح ذاكرة الفحص المؤقتة المحلية في RelayShift وإعادة قراءة جميع ملفات جلسات Antigravity بوضع القراءة فقط. هل تريد المتابعة؟"
+      "message": "مسح ذاكرة الفحص المؤقتة المحلية في Cockpit Tools Multi-Relay وإعادة قراءة جميع ملفات جلسات Antigravity بوضع القراءة فقط. هل تريد المتابعة؟"
     },
     "status": {
       "scanning": "جارٍ فحص قواعد بيانات جلسات Antigravity…",
@@ -10353,7 +10353,7 @@
       },
       "empty": {
         "title": "لا يوجد سجل لمراقبة الحصص بعد",
-        "desc": "قم بتحديث حسابات Antigravity في RelayShift أثناء استخدام المحرر لربط استهلاك الحصة باستهلاك الرموز المحلي."
+        "desc": "قم بتحديث حسابات Antigravity في Cockpit Tools Multi-Relay أثناء استخدام المحرر لربط استهلاك الحصة باستهلاك الرموز المحلي."
       },
       "attribution": {
         "attributed": "تم نسب استهلاك الرموز لكل حساب بناءً على فترات جلسات سطح المكتب.",
@@ -10452,7 +10452,7 @@
       "statusOn": "قيد التشغيل",
       "statusOff": "متوقف",
       "connection": "يمكن للهاتف الاقتران والتواصل الفوري مع الكمبيوتر بعد إيقاف بيانات القياس عن بُعد.",
-      "launchScope": "تسري إعدادات القياس عن بُعد على النسخة الافتراضية المشغّلة من RelayShift.",
+      "launchScope": "تسري إعدادات القياس عن بُعد على النسخة الافتراضية المشغّلة من Cockpit Tools Multi-Relay.",
       "restartPending": "حُفظت الإعدادات. أعد تشغيل T3 Code لتطبيقها.",
       "environmentBlocked": "أوقفه متغير البيئة {{variable}}.",
       "policyBlocked": "أوقفته سياسة النظام.",
@@ -10638,7 +10638,7 @@
     },
     "planUnlinked": "غير مرتبط",
     "usagePending": "بانتظار المزامنة",
-    "syncUnavailable": "تعذّرت مزامنة حصة الأنفاق. شغّل T3 Code من RelayShift وسجّل الدخول إلى هذا الحساب.",
+    "syncUnavailable": "تعذّرت مزامنة حصة الأنفاق. شغّل T3 Code من Cockpit Tools Multi-Relay وسجّل الدخول إلى هذا الحساب.",
     "pendingSyncIdentity": "شغّل T3 Code للمزامنة",
     "overview": {
       "setDefaultAccount": "تعيين كافتراضي",
