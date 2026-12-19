@@ -1851,11 +1851,16 @@ fn is_usable_codex_windows_gui_path(path: &Path) -> bool {
 #[cfg(target_os = "windows")]
 fn appx_manifest_gui_executable(install_location: &std::path::Path) -> Option<String> {
     let bytes = std::fs::read(install_location.join("AppxManifest.xml")).ok()?;
-    appx_manifest_gui_executable_from_text(&String::from_utf8_lossy(&bytes))
+    let (_, executable) = codex_manifest_gui_entry(&String::from_utf8_lossy(&bytes), |_| true)?;
+    Some(executable)
 }
 
+/// Discovery, launch and native package verification must agree on the same entry.
 #[cfg(target_os = "windows")]
-fn appx_manifest_gui_executable_from_text(text: &str) -> Option<String> {
+fn codex_manifest_gui_entry(
+    text: &str,
+    accepts_path: impl Fn(&str) -> bool,
+) -> Option<(String, String)> {
     use quick_xml::{events::Event, Reader};
     let mut reader = Reader::from_str(text);
     let mut matched = None;
@@ -1866,26 +1871,36 @@ fn appx_manifest_gui_executable_from_text(text: &str) -> Option<String> {
             {
                 let mut id = None;
                 let mut executable = None;
+                let mut opens_skydive = false;
                 for attribute in element.attributes() {
                     let attribute = attribute.ok()?;
                     let value = attribute.decode_and_unescape_value(reader.decoder()).ok()?;
                     match attribute.key.as_ref() {
                         b"Id" => id = Some(value.into_owned()),
                         b"Executable" => executable = Some(value.into_owned()),
+                        _ if attribute.key.local_name().as_ref() == b"Parameters" => {
+                            opens_skydive = value
+                                .split_whitespace()
+                                .any(|arg| arg.eq_ignore_ascii_case("--open-skydive"));
+                        }
                         _ => {}
                     }
                 }
                 if let (Some(id), Some(executable)) = (id, executable) {
+                    // OpenAI.Codex registers a second, parameterized Skydive entry for ChatGPT.exe.
                     if !id.trim().is_empty()
+                        && !id.eq_ignore_ascii_case("Skydive")
+                        && !opens_skydive
                         && is_chatgpt_store_gui_exe(Path::new(&executable))
                         && !executable.contains(':')
                         && !executable.starts_with(['/', '\\'])
                         && !executable.split(['/', '\\']).any(|part| part == "..")
+                        && accepts_path(&executable)
                     {
                         if matched.is_some() {
                             return None;
                         }
-                        matched = Some(executable);
+                        matched = Some((id, executable));
                     }
                 }
             }

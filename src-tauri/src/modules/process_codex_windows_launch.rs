@@ -56,50 +56,42 @@ fn codex_package_hint_from_manifest(path: &Path, text: &str) -> Option<CodexRegi
 
 #[cfg(target_os = "windows")]
 fn codex_manifest_app_id(root: &Path, path: &Path, text: &str) -> Option<String> {
-    use quick_xml::{events::Event, Reader};
-    let root = root.to_string_lossy();
     let expected = normalized_windows_path_text(path);
-    let mut reader = Reader::from_str(text);
-    let mut matched = None;
-    loop {
-        match reader.read_event().ok()? {
-            Event::Start(element) | Event::Empty(element)
-                if element.local_name().as_ref() == b"Application" =>
-            {
-                let mut id = None;
-                let mut executable = None;
-                for attribute in element.attributes() {
-                    let attribute = attribute.ok()?;
-                    let value = attribute.decode_and_unescape_value(reader.decoder()).ok()?;
-                    match attribute.key.as_ref() {
-                        b"Id" => id = Some(value.into_owned()),
-                        b"Executable" => executable = Some(value.into_owned()),
-                        _ => {}
-                    }
-                }
-                if let (Some(app_id), Some(relative)) = (id, executable) {
-                    if relative.contains(':')
-                        || relative.starts_with(['/', '\\'])
-                        || relative.split(['/', '\\']).any(|part| part == "..")
-                    {
-                        continue;
-                    }
-                    let candidate =
-                        PathBuf::from(format!(r"{}\{}", root, relative.replace('/', "\\")));
-                    if normalized_windows_path_text(&candidate) == expected
-                        && is_chatgpt_store_gui_exe(&candidate)
-                        && !app_id.trim().is_empty()
-                    {
-                        if matched.is_some() {
-                            return None;
-                        }
-                        matched = Some(app_id);
-                    }
-                }
-            }
-            Event::Eof => return matched,
-            _ => {}
+    let (id, _) = codex_manifest_gui_entry(text, |relative| {
+        let candidate = root.join(relative);
+        normalized_windows_path_text(&candidate) == expected
+    })?;
+    Some(id)
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod codex_manifest_tests {
+    use super::*;
+
+    const DESKTOP: &str = r#"<Application Id="App" Executable="app/ChatGPT.exe"/>"#;
+    const SKYDIVE: &str = r#"<Application Id="Skydive" Executable="app/ChatGPT.exe" uap10:Parameters="--open-skydive"/>"#;
+
+    fn resolve(entries: &str) -> Option<String> {
+        let root = Path::new(r"C:\WindowsApps\OpenAI.Codex_1.0_x64__publisher");
+        let xml = format!(r#"<Package xmlns:uap10="urn:test"><Applications>{entries}</Applications></Package>"#);
+        codex_manifest_app_id(root, &root.join(r"app\ChatGPT.exe"), &xml)
+    }
+
+    #[test]
+    fn shared_gui_executable_selects_the_desktop_in_either_order() {
+        for entries in [format!("{SKYDIVE}{DESKTOP}"), format!("{DESKTOP}{SKYDIVE}")] {
+            assert_eq!(resolve(&entries).as_deref(), Some("App"));
         }
+        assert_eq!(resolve(&SKYDIVE.replace("Skydive", "Other")), None);
+        assert_eq!(resolve(&SKYDIVE.replace("--open-skydive", "")), None);
+    }
+
+    #[test]
+    fn preserves_unique_legacy_ids_and_rejects_unresolved_duplicates() {
+        let legacy = DESKTOP.replace("Id=\"App\"", "Id=\"Desktop\"");
+        assert_eq!(resolve(&legacy).as_deref(), Some("Desktop"));
+        assert_eq!(resolve(&format!("{legacy}{DESKTOP}")), None);
+        assert_eq!(resolve(&DESKTOP.replace("app/", "other/")), None);
     }
 }
 
@@ -214,6 +206,8 @@ foreach ($pkg in $packages) {{
   if (-not $exactRoot -and (-not $storeFamily -or $pkg.PackageFamilyName -ine $storeFamily)) {{ continue }}
   $manifest = Get-AppxPackageManifest -Package $pkg -ErrorAction Stop
   foreach ($application in $manifest.Package.Applications.Application) {{
+    # Skydive is a secondary launch mode sharing the desktop executable.
+    if ($application.Id -ieq 'Skydive' -or ([string]$application.Parameters -split '\s+') -icontains '--open-skydive') {{ continue }}
     $relative = [string]$application.Executable
     if (-not $relative -or [IO.Path]::IsPathRooted($relative)) {{ continue }}
     $candidate = [IO.Path]::GetFullPath((Join-Path $root $relative))
