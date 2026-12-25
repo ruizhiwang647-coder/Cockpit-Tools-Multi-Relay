@@ -895,6 +895,7 @@ export async function updateCodexAccountInstanceAccess(
   startupModel?: string | null,
   imageGenerationAccountIds?: string[] | null,
   imageGenerationAccountModels?: Record<string, string> | null,
+  providerModels?: string[],
 ): Promise<CodexAccount> {
   return await invoke('update_codex_account_instance_access', {
     accountId,
@@ -902,6 +903,7 @@ export async function updateCodexAccountInstanceAccess(
     startupModel: startupModel ?? null,
     imageGenerationAccountIds: imageGenerationAccountIds ?? null,
     imageGenerationAccountModels: imageGenerationAccountModels ?? null,
+    providerModels: providerModels ?? null,
   });
 }
 

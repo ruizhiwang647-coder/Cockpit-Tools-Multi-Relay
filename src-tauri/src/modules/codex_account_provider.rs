@@ -996,6 +996,7 @@ pub fn update_account_instance_access(
         startup_model,
         image_generation_account_ids,
         None,
+        None,
     )
 }
 
@@ -1005,11 +1006,14 @@ pub fn update_account_instance_access_with_image_models(
     startup_model: Option<String>,
     image_generation_account_ids: Option<Vec<String>>,
     image_generation_account_models: Option<HashMap<String, String>>,
+    provider_models: Option<Vec<String>>,
 ) -> Result<CodexAccount, String> {
     let account_id = account_id.trim();
     if account_id.is_empty() {
         return Err("账号 ID 不能为空".to_string());
     }
+    let locks = api_key_credential_edit_locks(account_id, account_id)?;
+    let _guard = locks[0].lock().map_err(|_| "Codex 账号写入锁已损坏".to_string())?;
     let mut account =
         load_account(account_id).ok_or_else(|| format!("账号不存在: {}", account_id))?;
     if !account.is_api_key_auth() {
@@ -1042,12 +1046,26 @@ pub fn update_account_instance_access_with_image_models(
     if access_mode.is_some() {
         account.api_instance_access_mode = requested_mode;
     }
-    if startup_model.is_some() {
-        account.api_startup_model = startup_model
-            .as_deref()
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-            .map(|value| value.to_ascii_lowercase());
+    let gateway = account.api_instance_access_mode.as_deref() == Some("gateway");
+    if let Some(models) = provider_models {
+        if !gateway {
+            return Err("刷新供应商模型需要使用网关模式".into());
+        }
+        crate::modules::codex_provider_discovered_models::validate_preview(&account, &models)?;
+        account.api_model_catalog = normalize_api_model_catalog(models);
+    }
+    if let Some(startup) = startup_model {
+        let startup = startup.trim();
+        account.api_startup_model = if startup.is_empty() {
+            None
+        } else if gateway && !is_deepseek_account(&account) {
+            Some(account.api_model_catalog.iter()
+                .find(|model| model.eq_ignore_ascii_case(startup))
+                .cloned()
+                .ok_or("供应商已不提供所选模型，请重新获取模型列表")?)
+        } else {
+            Some(startup.to_owned())
+        };
     }
     if image_generation_account_ids.is_some() || image_generation_account_models.is_some() {
         let image_account_ids = image_generation_account_ids

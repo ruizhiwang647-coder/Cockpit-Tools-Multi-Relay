@@ -315,9 +315,10 @@ export function CodexInstancesContent({
         launchAccount = await updateAccountInstanceAccess(
           account.id,
           launchOptions.providerAccessMode,
-          null,
+          launchOptions.startupModel ?? null,
           launchOptions.imageGenerationAccountIds,
-            launchOptions.imageGenerationAccountModels,
+          launchOptions.imageGenerationAccountModels,
+          launchOptions.providerModels,
         );
       }
       if (launchAccount && launchOptions?.providerAccessMode) {

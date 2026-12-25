@@ -72,6 +72,8 @@ export function accountUsesInstanceLocalGateway(
 ): boolean {
   if (!account || !isCodexApiKeyAccount(account as CodexAccount)) return false;
   const full = account as CodexAccount;
+  const mode = resolveCodexProviderAccessMode(full);
+  if (mode) return mode === "gateway";
   if (isCodexChatCompletionsApiKeyAccount(full)) return true;
   if (isDeepSeekAccount(full)) return shouldUseDeepSeekProviderGateway(full);
   return (

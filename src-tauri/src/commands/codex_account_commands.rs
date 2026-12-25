@@ -2952,6 +2952,7 @@ pub async fn update_codex_account_instance_access(
     startup_model: Option<String>,
     image_generation_account_ids: Option<Vec<String>>,
     image_generation_account_models: Option<std::collections::HashMap<String, String>>,
+    provider_models: Option<Vec<String>>,
 ) -> Result<CodexAccount, String> {
     tauri::async_runtime::spawn_blocking(move || {
         codex_account::update_account_instance_access_with_image_models(
@@ -2960,10 +2961,11 @@ pub async fn update_codex_account_instance_access(
             startup_model,
             image_generation_account_ids,
             image_generation_account_models,
+            provider_models,
         )
     })
     .await
-    .map_err(|error| format!("保存 DeepSeek 接入方式失败: {}", error))?
+    .map_err(|error| format!("保存供应商接入方式失败: {}", error))?
 }
 
 #[tauri::command]

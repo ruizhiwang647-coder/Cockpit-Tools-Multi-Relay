@@ -44,11 +44,37 @@ export function codexProviderAccessModes(account: DeepSeekStartTarget): DeepSeek
   return needsGateway ? ["gateway", "cdp"] : ["gateway", "direct", "cdp"];
 }
 
+/** Only ordinary third-party API keys use a provider-owned picker. */
+export function supportsProviderPicker(account?: DeepSeekStartTarget | null): boolean {
+  return !!account && account.auth_mode?.toLowerCase() === "apikey"
+    && account.api_provider_mode === "custom"
+    && !!account.api_base_url?.trim()
+    && !isOpenAIOfficialUsageUrl(account.api_base_url)
+    && !isDeepSeekAccount(account)
+    && !account.upstream_grok_account_id
+    && !account.api_credential_ref
+    && account.api_provider_id !== "cockpit_chatgpt_plan";
+}
+
+export function providerPickerModels(ids: readonly string[] = []): string[] {
+  const seen = new Set<string>();
+  return ids.map(id => id.trim()).filter(id => {
+    const key = id.toLowerCase();
+    if (!id || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function providerStartupModel(ids: readonly string[], preferred?: string | null) {
+  return ids.find(id => id.toLowerCase() === preferred?.trim().toLowerCase()) ?? ids[0];
+}
+
 export function resolveCodexProviderAccessMode(account?: DeepSeekStartTarget | null): DeepSeekAccessMode | undefined {
   if (!account) return undefined;
   const stored = account.api_instance_access_mode?.trim().toLowerCase();
   return codexProviderAccessModes(account).find((mode) => mode === stored)
-    ?? (isDeepSeekAccount(account) ? "gateway" : undefined);
+    ?? (isDeepSeekAccount(account) || supportsProviderPicker(account) ? "gateway" : undefined);
 }
 
 export function resolveCodexProviderBindAccountId(
@@ -62,6 +88,9 @@ export function resolveCodexProviderBindAccountId(
 
 export type DeepSeekStartTarget = Pick<
   CodexAccount,
+  | "api_credential_ref"
+  | "auth_mode"
+  | "api_provider_mode"
   | "api_provider_id"
   | "api_base_url"
   | "api_wire_api"

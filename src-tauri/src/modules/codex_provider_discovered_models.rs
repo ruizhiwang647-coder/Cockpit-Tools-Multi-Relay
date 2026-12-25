@@ -188,12 +188,20 @@ struct Source {
 
 impl Source {
     fn for_account(account: &CodexAccount) -> Option<Self> {
+        if !account.api_model_catalog.is_empty()
+            || super::codex_account::account_uses_cdp_model_injection(account)
+        {
+            return None;
+        }
+        Self::for_preview(account)
+    }
+
+    // Explicit refresh may replace a saved catalog, but passive discovery never does.
+    fn for_preview(account: &CodexAccount) -> Option<Self> {
         use super::codex_account;
         if !account.is_api_key_auth()
             || account.api_provider_mode != CodexApiProviderMode::Custom
-            || !account.api_model_catalog.is_empty()
             || codex_account::is_chatgpt_plan_account(account)
-            || codex_account::account_uses_cdp_model_injection(account)
             || codex_account::is_grok_upstream_provider(account)
             || super::codex_remote_service::is_known_account(account)
         {
@@ -369,11 +377,24 @@ async fn refreshed_models(mut receiver: RefreshReceiver) -> RefreshResult {
         .clone()
 }
 
+// Called under the credential edit lock. Reject late results after a provider/key
+// change and never trust model IDs forwarded from an unrelated preview.
+pub(crate) fn validate_preview(account: &CodexAccount, models: &[String]) -> Result<(), String> {
+    let stale = || "供应商模型列表已变化，请重新获取后再启动".to_string();
+    let source = Source::for_preview(account).ok_or_else(stale)?;
+    let path = cache_path(&super::config::get_shared_dir(), &source.fingerprint());
+    let current = read_cached_models(&path)?.ok_or_else(stale)?;
+    if models.is_empty() || current != models {
+        return Err(stale());
+    }
+    Ok(())
+}
+
 pub(crate) async fn prefetch(account_id: String) -> Result<CodexModelProviderModelsResult, String> {
     let source = tokio::task::spawn_blocking(move || {
         super::codex_account::load_account(&account_id)
             .as_ref()
-            .and_then(Source::for_account)
+            .and_then(Source::for_preview)
     })
     .await
     .map_err(|error| error.to_string())?

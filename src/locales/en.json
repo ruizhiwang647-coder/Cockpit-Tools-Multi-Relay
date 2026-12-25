@@ -3708,6 +3708,12 @@
     "refreshAllSuccess": "Refresh completed, {{count}} account(s) succeeded",
     "refreshAllPartialFailed": "Refresh completed, {{success}} / {{total}} account(s) succeeded and some failed",
     "launchPreview": {
+      "followProvider": "Use provider models",
+      "providerPickerHint": "{{provider}} · {{count}} models. Start with the local gateway to switch between them in Codex. Switching back to your subscription restores its model settings.",
+      "refreshProvider": "Refresh models",
+      "providerFallback": "Refresh failed. Keeping the current list. Check the endpoint, API key and connection.",
+      "providerEmpty": "No models available. Check the connection and API key, or enter models in provider settings.",
+      "providerRefreshed": "Switching or starting will update this account’s model list.",
       "providerAccessAutomatic": "Automatic",
       "providerAccessDirect": "Direct upstream",
       "providerAccessGatewayHint": "Requests go through the instance gateway.",

@@ -782,6 +782,7 @@ pub(crate) fn provider_model_slots_for_account(
     models: &[String],
 ) -> Vec<ProviderGatewayModelSlot> {
     if account_requires_responses_compatibility_gateway(account)
+        && account.api_instance_access_mode.as_deref() != Some("gateway")
         && !account.api_sync_model_catalog_to_codex
         && !crate::modules::codex_remote_service::is_known_account(account)
     {
@@ -2927,8 +2928,10 @@ pub(crate) async fn activate_provider_gateway_for_dir_with_prepared_oauth(
                 official_catalog_json_for_provider_gateway(&account)?.as_deref(),
                 Some(&account),
             )?;
+        } else {
+            // Subscription model management must never replace a provider-owned picker.
+            codex_account::reapply_experimental_model_policy_if_enabled(profile_dir)?;
         }
-        codex_account::reapply_experimental_model_policy_if_enabled(profile_dir)?;
         reapply_deepseek_profile_config_overrides(profile_dir, &account)?;
         prepare_provider_gateway_web_search(profile_dir, &account)?;
         if !crate::modules::codex_remote_service::is_known_account(&account)

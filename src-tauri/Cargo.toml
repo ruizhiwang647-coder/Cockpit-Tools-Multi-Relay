@@ -1,6 +1,6 @@
 [package]
 name = "cockpit-tools"
-version = "1.5.14"
+version = "1.5.15"
 description = "Cockpit Tools Multi-Relay"
 authors = ["jlcodes"]
 license = "CC-BY-NC-SA-4.0"

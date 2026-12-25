@@ -33,7 +33,7 @@ import {
   persistCodexLaunchPreviewLastInstanceId,
   readCodexLaunchPreviewLastInstanceId,
 } from "../utils/codexLaunchPreviewInstancePreference";
- import { canShowCodexProviderBalance, isApiKeyFunUsageAccount, isDeepSeekAccount, isMoonshotBalanceUrl, isCodexApiKeyUsageQueryEligible, resolveCodexProviderBindAccountId } from "../utils/codexDeepSeekAccess";
+ import { canShowCodexProviderBalance, isApiKeyFunUsageAccount, isDeepSeekAccount, isMoonshotBalanceUrl, isCodexApiKeyUsageQueryEligible, supportsProviderPicker, resolveCodexProviderBindAccountId } from "../utils/codexDeepSeekAccess";
 import { contextWindowDraftsFromRecord, parseContextWindowDrafts } from "../utils/codexModelContextWindows";
 import type { CodexAccount } from "../types/codex";
 import type { CodexAccountRefreshOutcome } from "../utils/codexQuotaRefreshFeedback";
@@ -707,9 +707,10 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
           launchAccount = await updateAccountInstanceAccess(
             account.id,
             launchOptions.providerAccessMode,
-            null,
+            launchOptions.startupModel ?? null,
             launchOptions.imageGenerationAccountIds,
             launchOptions.imageGenerationAccountModels,
+            launchOptions.providerModels,
           );
         }
         if (launchPreviewCliIntent) {
@@ -1236,9 +1237,10 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
           ? await updateAccountInstanceAccess(
               account.id,
               launchOptions.providerAccessMode,
-              null,
+              launchOptions.startupModel ?? null,
               launchOptions.imageGenerationAccountIds,
               launchOptions.imageGenerationAccountModels,
+              launchOptions.providerModels,
             )
           : account;
         const presentation = buildCodexAccountPresentation(launchAccount, t);
@@ -2399,7 +2401,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
         const snapshot = buildCodexModelProviderAccountSnapshot(
           selectedQuickSwitchProvider, selectedQuickSwitchApiKey.name, selectedQuickSwitchApiKey.apiKey,
         );
-        await updateApiKeyCredentials(
+        const switched = await updateApiKeyCredentials(
           quickSwitchAccount.id,
           selectedQuickSwitchApiKey.apiKey,
           snapshot.apiBaseUrl,
@@ -2432,6 +2434,11 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
         setQuickSwitchProviderId("");
         setQuickSwitchApiKeyId("");
         setQuickSwitchError(null);
+        if (supportsProviderPicker(switched) && !getCodexSwitchOrLaunchBlockedReason(switched)) {
+          restoreLaunchPreviewInstanceId(switched.id);
+          setLaunchPreviewCliIntent(false);
+          setLaunchPreviewAccount(switched);
+        }
       } catch (err) {
         setQuickSwitchError(
           t("codex.quickSwitch.failed", {
@@ -2444,6 +2451,8 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
       }
     }, [
       quickSwitchAccount,
+      getCodexSwitchOrLaunchBlockedReason,
+      restoreLaunchPreviewInstanceId,
       selectedQuickSwitchApiKey,
       selectedQuickSwitchProvider,
       setMessage,

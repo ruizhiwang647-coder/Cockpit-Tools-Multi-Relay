@@ -93,6 +93,7 @@ import {
   resolveCodexProviderAccessMode,
   type DeepSeekAccessMode,
 } from "../../utils/codexDeepSeekAccess";
+import { useProviderPicker } from "./useProviderPicker";
 import { useCodexImageModelConfig } from "./useCodexImageModelConfig";
 import { eligibleImageAccountIds, configuredImageAccountIds, resolveImageAccountModel, selectedImageAccountModels } from "../../utils/codexImageAccounts";
 import { CodexImageAccountPickerModal } from "./CodexImageAccountPickerModal";
@@ -163,6 +164,8 @@ export interface CodexLaunchPreviewAction {
 /** 启动预览里选好的启动配置，确认时交给调用方落盘。 */
 export interface CodexLaunchPreviewLaunchOptions {
   providerAccessMode?: DeepSeekAccessMode;
+  startupModel?: string;
+  providerModels?: string[];
   imageGenerationAccountIds?: string[];
   imageGenerationAccountModels?: Record<string, string>;
 }
@@ -314,6 +317,7 @@ export function CodexLaunchPreviewModal({
     useState<DeepSeekAccessMode | undefined>(() =>
       resolveCodexProviderAccessMode(account),
     );
+  const picker = useProviderPicker(account, mode !== "apiService" && providerAccessMode === DEEPSEEK_ACCESS_MODE_GATEWAY);
   const [providerAccessModeDialogOpen, setProviderAccessModeDialogOpen] =
     useState(false);
   const [imageGenEnabled, setImageGenEnabled] = useState(
@@ -976,7 +980,7 @@ export function CodexLaunchPreviewModal({
 
   const handleExecute = useCallback(
     async (launchAfterSwitch: boolean, cliAction?: CodexLaunchPreviewAction) => {
-      if (configBusy) return;
+      if (configBusy || picker.blocked) return;
       if (account && isDeepSeekAccount(account) && imageGenEnabled && !imageModelConfig.loaded && imageGenAccountIds.length > 0) {
         setError(t("codex.localAccess.imageAccounts.loadFailed"));
         setImageGenPickerOpen(true);
@@ -1010,7 +1014,11 @@ export function CodexLaunchPreviewModal({
                   : {},
               }
             : account && isCodexApiKeyAccount(account) && providerAccessMode
-              ? { providerAccessMode }
+              ? {
+                  providerAccessMode,
+                  startupModel: picker.enabled ? picker.selected : undefined,
+                  providerModels: picker.enabled ? picker.refreshed : undefined,
+                }
               : undefined;
         if (cliAction?.onAction) {
           // CLI 入口复用配置校验与保存，随后直接进入 CLI 弹框。
@@ -1034,6 +1042,7 @@ export function CodexLaunchPreviewModal({
     [
       accounts,
       configBusy,
+      picker.enabled, picker.selected, picker.refreshed, picker.blocked,
       providerAccessMode,
       imageGenAccountIds,
       imageGenAccountModels,
@@ -1648,7 +1657,7 @@ export function CodexLaunchPreviewModal({
             action.tone === "danger" ? "is-danger" : ""
           }`}
           onClick={() => void handleAuxiliaryAction(action)}
-          disabled={busy || (action.id === "cli" && configBusy) || action.disabled || !action.onAction}
+          disabled={busy || (action.id === "cli" && (configBusy || picker.blocked)) || action.disabled || !action.onAction}
         >
           {runningActionId === action.id
             ? t("common.loading", "加载中...")
@@ -1989,6 +1998,37 @@ export function CodexLaunchPreviewModal({
                 </section>
               )}
 
+              {picker.enabled && (
+                <section className="codex-launch-preview-tool-row">
+                  <div className="codex-launch-preview-tool-icon"><Server size={16} /></div>
+                  <div className="codex-launch-preview-tool-copy">
+                    <h3>{t("codex.launchPreview.followProvider")}</h3>
+                    <p>{t("codex.launchPreview.providerPickerHint", {
+                      provider: account?.api_provider_name || accountLabel,
+                      count: picker.ids.length,
+                    })}</p>
+                    {picker.selected && (
+                      <label className="codex-launch-provider-select">
+                        {t("codex.deepSeek.start.model", "启动模型")}
+                        <select value={picker.selected} disabled={busy || picker.pending || checkingConfig}
+                          onChange={event => picker.choose(event.target.value)}>
+                          {picker.ids.map(id => <option key={id} value={id}>{id}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    <div role="status" aria-live="polite">
+                      {picker.pending ? <p>{t("common.loading")}</p>
+                        : picker.failed ? <p className="codex-launch-preview-context-error">
+                          {t(picker.ids.length ? "codex.launchPreview.providerFallback" : "codex.launchPreview.providerEmpty")}
+                        </p> : picker.refreshed && <p>{t("codex.launchPreview.providerRefreshed")}</p>}
+                    </div>
+                  </div>
+                  <button type="button" className="btn btn-outline btn-sm codex-launch-preview-tool-action"
+                    disabled={busy || picker.pending || checkingConfig} onClick={picker.refresh}>
+                    <RefreshCw size={14} />{t("codex.launchPreview.refreshProvider")}
+                  </button>
+                </section>
+              )}
               {/* API 服务的生图转发由下面的可操作行承接，这里只渲染供应商账号的只读/可编辑行。 */}
               {providerRowsVisible && !providerAccessModeReadOnly && (
                 <section className="codex-launch-preview-tool-row">
@@ -2249,7 +2289,7 @@ export function CodexLaunchPreviewModal({
                     : t("codex.contextOverride.adjust", "调整上下文")}
                 </button>
               </section>
-              {!isDeepSeekSubject && (
+              {!isDeepSeekSubject && !picker.enabled && (
                 <section className="codex-launch-preview-tool-row">
                   <div className="codex-launch-preview-tool-icon">
                     <SlidersHorizontal size={16} />
@@ -2502,7 +2542,7 @@ export function CodexLaunchPreviewModal({
                     type="button"
                     className="btn btn-outline"
                     onClick={() => void handleExecute(false)}
-                    disabled={configBusy}
+                    disabled={configBusy || picker.blocked}
                   >
                     {executing === "switch"
                       ? t("common.loading", "加载中...")
@@ -2513,7 +2553,7 @@ export function CodexLaunchPreviewModal({
                   type="button"
                   className="btn btn-primary"
                   onClick={() => void handleExecute(mode !== "instance")}
-                  disabled={configBusy}
+                  disabled={configBusy || picker.blocked}
                 >
                   {mode !== "instance" && <Play size={15} />}
                   {executing !== null

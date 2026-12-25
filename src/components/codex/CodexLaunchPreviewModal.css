@@ -739,6 +739,28 @@
   background: color-mix(in srgb, var(--success) 9%, transparent);
 }
 
+.codex-launch-provider-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.codex-launch-provider-select select {
+  min-width: 0;
+  flex: 1;
+  max-width: 320px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  padding: 7px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
 .codex-launch-preview-model-chips {
   display: flex;
   flex-wrap: wrap;

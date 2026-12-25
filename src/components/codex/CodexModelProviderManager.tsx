@@ -3118,9 +3118,10 @@ export function useCodexModelProviderManagerController({
           account = await updateAccountInstanceAccess(
             account.id,
             launchOptions.providerAccessMode,
-            null,
+            launchOptions.startupModel ?? null,
             launchOptions.imageGenerationAccountIds,
             launchOptions.imageGenerationAccountModels,
+            launchOptions.providerModels,
           );
         }
         const presetId = resolveCodexApiProviderPresetId(preview.provider.baseUrl);

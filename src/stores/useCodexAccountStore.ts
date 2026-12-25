@@ -224,6 +224,7 @@ interface CodexAccountState {
     startupModel?: string | null,
     imageGenerationAccountIds?: string[] | null,
     imageGenerationAccountModels?: Record<string, string> | null,
+    providerModels?: string[],
   ) => Promise<CodexAccount>;
 }
 
@@ -629,6 +630,7 @@ export const useCodexAccountStore = create<CodexAccountState>((set, get) => ({
     startupModel?: string | null,
     imageGenerationAccountIds?: string[] | null,
     imageGenerationAccountModels?: Record<string, string> | null,
+    providerModels?: string[],
   ) => {
     const account = await codexService.updateCodexAccountInstanceAccess(
       accountId,
@@ -636,6 +638,7 @@ export const useCodexAccountStore = create<CodexAccountState>((set, get) => ({
       startupModel,
       imageGenerationAccountIds,
       imageGenerationAccountModels,
+      providerModels,
     );
     await get().fetchAccounts();
     await get().fetchCurrentAccount();
