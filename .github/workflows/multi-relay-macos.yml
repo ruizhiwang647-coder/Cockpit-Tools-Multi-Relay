@@ -1,0 +1,137 @@
+name: Build Multi-Relay for macOS
+run-name: macOS universal · ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published version tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+  MACOSX_DEPLOYMENT_TARGET: '12.0'
+  APPLE_SIGNING_IDENTITY: '-'
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_RELEASE_DEBUG: '0'
+  CARGO_PROFILE_RELEASE_LTO: 'off'
+  CARGO_BUILD_JOBS: '3'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Match tag to the checked out release
+        run: |
+          [[ "$RELEASE_TAG" == "v$(node -p "require('./package.json').version")" ]]
+          git rev-parse HEAD
+      - uses: ./.github/actions/macos-release-cache
+        with:
+          target: ${{ matrix.target }}
+      - name: Build app and CLI
+        run: |
+          export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+          npm ci --prefer-offline --no-audit --no-fund
+          node scripts/tauri.cjs build --ci --target "$TARGET" --bundles app \
+            --config src-tauri/tauri.multi-relay-macos.conf.json -- --locked \
+            --config profile.release.package.cockpit-tools.opt-level=1 \
+            --config profile.release.package.cockpit-tools.codegen-units=256
+      - name: Check architecture and record input hashes
+        run: |
+          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/release/macos-universal.cjs \
+            --mode stage --target "$TARGET" --version "${RELEASE_TAG#v}" --output "slices/$TARGET"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: slices/${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 1
+          overwrite: true
+
+  package:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-apple-darwin'
+          path: slices
+      - name: Merge verified binaries and build the app bundle
+        run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/release/macos-universal.cjs \
+            --mode merge --inputs slices --version "${RELEASE_TAG#v}"
+          node scripts/tauri.cjs bundle --ci --target universal-apple-darwin --bundles app \
+            --config src-tauri/tauri.multi-relay-macos.conf.json
+      - name: Verify the universal app and mount the generated DMG
+        run: |
+          product="$(node -p "require('./src-tauri/tauri.conf.json').productName")"
+          app="target/universal-apple-darwin/release/bundle/macos/$product.app"
+          plist="$app/Contents/Info.plist"
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" == "${RELEASE_TAG#v}" ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" == "$(node -p "require('./src-tauri/tauri.conf.json').identifier")" ]]
+          main="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
+          for exe in "$main" cockpit-cli-bundled; do
+            xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$exe"
+          done
+          "$app/Contents/MacOS/cockpit-cli-bundled" --version
+          echo "MAIN_EXE=$PWD/$app/Contents/MacOS/$main" >> "$GITHUB_ENV"
+          stage="$(mktemp -d)"
+          ditto "$app" "$stage/$product.app"
+          ln -s /Applications "$stage/Applications"
+          node scripts/release/package-local-dmg.cjs --stage "$stage" \
+            --output "target/mac-release/${product// /-}-${RELEASE_TAG#v}-macOS-universal.dmg"
+          cd target/mac-release
+          shasum -a 256 -c *.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Multi-Relay-macOS-universal
+          path: target/mac-release/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+      - name: Test the packaged frontend without accessing user accounts
+        run: |
+          mkdir -p "$PWD/test-launch"
+          testdir="$(cd test-launch && pwd -P)"
+          printf 'cockpit-frontend-smoke-v1' > "$testdir/frontend-smoke.allowed"
+          "$MAIN_EXE" --frontend-smoke-test "$testdir"
+          node -e "const r=require('./test-launch/webview-evidence.json'); console.log(r.status, r.eventLoopExited); if(r.status!=='Passed'||!r.eventLoopExited) process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macOS-launch-result
+          path: test-launch/webview-evidence.json
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
