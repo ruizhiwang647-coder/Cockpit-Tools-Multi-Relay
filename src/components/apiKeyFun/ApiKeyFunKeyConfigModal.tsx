@@ -75,7 +75,10 @@ export function ApiKeyFunKeyConfigModal({
 
   const modelOptions = useMemo(() => {
     const gemini = customRelay ? client === 'gemini_cli' : family?.id === 'gemini';
-    const preferred = customRelay?.codex?.model;
+    const configured = customRelay?.codex?.model;
+    const preferred = models.length
+      ? models.find(item => item.toLowerCase() === configured?.toLowerCase())
+      : configured;
     const choices = preferred && !gemini ? [...new Set([preferred, ...models])] : models;
     return choices
       .map((item) => item.trim())

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
-import { Activity, CheckCircle2, FileInput, Globe2, Network, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { SingleSelectDropdown } from '../SingleSelectDropdown';
+import { OrbitMotion, OrbitScene } from '../layout/OrbitScene';
+import { ChevronLeft, ChevronRight, Activity, CheckCircle2, FileInput, Globe2, Network, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { updateApiKeyFunVault, type ApiKeyFunVaultData } from '../../services/apiKeyFunVault';
 import { checkApiRelay, parseRelayToml, relayError, type RelayCheck } from '../../services/apiRelay';
 import {
@@ -161,39 +162,65 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
     </label>;
   }
 
+  const [query, setQuery] = useState('');
+  const stations = options.filter(site => (site.name + ' ' + site.baseUrl).toLowerCase().includes(query.trim().toLowerCase()));
+  const channel = options.findIndex(entry => entry.id === relay?.id);
+  const step = (by: number) => selectRelay(options[(channel + by + options.length) % options.length].id);
+
   return <section className="apikey-fun-relay-panel">
-    <header className="relay-heading">
-      <div><h1>{ui('title')}</h1><span className="relay-counter">{options.length}</span></div>
-      <div>
-        <button className="btn" disabled={!vault || busy} onClick={() => open('add')}>
+    <aside className="flight-stations">
+      <div className="flight-banner orbit-stage">
+        <OrbitScene variant={Math.max(0, channel)}/>
+        <OrbitMotion/>
+        <h1>{ui('title')} <small>{options.length}</small></h1>
+      </div>
+      {options.length > 0 && <label className="relay-search">
+        <Search size={15}/>
+        <input type="search" aria-label={ui('findSite')} placeholder={ui('findSite')} value={query}
+          onChange={event => setQuery(event.target.value)}/>
+      </label>}
+      <div className="flight-stops">
+        {stations.map(site => <button type="button" key={site.id} title={site.baseUrl}
+          aria-pressed={site.id === relay?.id} disabled={!vault || busy}
+          onClick={() => selectRelay(site.id)}>
+          <i aria-hidden="true"/>
+          <span><b>{site.name}</b><small>{site.baseUrl.replace(/^https?:\/\//i, '')}</small></span>
+          {site.id === relay?.id && <ChevronRight size={17}/>}
+        </button>)}
+        {!stations.length && query && <p>{ui('noMatch')}</p>}
+      </div>
+      <div className="flight-add">
+        <button className="btn btn-primary" disabled={!vault || busy} onClick={() => open('add')}>
           <Plus size={16} />{t('apiKeyFun.relays.add')}
         </button>
-        <button className="btn relay-primary" disabled={!vault || busy} onClick={() => open('import')}>
+        <button className="btn btn-secondary" disabled={!vault || busy} onClick={() => open('import')}>
           <FileInput size={16} />{ui('import')}
         </button>
       </div>
-    </header>
-    {relay ? <div className="relay-bar apikey-fun-dashboard-panel">
-      <span className="relay-mark"><Globe2 size={21} /></span>
-      <SingleSelectDropdown className="relay-switch" ariaLabel={t('apiKeyFun.relays.current')}
-        value={relay.id} options={options.map(item => ({
-          value: item.id, label: item.name, title: item.baseUrl,
-          badge: options.some(other => other.id !== item.id && other.name === item.name)
-            ? new URL(item.baseUrl).host : undefined,
-        }))} disabled={!vault || busy} onChange={selectRelay}
-        search={options.length > 5 ? { label: ui('findSite'), emptyLabel: ui('noMatch') } : undefined} />
-      <code className="apikey-fun-relay-address" title={relay.baseUrl}>{relay.baseUrl}</code>
+      {error && !editor && <p className="apikey-fun-message error" role="alert">{error}</p>}
+    </aside>
+    {relay ? <div className="flight-site">
+      <div className="flight-site-title" key={relay.id}>
+        <Globe2 size={24}/>
+        <h1>{relay.name}</h1>
+        <code title={relay.baseUrl}>{relay.baseUrl}</code>
+      </div>
+      {options.length > 1 && <div className="orbit-stepper">
+        <button disabled={!vault || busy} title={ui('previousRelay')} onClick={() => step(-1)}><ChevronLeft size={17}/></button>
+        <span aria-live="polite">{String(channel + 1).padStart(2,'0')} / {String(options.length).padStart(2,'0')}</span>
+        <button disabled={!vault || busy} title={ui('nextRelay')} onClick={() => step(1)}><ChevronRight size={17}/></button>
+      </div>}
       {custom && <div className="relay-tools">
         <button className="apikey-fun-icon-button" disabled={busy} title={t('apiKeyFun.relays.edit')}
           onClick={() => open('edit')}><Pencil size={16} /></button>
         <button className="apikey-fun-icon-button clear-btn" disabled={busy} title={t('apiKeyFun.relays.delete')}
           onClick={removeRelay}><Trash2 size={16} /></button>
       </div>}
-    </div> : vault && <div className="relay-welcome apikey-fun-dashboard-panel">
+    </div> : vault && <div className="relay-welcome orbit-stage">
+      <OrbitScene /><OrbitMotion />
       <Network size={34} /><h2>{ui('welcome')}</h2><p>{ui('welcomeHint')}</p>
       <button className="btn" onClick={() => open('import')}><FileInput size={16} />{ui('paste')}</button>
     </div>}
-    {error && !editor && <p className="apikey-fun-message error" role="alert">{error}</p>}
     <dialog ref={dialog} className="relay-dialog" aria-labelledby="relay-dialog-title"
       onCancel={e => { e.preventDefault(); if (!busy) open(null); }}>
       {editor && <form onSubmit={submit}>
@@ -266,7 +293,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
             onClick={() => open(editor === 'review' ? 'import' : null)}>
             {editor === 'review' ? ui('again') : t('common.cancel')}
           </button>
-          <button className="btn relay-primary" type="submit" disabled={busy || (editor === 'import' && !text.trim())}>
+          <button className="btn btn-primary" type="submit" disabled={busy || (editor === 'import' && !text.trim())}>
             {busy ? t('common.loading') : editor === 'import' ? ui('parse') : editing ? t('common.save') : ui('save')}
           </button>
         </footer>

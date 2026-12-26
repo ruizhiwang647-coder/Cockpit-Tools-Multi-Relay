@@ -1,0 +1,100 @@
+.codex-accounts-page .codex-accounts-grid { gap:15px; align-items:start; grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); }
+.codex-accounts-page :is(.codex-accounts-grid,.codex-group-entry-grid) .codex-account-card.codex-local-access-card--grid {
+  grid-column:1/-1; min-height:0; border-radius:20px; gap:12px; padding:12px 18px;
+  background:linear-gradient(107deg,var(--primary-light),var(--bg-secondary) 70%); border-color:var(--border);
+}
+.codex-local-access-card--grid .codex-local-access-summary-trigger::before {
+  content:''; width:20px; height:20px; border:4px double var(--primary);
+  border-radius:50%; background:radial-gradient(circle,var(--primary) 24%,transparent 28%);
+}
+.codex-local-access-card--grid .codex-local-access-current-mode { font-size:14px; }
+.codex-local-access-card--grid .codex-local-access-meta { max-width:800px; }
+.codex-local-access-card--grid .codex-local-access-meta .codex-local-access-row { min-height:29px; }
+html .codex-accounts-page .codex-accounts-grid .identity-pass {
+  --pass-color:var(--primary);
+  --pass-tint:color-mix(in srgb,var(--pass-color) 9%,var(--bg-secondary));
+  border-radius:26px; gap:11px; padding:14px; min-height:0; min-width:0; max-width:100%;
+  background:radial-gradient(circle 190px at var(--light-x,-200px) var(--light-y,-200px),color-mix(in srgb,var(--pass-color) 6%, transparent),transparent),var(--bg-secondary);
+}
+.codex-accounts-grid .identity-pass:not(.current):nth-child(3n+1) { --pass-color:light-dark(#b05834,#f99e72); }
+.codex-accounts-grid .identity-pass:not(.current):nth-child(3n+2) { --pass-color:light-dark(#187f79,#43d6c9); }
+html .codex-accounts-page .codex-accounts-grid .identity-pass.current { border-color:var(--primary); box-shadow:0 9px 26px -19px var(--primary); }
+html .codex-accounts-page .codex-accounts-grid .identity-pass.selected { box-shadow:0 0 0 3px var(--primary-light); border-color:var(--primary); }
+.codex-accounts-page .identity-pass .card-top {
+  border-radius:19px 19px 11px 11px; background:var(--pass-tint);
+  min-height:64px; margin:-7px -7px 0; padding:10px; gap:9px; flex-wrap:wrap; align-items:center;
+}
+.codex-accounts-page .identity-pass.current .card-top {
+  background:radial-gradient(ellipse 68% 130% at 97% 0%,#aa79ff9c,transparent),linear-gradient(120deg,#27213e,#573eac);
+}
+.codex-accounts-page .identity-pass.current .card-top span.account-email { color:#fff; }
+.codex-accounts-page .identity-pass .card-top .current-tag { color:#154d40; background:#abf1ce; border:none; }
+.codex-accounts-page .identity-pass.current .card-top .tier-badge { color:white; background:#ffffff21; border-color:#ffffff36; }
+.codex-accounts-page .identity-pass .card-top .card-select { order:5; }
+.codex-accounts-page .identity-pass .card-top .account-email { font-size:15px; flex:1 1 60px; }
+.codex-accounts-page .identity-pass .card-top::after { display:none; }
+.codex-accounts-page .identity-pass .account-emblem { width:37px; height:37px; flex-shrink:0; }
+.codex-accounts-page .identity-pass .pass-provider { gap:8px; }
+.codex-accounts-page .identity-pass .pass-provider .codex-login-subline { color:var(--text-primary); font-weight:600; font-size:13px; }
+.codex-accounts-page .identity-pass .pass-provider .codex-provider-inline-switch { padding:5px 10px; }
+.identity-pass details { min-width:0; }
+.identity-pass summary {
+  display:flex; align-items:center; gap:7px; min-height:31px; font-size:12px;
+  color:var(--text-secondary); list-style:none; border-radius:10px; padding:6px 8px; cursor:pointer;
+}
+.identity-pass summary:hover { color:var(--primary); background:var(--bg-hover); }
+.identity-pass summary svg { flex-shrink:0; }
+.identity-pass summary svg:last-child { margin-inline-start:auto; }
+.identity-pass details[open] summary svg:last-child { rotate:90deg; }
+.identity-pass details > .account-sub-line { padding:6px 8px; min-width:0; }
+.identity-pass .pass-models { border-radius:13px; background:var(--pass-tint); }
+.identity-pass .pass-models summary { color:var(--pass-color); min-height:36px; }
+.identity-pass .pass-models summary span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-weight:600; }
+.identity-pass .pass-models summary small { font-size:11px; white-space:nowrap; }
+.identity-pass .pass-models > div { padding:0 8px 10px; display:flex; flex-wrap:wrap; gap:5px; max-height:160px; overflow:auto; }
+.identity-pass .pass-models > div span { background:var(--bg-secondary); font-size:11px; padding:5px 7px; border-radius:9px; overflow-wrap:anywhere; }
+.identity-pass .pass-models > div .preferred { background:var(--action); color:var(--action-ink); }
+.identity-pass .pass-details { border:1px solid var(--border-light); border-radius:11px; }
+.codex-accounts-page .identity-pass .codex-card-bottom .card-footer { border-top:1px dashed var(--border); padding-top:10px; }
+.codex-accounts-page .identity-pass .card-actions { width:100%; flex-wrap:wrap; justify-content:flex-end; gap:5px; }
+.codex-accounts-page .identity-pass .card-actions .card-action-btn { border-radius:50%; width:30px; height:30px; flex-basis:30px; }
+.codex-accounts-page .identity-pass .card-actions .pass-go {
+  order:-1; flex:0 0 auto; white-space:nowrap; min-width:72px; width:auto; padding:0 13px; gap:5px; margin-inline-end:auto; border-radius:22px; font-size:12px;
+  background:var(--action); color:var(--action-ink); border:0;
+}
+.codex-accounts-page .identity-pass .card-actions .pass-go:hover { box-shadow:0 3px 12px -4px var(--primary); }
+.codex-accounts-page .identity-pass .card-actions .pass-go:hover:not(:disabled) {
+  background:var(--primary-hover); color:var(--action-ink);
+}
+.codex-accounts-page .codex-local-access-header-actions { max-width:100%; }
+@media(max-width:700px) { .codex-local-access-header { flex-wrap:wrap; } }
+.provider-key-pair { position:relative; min-width:0; display:flex; flex:1; padding:4px; border-radius:17px; background:var(--bg-tertiary); }
+.provider-key-pair::before {
+  content:''; position:absolute; inset-block:4px; inset-inline-start:4px; width:calc(50% - 4px);
+  border-radius:13px; background:var(--bg-secondary); box-shadow:0 1px 6px #0d093b14, inset 0 0 0 1px var(--border-hover);
+}
+.provider-key-pair[data-second=true]::before { inset-inline-start:50%; }
+.provider-key-pair button {
+  position:relative; display:grid; flex:1; min-width:0; text-align:start; gap:3px; border:none; cursor:pointer;
+  color:var(--text-secondary); background:transparent; padding:6px 9px; border-radius:13px;
+}
+.provider-key-pair button:hover,.provider-key-pair button[aria-pressed=true] { color:var(--primary); }
+.provider-key-pair button:disabled { opacity:.65; cursor:wait; }
+.provider-key-pair button span,.provider-key-pair button small,.provider-model-preview span {
+  min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+.provider-key-pair button span { font-weight:650; font-size:12px; }
+.provider-key-pair button small { font:10px var(--font-mono); }
+.provider-model-preview { display:flex; gap:7px; align-items:center; min-width:0; }
+.provider-model-preview b { color:var(--primary); flex-shrink:0; font-weight:600; }
+.provider-model-preview span { font-size:11px; }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-reduced-motion=true]) .identity-pass .account-emblem g { transform-origin:50% 50%; transition:rotate .55s cubic-bezier(.2,.85,.16,1.1); }
+  html:not([data-reduced-motion=true]) .identity-pass:hover .account-emblem g { rotate:85deg; }
+  html:not([data-reduced-motion=true]) .identity-pass summary svg { transition:rotate .2s; }
+  html:not([data-reduced-motion=true]) :is(.identity-pass details[open] > div,.codex-local-access-card--grid .codex-local-access-meta,.provider-model-preview) {
+    animation:pass-show .3s ease-out backwards;
+  }
+  html:not([data-reduced-motion=true]) .provider-key-pair::before { transition:inset-inline-start .32s cubic-bezier(.16,.91,.2,1.09); }
+}
+@keyframes pass-show { from { opacity:0; translate:0 -5px; } }

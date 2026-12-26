@@ -878,9 +878,9 @@ export function useSettingsPageController() {
   const [releaseHistoryLoading, setReleaseHistoryLoading] = useState(false);
   const [releaseHistoryError, setReleaseHistoryError] = useState('');
   const [releaseHistoryItems, setReleaseHistoryItems] = useState<ReleaseHistoryItem[]>([]);
-  const [autoInstall, setAutoInstall] = useState(false);
-  const [autoInstallLoaded, setAutoInstallLoaded] = useState(false);
-  const autoInstallTouchedRef = useRef(false);
+  const [autoCheck, setAutoCheck] = useState(false);
+  const [autoCheckLoaded, setAutoCheckLoaded] = useState(false);
+  const autoCheckTouchedRef = useRef(false);
   const [updateRemindersEnabled, setUpdateRemindersEnabled] = useState(true);
   const [updateRemindersLoaded, setUpdateRemindersLoaded] = useState(false);
   const [updateSettingsLoadFailed, setUpdateSettingsLoadFailed] = useState(false);
@@ -972,18 +972,17 @@ export function useSettingsPageController() {
         auto_check: boolean;
         last_check_time: number;
         check_interval_hours: number;
-        auto_install?: boolean;
         last_run_version?: string;
         remind_on_update?: boolean;
         skipped_version?: string;
       }>('get_update_settings');
-      if (!autoInstallTouchedRef.current) {
-        setAutoInstall(Boolean(settings?.auto_install));
+      if (!autoCheckTouchedRef.current) {
+        setAutoCheck(settings?.auto_check ?? true);
       }
       if (!updateRemindersTouchedRef.current) {
         setUpdateRemindersEnabled(settings?.remind_on_update ?? true);
       }
-      setAutoInstallLoaded(true);
+      setAutoCheckLoaded(true);
       setUpdateRemindersLoaded(true);
     } catch (err) {
       console.error('加载自动更新设置失败:', err);
@@ -1732,7 +1731,7 @@ export function useSettingsPageController() {
 
   // Serialize updater preference saves so the two toggles cannot overwrite each other.
   useEffect(() => {
-    if (!autoInstallLoaded || !updateRemindersLoaded) {
+    if (!autoCheckLoaded || !updateRemindersLoaded) {
       return;
     }
 
@@ -1740,7 +1739,7 @@ export function useSettingsPageController() {
     updateSettingsSaveVersionRef.current = saveVersion;
     const operation = updateSettingsSaveQueueRef.current.then(async () => {
       await invoke('patch_update_settings', {
-        autoInstall,
+        autoCheck,
         remindOnUpdate: updateRemindersEnabled,
       });
       window.dispatchEvent(
@@ -1755,10 +1754,10 @@ export function useSettingsPageController() {
       }
       try {
         const settings = await invoke<{
-          auto_install?: boolean;
+          auto_check?: boolean;
           remind_on_update?: boolean;
         }>('get_update_settings');
-        setAutoInstall(Boolean(settings.auto_install));
+        setAutoCheck(settings.auto_check ?? true);
         setUpdateRemindersEnabled(settings.remind_on_update ?? true);
       } catch (reloadError) {
         console.error('Failed to reload update settings:', reloadError);
@@ -1766,8 +1765,8 @@ export function useSettingsPageController() {
     });
     updateSettingsSaveQueueRef.current = operation;
   }, [
-    autoInstall,
-    autoInstallLoaded,
+    autoCheck,
+    autoCheckLoaded,
     updateRemindersEnabled,
     updateRemindersLoaded,
   ]);
@@ -3446,9 +3445,9 @@ export function useSettingsPageController() {
     autoImportScanBusy,
     autoImportScanSeqRef,
     autoImportScanStatus,
-    autoInstall,
-    autoInstallLoaded,
-    autoInstallTouchedRef,
+    autoCheck,
+    autoCheckLoaded,
+    autoCheckTouchedRef,
     autoRefresh,
     autoRefreshCustomMode,
     autoRefreshIsPreset,
@@ -3677,7 +3676,7 @@ export function useSettingsPageController() {
     setAutoImportFromLocalEnabled,
     setAutoImportScanBusy,
     setAutoImportScanStatus,
-    setAutoInstall,
+    setAutoCheck,
     setAutoRefresh,
     setAutoRefreshCustomMode,
     setAutoSwitchAccountScopeMode,

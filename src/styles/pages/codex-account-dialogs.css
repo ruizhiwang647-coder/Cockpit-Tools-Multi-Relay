@@ -2914,8 +2914,54 @@
   min-height: 260px;
 }
 
+.provider-active-label {
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: var(--primary);
+  background: var(--primary-light);
+  font-weight: 600;
+  font-size: 12px;
+}
+
 .codex-provider-card .account-sub-line {
   min-width: 0;
+}
+
+.codex-accounts-page .codex-provider-card .codex-login-subline,
+.codex-provider-card .card-date {
+  font-size: 12px;
+}
+
+.codex-provider-card .codex-provider-api-key-line {
+  width: 100%;
+}
+
+.codex-provider-card .card-actions {
+  width: 100%;
+  align-items: center;
+}
+
+.codex-provider-card .provider-launch {
+  min-height: 32px;
+  margin-inline-end: auto;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.codex-provider-card .responsive-disclosure--row,
+.codex-provider-card .responsive-disclosure--row > .responsive-disclosure-trigger {
+  display: inline-flex;
+}
+
+.codex-provider-card .responsive-disclosure--row > .responsive-disclosure-panel {
+  display: none;
+}
+
+.codex-provider-card .responsive-disclosure-trigger {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
 }
 
 .codex-provider-card-select {
@@ -3028,8 +3074,31 @@
   gap: 6px;
 }
 
-.codex-provider-inline-icon-btn,
-.codex-provider-inline-dropdown-btn {
+.codex-provider-key-switch {
+  flex: 1;
+  min-width: 0;
+}
+
+.codex-provider-key-switch .single-select-dropdown-trigger {
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.codex-provider-key-switch .single-select-dropdown-arrow {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+  background: none;
+}
+
+.codex-provider-key-switch .single-select-dropdown-value {
+  font-size: 12px;
+}
+
+.codex-provider-inline-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3044,8 +3113,7 @@
   flex-shrink: 0;
 }
 
-.codex-provider-inline-icon-btn:hover,
-.codex-provider-inline-dropdown-btn:hover {
+.codex-provider-inline-icon-btn:hover {
   background: color-mix(in srgb, var(--primary) 8%, transparent);
   color: var(--primary);
 }

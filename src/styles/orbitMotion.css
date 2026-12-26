@@ -1,0 +1,126 @@
+/* Layout stays still during transitions so focus and pointer targets keep their positions. */
+@keyframes deck-arrive {
+  from { opacity:0; translate:0 14px; }
+  to { opacity:1; translate:0; }
+}
+@keyframes deck-menu {
+  from { opacity:0; scale:.95; translate:0 -8px; }
+  72% { scale:1.006; }
+}
+@keyframes deck-curtain { from { opacity:0; backdrop-filter:blur(0); } }
+@keyframes deck-stamp {
+  0% { scale:.6; rotate:-35deg; opacity:0; }
+  56% { scale:1.35; rotate:9deg; }
+  80% { scale:.9; rotate:-4deg; }
+}
+@keyframes deck-ripple {
+  0% { box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 26%,transparent); }
+  100% { box-shadow:0 0 0 7px transparent; }
+}
+@keyframes deck-tab {
+  from { translate:var(--from-tab,0) 0; opacity:.15; }
+  to { translate:0 0; opacity:1; }
+}
+@keyframes deck-scan {
+  from { background-position:150% 0; }
+  to { background-position:-50% 0; }
+}
+@keyframes deck-drift { to { translate:0 -6px; rotate:25deg; } }
+@keyframes deck-error { 20%,60% { translate:4px; } 40%,80% { translate:-4px; } }
+@keyframes deck-check { from { stroke-dashoffset:25; } to { stroke-dashoffset:0; } }
+@keyframes deck-sweep { to { background-position:42px 0; } }
+@keyframes deck-spark {
+  from { scale:.2; opacity:1; }
+  to { scale:1.9; opacity:0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side-nav.side-nav-classic .nav-item > :is(svg,img), .nav-item-text, .quick-jump-list [role=option] > svg {
+    transition: transform .36s cubic-bezier(.2,.85,.31,1.5);
+  }
+  .side-nav.side-nav-classic .nav-item:hover > :is(svg,img) { transform:scale(1.16) rotate(-9deg); }
+  .side-nav.side-nav-classic .nav-item:hover > .nav-item-text { transform:translateX(3px); }
+  .side-nav.side-nav-classic .nav-item.active > :is(svg,img) { animation:deck-stamp .42s both; }
+  .side-nav.side-nav-classic, .app-container-side-nav-classic > .main-wrapper {
+    transition: width .36s cubic-bezier(.2,.82,.35,1), margin-inline-start .36s cubic-bezier(.2,.82,.35,1);
+  }
+  .app-container :is(.btn, .header-action-btn, .filter-tab, .card-footer-action, .apikey-fun-key-item-actions button, .apikey-fun-icon-button) {
+    transition: translate .2s, scale .18s, background-color .22s, color .22s, box-shadow .22s, border-color .22s;
+  }
+  .app-container :is(.btn, .header-action-btn, .apikey-fun-key-item-actions button,.apikey-fun-icon-button):enabled:hover { translate:0 -2px; }
+  .app-container :is(.btn,.header-action-btn,.card-footer-action,.apikey-fun-icon-button,.orbit-stepper button,.relay-model-default,.single-select-dropdown-trigger):enabled:active {
+    scale:.96; transition-duration:65ms;
+  }
+  .app-container .btn-primary:enabled:hover {
+    background-image:linear-gradient(100deg,transparent 30%,#ffffff40,transparent 70%) !important;
+    background-size:220% 100% !important;
+    animation:deck-scan .85s ease-out;
+    box-shadow:0 6px 17px -3px #6b41e757 !important;
+  }
+  .app-container .btn-primary:has(.loading-spinner) {
+    background-image:repeating-linear-gradient(115deg,#ffffff1c 0 8px,transparent 8px 19px);
+    animation:deck-sweep .9s linear infinite;
+  }
+  .app-container :is(.btn,.header-action-btn) > svg:not(.loading-spinner,.spin) { transition: rotate .3s, scale .3s; }
+  .app-container :is(.btn,.header-action-btn):enabled:hover > svg:not(.loading-spinner,.spin) { rotate:-9deg; scale:1.13; }
+  .app-container .filter-tab.active { animation:deck-tab .33s cubic-bezier(.21,.82,.28,1.1); }
+  .app-container :is(.account-mini-card,.codex-account-card,.stat-card,.apikey-fun-key-item,.relay-model-row) {
+    transition: box-shadow .24s, border-color .24s, background-color .24s, translate .25s;
+  }
+  .app-container :is(.account-mini-card,.stat-card,.apikey-fun-key-item,.relay-model-row,.codex-provider-card):hover {
+    background-image:radial-gradient(ellipse 180px 105px at var(--light-x,50%) var(--light-y,50%),color-mix(in srgb,var(--primary) 10%,transparent),transparent);
+    border-color:var(--border-hover);
+  }
+  .app-container :is(.account-mini-card,.stat-card,.codex-provider-card):hover { translate:0 -3px; box-shadow:var(--shadow-md); }
+  .app-container .codex-provider-card:hover .card-top::after { animation:deck-sweep 1.3s linear infinite; }
+  .dashboard-page .empty-slot-text::before { animation:deck-drift 3s ease-in-out infinite alternate; }
+  .app-container .dashboard-summary strong, .app-container .apikey-fun-panel-head .relay-result,
+  .app-container .relay-identity code, .app-container .relay-selected-key,
+  .app-container .apikey-fun-dashboard-panel, .app-container .apikey-fun-key-item,
+  .app-container .relay-model-row, .app-container .codex-provider-card, .dashboard-page .stat-card,
+  .dashboard-page .main-card, .dashboard-page .dashboard-controls, .dashboard-page .dashboard-no-match {
+    animation:deck-arrive .41s cubic-bezier(.18,.87,.28,1) backwards;
+    animation-delay:var(--arrival,0s);
+  }
+  :is(.dashboard-summary button, .stat-card, .relay-model-row, .codex-provider-card, .apikey-fun-key-item, .main-card):nth-child(2) { --arrival:.055s; }
+  :is(.dashboard-summary button, .stat-card, .relay-model-row, .codex-provider-card, .apikey-fun-key-item, .main-card):nth-child(3) { --arrival:.11s; }
+  :is(.stat-card, .relay-model-row, .codex-provider-card, .apikey-fun-key-item, .main-card):nth-child(n+4) { --arrival:.15s; }
+  .dashboard-page .main-card, .apikey-fun-manager-panel { --arrival:.08s; }
+  .apikey-fun-models-panel { --arrival:.14s; }
+  .app-container .relay-result.bad { animation:deck-error .36s ease-out; }
+  .relay-model-default[aria-pressed=true] { position:relative; animation:deck-ripple .5s; }
+  .relay-model-default[aria-pressed=true]::before {
+    content:''; pointer-events:none; position:absolute; top:50%; left:15px;
+    width:3px; height:3px; background:transparent; border-radius:100%;
+    box-shadow:0 -12px #ff965e,11px -4px #ab88ff,7px 9px #ff965e,-7px 9px #aa8aff,-11px -4px #ec85c6;
+    animation:deck-spark .55s ease-out both;
+  }
+  .relay-model-default[aria-pressed=true] svg, .relay-result.ok svg { animation:deck-stamp .52s both; }
+  .relay-selected-key svg path, .single-select-dropdown-item-check svg path {
+    stroke-dasharray:25; animation:deck-check .44s ease-out both;
+  }
+  .app-container .apikey-fun-key-item.active { animation:deck-ripple .55s; }
+  .apikey-fun-page .relay-model-row .orbit-glyph { transition: rotate .3s,scale .3s; }
+  .apikey-fun-page .relay-model-row:hover .orbit-glyph { rotate:-9deg; scale:1.09; }
+  .app-container :is(.relay-search,.search-box) svg { transition:scale .25s,rotate .25s,color .25s; }
+  .app-container :is(.relay-search,.search-box):focus-within svg { scale:1.1; rotate:-13deg; color:var(--primary); }
+  .app-container .apikey-fun-secret-input:focus-within { animation:deck-ripple .45s; }
+  dialog.quick-jump[open], dialog.relay-dialog[open], .single-select-dropdown-menu,
+  .side-nav-more-popover, .apikey-fun-delete-modal {
+    animation:deck-menu .3s cubic-bezier(.16,.79,.2,1) backwards;
+  }
+  dialog.quick-jump[open]::backdrop,dialog.relay-dialog[open]::backdrop {
+    background:#0e092755; backdrop-filter:blur(7px); animation:deck-curtain .3s;
+  }
+  .quick-jump-list [role=option], .single-select-dropdown-menu .single-select-dropdown-item {
+    transition: background-color .14s, color .14s, padding-inline-start .2s;
+  }
+  .quick-jump-list [role=option][aria-selected=true] {
+    background:var(--primary-light); color:var(--primary); padding-inline-start:18px;
+  }
+  .quick-jump-list [aria-selected=true] > svg { transform:rotate(-7deg) scale(1.1); }
+  .single-select-dropdown-menu .single-select-dropdown-item:hover { padding-inline-start:13px; }
+}
+html[data-reduced-motion=true] .app-container :is(.btn,.header-action-btn,.card-footer-action,.apikey-fun-icon-button,.orbit-stepper button,.relay-model-default,.single-select-dropdown-trigger,.account-mini-card,.stat-card,.codex-provider-card,.nav-item > svg,.nav-item > img,.nav-item-text,.orbit-logo,.orbit-glyph):is(:hover,:active) {
+  translate:none; scale:none; rotate:none; transform:none;
+}

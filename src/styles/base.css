@@ -1,6 +1,6 @@
 /* ============================================
    Cockpit Tools - Design System
-   Brand Direction: floating dashboard with soft gradients
+   Shared desktop surfaces and interaction tokens
    ============================================ */
 
 /* Important limits in the first layer also override component-specific important styles. */
@@ -8,7 +8,7 @@
 
 :root {
   /* Typography */
-  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
   /* Windows has neither JetBrains Mono nor SFMono-Regular by default, so without
      these fallbacks the stack collapsed to the browser's generic `monospace`,
      which renders digits like "4" with a missing top-right corner. */
@@ -16,10 +16,14 @@
     'DejaVu Sans Mono', monospace;
 
   /* Brand Colors */
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-light: rgba(29, 78, 216, 0.12);
-  --accent: #0ea5a5;
+  --primary: #087868;
+  --primary-hover: #075e52;
+  --primary-light: #e2f4ef;
+  --accent: #0d9488;
+  --action: #18191c;
+  --action-ink: #fff;
+  --sidebar: color-mix(in srgb, var(--bg-surface) 55%, var(--bg-tertiary));
+  --focus-ring: color-mix(in srgb, var(--primary) 34%, transparent);
 
   /* Status Colors */
   --success: #22c55e;
@@ -28,19 +32,17 @@
   --danger: #ef4444;
 
   /* Background Colors */
-  --bg-primary: #f6f5f2;
-  /* Solid surfaces: dialogs / dropdowns / menus (no transparency) */
-  --bg-secondary: #ffffff;
+  --bg-primary: #fff;
+  --bg-secondary: #fff;
   --bg-surface: var(--bg-secondary);
-  /* Soft panels: cards / list rows (slight transparency to show gradient) */
-  --bg-tertiary: #eef2f7;
-  --bg-card: rgba(255, 255, 255, 0.75);
-  --bg-hover: rgba(15, 23, 42, 0.06);
+  --bg-tertiary: #f4f5f6;
+  --bg-card: var(--bg-secondary);
+  --bg-hover: rgba(23, 26, 31, 0.055);
 
   /* Text Colors */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-primary: #191b20;
+  --text-secondary: #535965;
+  --text-muted: #6b7280;
   --text-placeholder: var(--text-secondary);
 
   /* Foregrounds for text and icons on tinted surfaces. */
@@ -50,27 +52,22 @@
   --text-negative: #991b1b;
   --text-teal: #115e59;
   --text-purple: #6d28d9;
-  --heading-gradient: linear-gradient(135deg, color-mix(in srgb, var(--primary) 45%, var(--text-primary)), color-mix(in srgb, var(--accent) 45%, var(--text-primary)));
+  --heading-gradient: linear-gradient(var(--text-primary), var(--text-primary));
 
-  /* Border Colors */
-  --border: rgba(15, 23, 42, 0.12);
-  --border-light: rgba(15, 23, 42, 0.08);
-
-  /* Shadows */
-  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 12px 24px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.18);
-
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #1d4ed8 0%, #0ea5a5 100%);
+  --border: #e1e4e8;
+  --border-light: #eceef1;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 4%);
+  --shadow-md: 0 2px 6px rgb(16 24 40 / 7%);
+  --shadow-lg: 0 8px 26px rgb(16 24 40 / 10%), 0 2px 5px rgb(16 24 40 / 5%);
+  --gradient-primary: linear-gradient(120deg, #087868, #0b8071);
   --gradient-success: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
   --gradient-danger: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
 
   /* Radius */
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
 
   /* Component sizing */
@@ -101,31 +98,21 @@
 /* === Dark Theme === */
 [data-theme="dark"] {
   /* Brand Colors - slightly brighter for dark mode */
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-light: rgba(59, 130, 246, 0.15);
-  --accent: #14b8a6;
-
-  /* Status Colors */
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --warning-strong: #f97316;
-  --danger: #ef4444;
-
-  /* Background Colors - dark palette */
-  --bg-primary: #0f172a;
-  /* Solid surfaces: dialogs / dropdowns / menus (no transparency) */
-  --bg-secondary: #1e293b;
-  --bg-surface: var(--bg-secondary);
-  /* Soft panels: cards / list rows (slight transparency to show gradient) */
-  --bg-tertiary: #334155;
-  --bg-card: rgba(30, 41, 59, 0.85);
-  --bg-hover: rgba(255, 255, 255, 0.08);
-
-  /* Text Colors - inverted */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --primary: #60d7bf;
+  --primary-hover: #88e7d4;
+  --primary-light: #153a34;
+  --accent: #5bd2c0;
+  --action: #f5f5f6;
+  --action-ink: #18191c;
+  --sidebar: color-mix(in srgb, var(--bg-primary) 60%, var(--bg-surface));
+  --bg-primary: #101113;
+  --bg-secondary: #1a1b1f;
+  --bg-tertiary: #27292e;
+  --bg-card: var(--bg-secondary);
+  --bg-hover: rgba(255, 255, 255, 0.07);
+  --text-primary: #f5f5f6;
+  --text-secondary: #b6bac4;
+  --text-muted: #959ba7;
   --text-placeholder: color-mix(in srgb, var(--text-secondary) 70%, var(--text-primary));
   --text-info: #bfdbfe;
   --text-positive: #86efac;
@@ -133,7 +120,7 @@
   --text-negative: #fca5a5;
   --text-teal: #99f6e4;
   --text-purple: #c4b5fd;
-  --heading-gradient: linear-gradient(135deg, var(--text-info), var(--text-teal));
+  --heading-gradient: linear-gradient(var(--text-primary), var(--text-primary));
 
   /* Border Colors */
   --border: rgba(255, 255, 255, 0.12);
@@ -143,9 +130,9 @@
   --code-bg: rgba(255, 255, 255, 0.08);
 
   /* Shadows - darker */
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 12px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 14%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 18%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 30%);
   --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.55);
 
   color-scheme: dark;
@@ -225,9 +212,7 @@
 
 body {
   font-family: var(--font-sans);
-  background: radial-gradient(circle at 12% 10%, rgba(29, 78, 216, 0.12), transparent 45%),
-    radial-gradient(circle at 90% 5%, rgba(14, 165, 165, 0.12), transparent 40%),
-    linear-gradient(180deg, #f8f7f4 0%, #eef1f6 100%);
+  background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
   color-scheme: light;
@@ -237,10 +222,17 @@ body {
 /* Dark mode body background */
 [data-theme="dark"] body,
 html[data-theme="dark"] body {
-  background: radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.15), transparent 45%),
-    radial-gradient(circle at 90% 5%, rgba(20, 184, 166, 0.12), transparent 40%),
-    linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  background: var(--bg-primary);
   color-scheme: dark;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:where(button, a, summary, [tabindex], input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 @layer simplified-visuals {

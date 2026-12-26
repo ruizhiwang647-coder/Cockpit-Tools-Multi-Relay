@@ -1,6 +1,9 @@
 import { openProxyManagement } from '../../utils/proxyManagementNavigation';
-import { Settings, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2, Network } from 'lucide-react';
-import { appName } from '../../branding';
+import { PanelBottom, Settings, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2, Network } from 'lucide-react';
+import { QuickNavigation } from './QuickNavigation';
+import { useCockpitMotion } from './useCockpitMotion';
+import { appName, appUpdatesEnabled } from '../../branding';
+import { ReleaseButton } from '../MultiRelayUpdates';
 import { useTranslation } from 'react-i18next';
 import { containsWithScrollbar } from '../../utils/scrollbarContainment';
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, type CSSProperties } from 'react';
@@ -177,11 +180,19 @@ export function SideNav({
   const hideClassicSwitchPrompt = useSideNavLayoutStore((state) => state.hideClassicSwitchPrompt);
   const setHideClassicSwitchPrompt = useSideNavLayoutStore((state) => state.setHideClassicSwitchPrompt);
   const isClassicLayout = sideNavLayoutMode === 'classic';
+  const [useDock, setUseDock] = useState(() => localStorage.getItem('cockpit.dock') !== 'off');
+  const dock = isClassicLayout && useDock;
+  const switchDock = () => {
+    setShowMore(false);
+    localStorage.setItem('cockpit.dock', dock ? 'off' : 'on');
+    setUseDock(!dock);
+  };
   const isClassicCollapsed = isClassicLayout && classicCollapsed;
   const showClassicLabels = isClassicLayout && !classicCollapsed;
   const rocketIdRef = useRef(0);
   const classicSwitchDontAskAgainRef = useRef(false);
   const sideNavRef = useRef<HTMLElement>(null);
+  useCockpitMotion(sideNavRef, page);
   const updateEntryRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const navItemsRef = useRef<HTMLDivElement>(null);
@@ -414,6 +425,25 @@ export function SideNav({
     [isClassicLayout, classicMoreEntries, orderedEntries, sidebarMenuEntryIdSet, sidebarMenuPlatformIdSet],
   );
 
+  // A group's default destination can also appear under More Platforms.
+  const navigationEntries = [...sidebarMenuEntries, ...moreMenuEntries].filter((entry, index, entries) =>
+    index === entries.findIndex(other => other.targetPlatformId === entry.targetPlatformId && other.label === entry.label),
+  );
+  const destinations = [
+    { id: 'dashboard', label: t('nav.dashboard'), icon: <GaugeCircle />, open: () => setPage('dashboard') },
+    ...navigationEntries.map(entry => ({
+      id: entry.id,
+      label: entry.label,
+      icon: renderEntryIcon(entry, 17),
+      keywords: entry.kind === 'api-relay' ? 'relay api key' : entry.targetPlatformId ?? '',
+      open: () => navigateToEntry(entry),
+    })),
+    { id: 'proxy', label: t('codex.proxy.management'), icon: <Globe2 />, open: () => openProxyManagement() },
+    { id: '2fa', label: t('nav.2faManager'), icon: <ShieldCheck />, open: () => setPage('2fa') },
+    { id: 'logs', label: t('nav.logs'), icon: <FileText />, open: onOpenLogViewer },
+    { id: 'settings', label: t('nav.settings'), icon: <Settings />, open: () => setPage('settings') },
+    { id: 'layout', label: t('platformLayout.title'), icon: <SlidersHorizontal />, open: onOpenPlatformLayout },
+  ];
   const isMoreActive = !!currentEntryId && !sidebarMenuEntryIdSet.has(currentEntryId);
   const shouldLockActiveOnMore = showMore;
 
@@ -425,7 +455,7 @@ export function SideNav({
       || updateActionState === 'ready'
     );
   const recalculateClassicAdaptiveScale = useCallback(() => {
-    if (!isClassicLayout || typeof window === 'undefined') {
+    if (dock || !isClassicLayout || typeof window === 'undefined') {
       setClassicAdaptiveScale((prev) => (prev === 1 ? prev : 1));
       setClassicNavNeedsScroll((prev) => (prev ? false : prev));
       return;
@@ -537,7 +567,7 @@ export function SideNav({
     }
 
     updateScrollNeed();
-  }, [classicAdaptiveScale, isClassicLayout]);
+  }, [classicAdaptiveScale, isClassicLayout, dock]);
 
   useLayoutEffect(() => {
     if (!isClassicLayout || typeof window === 'undefined') {
@@ -600,7 +630,7 @@ export function SideNav({
     };
   }, [isClassicLayout, recalculateClassicAdaptiveScale]);
 
-  const classicMainIconSize = Math.max(14, Math.round(20 * classicAdaptiveScale));
+  const classicMainIconSize = Math.max(14, Math.round(18 * classicAdaptiveScale));
   const classicBrandLogoIconSize = Math.max(14, Math.round(20 * classicAdaptiveScale));
   const classicHandleIconSize = Math.max(12, Math.round(16 * classicAdaptiveScale));
 
@@ -691,7 +721,7 @@ export function SideNav({
       window.removeEventListener('resize', updateClassicHandleTop);
       resizeObserver?.disconnect();
     };
-  }, [isClassicLayout, isClassicCollapsed, shouldShowUpdateActionEntry]);
+  }, [dock, isClassicLayout, isClassicCollapsed, shouldShowUpdateActionEntry]);
 
   const handleLogoClick = useCallback(() => {
     if (hasBreakoutSession) {
@@ -730,7 +760,7 @@ export function SideNav({
 
     const updatePopoverPosition = () => {
       const button = moreButtonRef.current;
-      const nav = button?.closest('.side-nav');
+      const nav = button?.closest('.side-nav, .flight-dock');
       const popover = morePopoverRef.current;
       if (!button || !nav || !popover) return;
 
@@ -739,6 +769,15 @@ export function SideNav({
       const safeTop = 52;
       const safeBottom = 16;
       const popoverHeight = Math.max(180, popover.offsetHeight);
+      if (dock) {
+        const maxHeight = Math.max(120, navRect.top - safeTop - 10);
+        setMorePopoverPosition({
+          top: Math.max(safeTop, navRect.top - Math.min(maxHeight, popoverHeight) - 10),
+          left: Math.max(12, Math.min(buttonRect.right - popover.offsetWidth, window.innerWidth - popover.offsetWidth - 12)),
+          maxHeight,
+        });
+        return;
+      }
       const preferredTop = buttonRect.top + buttonRect.height / 2 - popoverHeight / 2;
       const maxTop = Math.max(safeTop, window.innerHeight - safeBottom - popoverHeight);
       const top = Math.max(safeTop, Math.min(preferredTop, maxTop));
@@ -770,7 +809,7 @@ export function SideNav({
       window.removeEventListener('scroll', updatePopoverPosition, true);
       resizeObserver?.disconnect();
     };
-  }, [showMore, isClassicLayout]);
+  }, [showMore, isClassicLayout, dock]);
 
   const clampedUpdateProgress = Math.max(0, Math.min(100, Math.round(updateProgress)));
   const updateVisualState = updateActionState === 'ready'
@@ -882,6 +921,56 @@ export function SideNav({
     </div>
   ) : null;
 
+  if (dock) {
+    return <nav className="flight-shell side-nav" ref={sideNavRef}>
+      <div className="flight-bar">
+        <button type="button" className="flight-brand" title={APP_DISPLAY_NAME} onClick={() => setPage('dashboard')}>
+          <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+            <g transform="rotate(-30 20 20)">
+              <circle cx="20" cy="20" r="13" fill="#9775fa"/>
+              <ellipse cx="20" cy="20" rx="19" ry="5" stroke="currentColor" strokeWidth="2.2" fill="none"/>
+              <path d="M7 20a13 13 0 1 1 26 0" fill="#b89bff"/>
+            </g>
+            <path d="M34 0l1.4 4.6L40 6l-4.6 1.4L34 12l-1.4-4.6L28 6l4.6-1.4Z" fill="#fc8957"/>
+          </svg>
+          <strong>Cockpit Tools</strong><small>Multi-Relay</small>
+        </button>
+        <QuickNavigation expanded destinations={destinations}/>
+        <div className="flight-tools">
+          {!appUpdatesEnabled && <ReleaseButton />}
+          {shouldShowUpdateActionEntry && <button title={updateEntryTitle} disabled={updateActionState === 'installing'} onClick={onUpdateActionClick}>
+            {updateActionState === 'downloading' ? clampedUpdateProgress + '%' : <ChevronDown size={17}/>}
+          </button>}
+          <button title={t('codex.proxy.management')} onClick={() => openProxyManagement()}><Globe2/></button>
+          <button title={t('nav.2faManager')} aria-current={page === '2fa' ? 'page' : undefined} onClick={() => setPage('2fa')}><ShieldCheck/></button>
+          <button title={t('nav.logs')} onClick={onOpenLogViewer}><FileText/></button>
+          <button title={t('nav.sideMode')} onClick={switchDock}><PanelLeftOpen/></button>
+          <button title={t('nav.settings')} aria-current={page === 'settings' ? 'page' : undefined} onClick={() => setPage('settings')}><Settings/></button>
+        </div>
+      </div>
+      <div className="flight-dock">
+        <div className="nav-items" ref={navItemsRef}
+          onWheel={event => {
+            if (event.deltaY && !event.deltaX && !event.ctrlKey) event.currentTarget.scrollLeft += event.deltaY;
+          }}>
+          {[{ id: 'dashboard', icon: <GaugeCircle size={22}/>, label: t('nav.dashboard'), current: page === 'dashboard', go: () => setPage('dashboard') },
+            ...sidebarMenuEntries.map(entry => ({
+              id: entry.id, icon: renderEntryIcon(entry, 22), label: entry.label,
+              current: currentEntryId === entry.id, go: () => navigateToEntry(entry),
+            }))].map(item =>
+            <button type="button" key={item.id} className={'nav-item' + (item.current ? ' active' : '')}
+              title={item.label} aria-current={item.current ? 'page' : undefined} onClick={item.go}>
+              <span>{item.icon}</span><em>{item.label}</em>
+            </button>)}
+        </div>
+        <button className={'flight-more' + (isMoreActive || showMore ? ' active' : '')}
+          title={t('nav.morePlatforms')} ref={moreButtonRef} aria-expanded={showMore}
+          onClick={() => setShowMore(value => !value)}><LayoutGrid size={21}/></button>
+      </div>
+      {morePopoverContent && createPortal(morePopoverContent, document.body)}
+    </nav>;
+  }
+
   return (
     <>
       <nav
@@ -928,8 +1017,15 @@ export function SideNav({
             onClick={handleLogoClick}
             title={hasBreakoutSession ? t('breakout.resumeGameNav', '继续游戏') : undefined}
           >
-            <img src="./app-brand.png" alt="" width={isClassicLayout ? classicBrandLogoIconSize + 10 : 28}
-              height={isClassicLayout ? classicBrandLogoIconSize + 10 : 28} />
+            <svg aria-hidden="true" className="orbit-logo" viewBox="0 0 40 40" width={isClassicLayout ? classicBrandLogoIconSize + 16 : 32}>
+              <g transform="rotate(-30 20 20)">
+                <circle cx="20" cy="20" r="13" fill="#c6b9ff"/>
+                <path d="M1 20a19 5 0 1 0 38 0" stroke="#19162e" strokeWidth="4" fill="none"/>
+                <ellipse cx="20" cy="20" rx="19" ry="5" stroke="#ffbe9d" strokeWidth="2" fill="none"/>
+                <path d="M7 20a13 13 0 1 1 26 0" fill="#d9d1ff"/>
+              </g>
+              <path d="M34 0l1.4 4.6L40 6l-4.6 1.4L34 12l-1.4-4.6L28 6l4.6-1.4Z" fill="#ffe399"/>
+            </svg>
             {hasBreakoutSession && <span className="rocket-session-indicator" aria-hidden="true" />}
             {!hasBreakoutSession && easterEggClickCount > 0 && (
               <span className="rocket-click-count">{easterEggClickCount}</span>
@@ -937,7 +1033,9 @@ export function SideNav({
           </div>
 
           {isClassicLayout && !isClassicCollapsed && (
-            <div className="side-nav-brand-title">{APP_DISPLAY_NAME}</div>
+            <div className="side-nav-brand-title" title={APP_DISPLAY_NAME}>
+              {APP_DISPLAY_NAME.startsWith('Cockpit Tools ') ? <>Cockpit Tools<small>{APP_DISPLAY_NAME.slice(14)}</small></> : APP_DISPLAY_NAME}
+            </div>
           )}
         </div>
 
@@ -968,8 +1066,10 @@ export function SideNav({
         className={`nav-items${isClassicLayout && !classicNavNeedsScroll ? ' nav-items-no-scroll' : ''}`}
         ref={navItemsRef}
       >
+        <QuickNavigation expanded={showClassicLabels} destinations={destinations} />
         <button
           className={`nav-item ${page === 'dashboard' && !shouldLockActiveOnMore ? 'active' : ''}`}
+          aria-current={page === 'dashboard' ? 'page' : undefined}
           onClick={() => setPage('dashboard')}
           title={t('nav.dashboard')}
         >
@@ -987,6 +1087,7 @@ export function SideNav({
             <button
               key={entry.id}
               className={`nav-item ${active ? 'active' : ''}`}
+              aria-current={active ? 'page' : undefined}
               onClick={() => navigateToEntry(entry)}
               title={entry.label}
             >
@@ -1024,6 +1125,10 @@ export function SideNav({
 
       {isClassicLayout && (
         <div className="nav-bottom-actions" ref={bottomActionsRef}>
+          <button type="button" className="nav-item" onClick={switchDock} title={t('nav.dockMode')}>
+            <PanelBottom size={classicMainIconSize}/>
+            {showClassicLabels && <span className="nav-item-text">{t('nav.dockMode')}</span>}
+          </button>
 
 
           <button

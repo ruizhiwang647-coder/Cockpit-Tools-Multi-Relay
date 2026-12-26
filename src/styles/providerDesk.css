@@ -1,0 +1,68 @@
+/* Codex's different workspaces share a narrow tool rail at desktop widths. */
+.main-wrapper .codex-accounts-page { gap:14px; }
+@media(min-width:1120px) {
+  .app-container:has(.flight-shell) .codex-accounts-page:has(> .codex-page-navigation) {
+    position:relative; padding-inline-start:200px; min-height:464px; padding-top:7px;
+  }
+  .flight-shell ~ .main-wrapper .codex-accounts-page:has(> .codex-page-navigation) > .page-top-strip {
+    position:absolute; top:6px; left:0; width:182px; min-height:48px; padding:0 8px;
+  }
+  .flight-shell ~ .main-wrapper .codex-accounts-page .codex-page-navigation {
+    position:absolute; top:70px; left:0; width:178px; display:flex;
+    flex-direction:column; align-items:stretch; gap:10px;
+  }
+  .flight-shell ~ .main-wrapper .codex-page-navigation > :is(.page-tabs-leading,.page-tabs-trailing) {
+    width:100%; justify-content:flex-start;
+  }
+  .flight-shell ~ .main-wrapper .codex-page-navigation :is(.platform-group-switcher,.page-more-trigger,.platform-group-switcher-trigger) {
+    width:100%; justify-content:space-between; border-radius:15px;
+  }
+  .flight-shell ~ .main-wrapper .codex-page-navigation > .page-tabs {
+    width:100%; flex-direction:column; align-items:stretch; gap:5px; background:none; overflow:visible; padding:0;
+  }
+  .flight-shell ~ .main-wrapper .codex-page-navigation .page-tabs .filter-tab {
+    width:100%; min-height:45px; border-radius:14px; justify-content:flex-start; border:0;
+    gap:12px; padding:0 14px; font-weight:550;
+  }
+  .flight-shell ~ .main-wrapper .codex-page-navigation .filter-tab.active {
+    color:var(--action-ink); background:var(--action); box-shadow:var(--shadow-md);
+  }
+  .flight-shell ~ .main-wrapper .codex-page-navigation .filter-tab svg { width:18px; height:18px; }
+  .flight-shell ~ .main-wrapper .codex-accounts-page .codex-overview-selection-bar {
+    background:transparent; border:0; padding:0 6px; min-height:38px; box-shadow:none;
+  }
+}
+.codex-accounts-page .codex-provider-manager-page { container-type:inline-size; gap:12px; }
+@container (min-width:820px) {
+  .codex-accounts-page .codex-provider-grid:not(.compact) { grid-template-columns:minmax(0,1fr); gap:14px; }
+  html .codex-accounts-page .codex-provider-grid:not(.compact) .codex-provider-card {
+    display:grid; grid-template-columns:minmax(180px,1fr) minmax(210px,1.22fr) minmax(232px,.95fr);
+    grid-template-areas:"identity key launch" "address model launch" "link model launch";
+    min-height:0; align-items:center; border-radius:24px; gap:7px 24px; padding:16px 20px;
+    border-inline-start:5px solid var(--band);
+  }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .card-top { grid-area:identity; min-width:0; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .card-top::after { display:none; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(2) { grid-area:key; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(3) { grid-area:link; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(4) { grid-area:model; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(5) { grid-area:address; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-quota-section { grid-column:1/-1; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-card-bottom {
+    grid-area:launch; margin:0; gap:12px 5px; border-inline-start:1px solid var(--border);
+    padding-inline-start:18px;
+  }
+  .codex-provider-grid:not(.compact) .codex-provider-card .codex-card-bottom .card-footer { padding:0; border:none; }
+  .codex-provider-grid:not(.compact) .codex-provider-card .card-actions .provider-launch { border-radius:22px; padding-inline:17px; }
+  .codex-provider-grid:not(.compact) .codex-provider-card .card-actions button { border-radius:50%; }
+  .codex-provider-grid:not(.compact) .codex-provider-card .single-select-dropdown-trigger { min-height:38px; border-radius:13px; }
+}
+@media(max-height:750px) {
+  html .app-container:has(> .flight-shell) > .main-wrapper { padding-top:4px; }
+  .flight-shell .flight-dock { bottom:8px; }
+  .flight-shell .flight-dock .nav-items { padding-block:5px; }
+  .flight-shell .flight-dock .nav-item { height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .flight-shell *, .flight-workbench *, .flight-overview *, .apikey-fun-page * { transition:none!important; }
+}

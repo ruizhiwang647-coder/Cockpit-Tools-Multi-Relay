@@ -52,9 +52,9 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
     autoImportScanBusy,
     autoImportScanSeqRef,
     autoImportScanStatus,
-    autoInstall,
-    autoInstallLoaded,
-    autoInstallTouchedRef,
+    autoCheck,
+    autoCheckLoaded,
+    autoCheckTouchedRef,
     autoRefresh,
     autoRefreshCustomMode,
     autoRefreshIsPreset,
@@ -202,7 +202,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
     setAutoImportFromLocalEnabled,
     setAutoImportScanBusy,
     setAutoImportScanStatus,
-    setAutoInstall,
+    setAutoCheck,
     setAutoRefresh,
     setAutoRefreshCustomMode,
     setAutoSwitchAccountScopeMode,
@@ -708,22 +708,22 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
 
               <div className="settings-row">
                 <div className="row-label">
-                  <div className="row-title">{t('settings.general.autoUpdate')}</div>
-                  <div className="row-desc">{t('settings.general.autoUpdateDesc')}</div>
+                  <div className="row-title">{t('releaseHub.auto')}</div>
+                  <div className="row-desc">{t('releaseHub.autoDesc')}</div>
                 </div>
                 <div className="row-control">
                   <SettingsDropdown
-                    value={autoInstall ? 'true' : 'false'}
-                    disabled={!autoInstallLoaded}
+                    value={autoCheck ? 'true' : 'false'}
+                    disabled={!autoCheckLoaded}
                     options={[
-                      { value: 'false', label: t('settings.general.autoUpdateOff') },
-                      { value: 'true', label: t('settings.general.autoUpdateOn') },
+                      { value: 'false', label: t('releaseHub.autoOff') },
+                      { value: 'true', label: t('releaseHub.autoOn') },
                     ]}
                     onChange={(nextValue) => {
-                      autoInstallTouchedRef.current = true;
-                      setAutoInstall(nextValue === 'true');
+                      autoCheckTouchedRef.current = true;
+                      setAutoCheck(nextValue === 'true');
                     }}
-                    ariaLabel={t('settings.general.autoUpdate')}
+                    ariaLabel={t('releaseHub.auto')}
                   />
                 </div>
               </div>
@@ -731,7 +731,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('settings.general.updateReminder')}</div>
-                  <div className="row-desc">{t('settings.general.updateReminderDesc')}</div>
+                  <div className="row-desc">{t('releaseHub.remind')}</div>
                 </div>
                 <div className="row-control">
                   <SettingsDropdown

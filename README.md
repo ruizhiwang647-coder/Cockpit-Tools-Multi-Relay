@@ -10,7 +10,15 @@ Google OAuth 已改为自行配置，相关变量与授权限制见说明。[Goo
 
 ## 下载
 
-Windows x64 安装包通过 GitHub Actions 构建并进行启动检查。macOS 提供打包源码与脚本。已发布的 v1.5.13 安装包显示旧名称 RelayShift。[下载 v1.5.13](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/tag/v1.5.13)
+[查看最新正式版和下载文件](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) · [全部发布记录](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases)
+
+从 v1.5.18 开始，点顶部的云朵图标或进入「设置 → 关于 → 检查更新」即可比较版本。发现新版本时，点「去 GitHub 下载」打开对应版本的发布页，自行选择安装包。软件不会自动下载或安装。在「设置 → 通用」中可以分别关闭自动检查和更新提醒。
+
+## 选择密钥和模型
+
+在「中转站」选择站点和密钥，测试连接后可查看模型并设置默认模型。在「Codex → 模型供应商」的卡片视图中，同一供应商的两把密钥会并排显示。点击密钥预览对应的模型，再点「启动」应用到所选实例。三把及以上密钥可从下拉菜单选择。
+
+![多中转站工作区，使用模拟数据](docs/images/multi-relay-desk.png)
 
 [macOS 打包](BUILD-MACOS.md) · [项目来源与许可证](NOTICE.md)
 
@@ -371,9 +379,9 @@ Grok CLI 默认实例通常直接沿用官方 `~/.grok` 目录，启动时不设
 
 ## 安装指南
 
-从本仓库的 Releases 页面下载 `RelayShift-1.5.13-x64-setup.exe`，运行安装向导。系统需要 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。安装包采用当前用户安装方式，发布者为 RelayShift，当前安装包未签名。
+在 [GitHub 正式版](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) 的 Assets 中选择以 `x64-setup.exe` 结尾的文件。请先核对版本号。v1.5.13 沿用旧名称 RelayShift。Windows 10/11 x64 需安装 Microsoft Edge WebView2 Runtime，安装向导默认安装到当前用户目录。
 
-源码附件为 `RelayShift-1.5.13-source.zip`。在 Mac 上构建通用架构 DMG 的步骤见打包说明，本版 macOS 构建与启动验证待完成。[macOS 打包](BUILD-MACOS.md)
+在 Mac 上从对应版本的源码构建通用架构 DMG，请参阅 [macOS 打包说明](BUILD-MACOS.md)。本版 macOS 构建与启动验证待完成。
 
 Windows 主程序沿用已核对的 Common Controls v6 清单，本版发布构建包含启动检查。若仍遇到 `0xc0000139`，请提交完整错误文字、Windows 版本和应用版本，便于定位缺失的入口点。
 

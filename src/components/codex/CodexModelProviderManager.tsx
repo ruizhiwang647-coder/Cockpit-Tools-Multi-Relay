@@ -614,9 +614,6 @@ export function useCodexModelProviderManagerController({
   const [selectedProviderApiKeyMap, setSelectedProviderApiKeyMap] = useState<
     Record<string, string>
   >({});
-  const [apiKeyPickerProviderId, setApiKeyPickerProviderId] = useState<
-    string | null
-  >(null);
   const [instancePickerProviderId, setInstancePickerProviderId] = useState<
     string | null
   >(null);
@@ -3549,7 +3546,6 @@ export function useCodexModelProviderManagerController({
   return {
     accounts,
     accountEditor, setAccountEditor, editorModelKeyId, selectEditorModelKey, selectAccountEditorProvider,
-    apiKeyPickerProviderId,
     batchTestCancelling,
     batchTestDeleting,
     batchTestError,
@@ -3678,13 +3674,11 @@ export function useCodexModelProviderManagerController({
     searchQuery,
     selectedPreset,
     selectedPresetId,
-    selectedProviderApiKeyMap,
     selectedProviderIds,
     selectedProviderOauthAccount,
     selectedSponsorTemplate,
     selectedSponsorTemplateId,
     selectFailedBatchTestResults,
-    setApiKeyPickerProviderId,
     setBatchTestFilter,
     setBatchTestModelCustom,
     setBatchTestModelId,

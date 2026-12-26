@@ -36,7 +36,6 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
     formatUsageDetailLabel,
     formatUsageDetailValue,
     formatUsageQuotaValue,
-    apiKeyPickerProviderId,
     openProviderPelican,
     batchTestCancelling,
     batchTestDeleting,
@@ -142,11 +141,9 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
     resolveProviderApiKeyLabel,
     resolveProviderWireApi,
     searchQuery,
-    selectedProviderApiKeyMap,
     selectedProviderIds,
     selectedProviderOauthAccount,
     selectFailedBatchTestResults,
-    setApiKeyPickerProviderId,
     setBatchTestFilter,
     setBatchTestModelCustom,
     setBatchTestModelId,
@@ -445,9 +442,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
               resolveBoundOAuthAccount(provider)?.id ||
               t("codex.api.oauthBinding.unbound", "未绑定")
             }`;
-            const providerLine = `${t("codex.api.provider.label", "供应商")}：${
-              provider.name
-            }`;
+            const catalog = primaryApiKey?.modelCatalog ?? provider.modelCatalog;
             const apiBaseUrlLine = `${t("codex.api.baseUrl", "Base URL")}：${
               provider.baseUrl
             }`;
@@ -488,6 +483,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                   <div className="card-select">
                     <input
                       type="checkbox"
+                      aria-label={provider.name}
                       checked={selectedProviderIds.has(provider.id)}
                       onChange={() => toggleProviderSelected(provider.id)}
                     />
@@ -495,6 +491,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                   <span className="account-email" title={provider.name}>
                     {provider.name}
                   </span>
+                  {active && <span className="provider-active-label">{t("common.enabled")}</span>}
                 </div>
                 <div className="account-sub-line">
                   {provider.apiKeys.length > 0 && primaryApiKey ? (
@@ -503,9 +500,41 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                         className="codex-api-key-reveal-line codex-provider-api-key-trigger"
                         title={selectedApiKeyLine}
                       >
-                        <span className="codex-login-subline">
-                          {selectedApiKeyLine}
-                        </span>
+                        {provider.apiKeys.length === 2 && providerViewMode !== "compact" ? (
+                          <div className="provider-key-pair" role="group"
+                            aria-label={t("apiKeyFun.switchKey") + " · " + provider.name}
+                            data-second={primaryApiKey.id === provider.apiKeys[1].id}>
+                            {provider.apiKeys.map((item, index) => (
+                              <button key={item.id} type="button"
+                                title={resolveProviderApiKeyLabel(item, provider.name, t("codex.modelProviders.unnamedKey"))}
+                                aria-pressed={primaryApiKey.id === item.id}
+                                disabled={enabling}
+                                onClick={() => setSelectedProviderApiKeyMap(previous => ({ ...previous, [provider.id]: item.id }))}>
+                                <span>{item.name?.trim() || "Key " + (index + 1)}</span>
+                                <small>{maskApiKey(item.apiKey)}</small>
+                              </button>
+                            ))}
+                          </div>
+                        ) : provider.apiKeys.length > 1 ? (
+                          <SingleSelectDropdown
+                            className="codex-provider-key-switch"
+                            ariaLabel={t("apiKeyFun.switchKey") + " · " + provider.name}
+                            menuWidth={288}
+                            disabled={enabling}
+                            value={primaryApiKey.id}
+                            options={provider.apiKeys.map(item => ({
+                              value: item.id,
+                              label: resolveProviderApiKeyLabel(item, provider.name, t("codex.modelProviders.unnamedKey")),
+                            }))}
+                            search={provider.apiKeys.length > 4 ? {
+                              label: t("apiKeyFun.findKey"),
+                              emptyLabel: t("apiKeyFun.relayUI.noMatch"),
+                            } : undefined}
+                            onChange={id => setSelectedProviderApiKeyMap(previous => ({ ...previous, [provider.id]: id }))}
+                          />
+                        ) : (
+                          <span className="codex-login-subline">{selectedApiKeyLine}</span>
+                        )}
                         <button
                           type="button"
                           className="codex-provider-inline-icon-btn"
@@ -520,19 +549,6 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                         >
                           <Copy size={12} />
                         </button>
-                        {provider.apiKeys.length > 1 && (
-                          <button
-                            type="button"
-                            className="codex-provider-inline-dropdown-btn"
-                            onClick={() => {
-                              setPickerSearchQuery("");
-                              setApiKeyPickerProviderId(provider.id);
-                            }}
-                            title={t("codex.modelProviders.existingApiKeys", "已有 API Key")}
-                          >
-                            <ChevronDown size={12} />
-                          </button>
-                        )}
                       </div>
                     </div>
                   ) : (
@@ -569,17 +585,22 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                 <div className="account-sub-line codex-provider-inline-line">
                   <span
                     className="codex-login-subline codex-provider-inline-text"
-                    title={providerLine}
+                    title={catalog?.join(", ")}
                   >
-                    {providerLine}
+                    {catalog?.length
+                      ? <span className="provider-model-preview" aria-live="polite" key={primaryApiKey?.id}>
+                          <b>{t("apiKeyFun.models.count", { count: catalog.length })}</b>
+                          {providerViewMode !== "compact" && <span>{catalog.slice(0, 2).join(" · ")}</span>}
+                        </span>
+                      : t("codex.modelProviders.modelCatalogEmpty")}
                   </span>
                   <button
                     type="button"
                     className="codex-provider-inline-switch"
                     onClick={() => setProviderDetailId(provider.id)}
-                    title={t("codex.quickSwitch.inlineAction", "切换")}
+                    title={t("codex.modelProviders.usage.detailTitle")}
                   >
-                    {t("codex.quickSwitch.inlineAction", "切换")}
+                    {t("common.detail")}
                   </button>
                 </div>
                 <div className="account-sub-line">
@@ -733,10 +754,57 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                           className={usageState?.loading ? "loading-spinner" : undefined}
                         />
                       </button>}
-                      <ResponsiveDisclosure variant="card">
+                      {!targetInstanceReady && targetInstance ? (
+                        <button type="button" className="btn btn-secondary btn-sm"
+                          disabled={openingInstanceId !== null}
+                          title={t("instances.initGuide.title")}
+                          onClick={() => void handleOpenUninitializedInstance(targetInstance)}>
+                          {openingInstanceId === targetInstance.id ? <RefreshCw size={14} className="loading-spinner" /> : <Play size={14} />}
+                          {t("common.open")}
+                        </button>
+                      ) : <button
+                        className="btn btn-primary btn-sm provider-launch"
+                        disabled={!primaryApiKey || enabling}
+                        title={t("codex.modelProviders.enableAndStart", "启用并启动")}
+                        onClick={() =>
+                          primaryApiKey &&
+                          void handleEnableProvider(
+                            provider,
+                            primaryApiKey,
+                            targetInstanceId,
+                            targetInstanceName,
+                          )
+                        }
+                      >
+                        {enabling ? (
+                          <RefreshCw size={14} className="loading-spinner" />
+                        ) : (
+                          <Play size={14} />
+                        )}
+                        {t("codex.modelProviders.enableAndStart")}
+                      </button>}
+                      <button
+                        type="button"
+                        className="card-action-btn"
+                        disabled={!primaryApiKey}
+                        onClick={() => openBatchTestModal(provider)}
+                        title={t("codex.localAccess.testAction", "测试")}
+                      >
+                        <Activity size={14} />
+                      </button>
+                      <button
+                        className="card-action-btn"
+                        onClick={() => openEditModal(
+                          provider, undefined, provider.apiKeys.length > 1 ? primaryApiKey?.id : undefined,
+                        )}
+                        title={t("instances.actions.edit", "编辑")}
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <ResponsiveDisclosure variant="row">
                         <button
                           type="button"
-                          className="card-action-btn"
+                          className="action-btn"
                           onClick={() => void handleOpenInstanceConfig(targetInstanceId)}
                           title={`${t("instances.form.codexQuickConfig.openConfig")} · ${targetInstanceName}`}
                           aria-label={`${t("instances.form.codexQuickConfig.openConfig")} · ${targetInstanceName}`}
@@ -744,60 +812,14 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                           <FileCode size={14} />
                         </button>
                         <button
-                          className="card-action-btn"
+                          className="action-btn"
                           onClick={() => setProviderDetailId(provider.id)}
                           title={t("codex.modelProviders.usage.detailTitle", "服务面板")}
                         >
                           <Database size={14} />
                         </button>
-                        {!targetInstanceReady && targetInstance ? (
-                          <button type="button" className="btn btn-secondary btn-sm"
-                            disabled={openingInstanceId !== null}
-                            title={t("instances.initGuide.title")}
-                            onClick={() => void handleOpenUninitializedInstance(targetInstance)}>
-                            {openingInstanceId === targetInstance.id ? <RefreshCw size={14} className="loading-spinner" /> : <Play size={14} />}
-                            {t("common.open")}
-                          </button>
-                        ) : <button
-                          className="card-action-btn success"
-                          disabled={!primaryApiKey || enabling}
-                          title={t("codex.modelProviders.enableAndStart", "启用并启动")}
-                          onClick={() =>
-                            primaryApiKey &&
-                            void handleEnableProvider(
-                              provider,
-                              primaryApiKey,
-                              targetInstanceId,
-                              targetInstanceName,
-                            )
-                          }
-                        >
-                          {enabling ? (
-                            <RefreshCw size={14} className="loading-spinner" />
-                          ) : (
-                            <Play size={14} />
-                          )}
-                        </button>}
                         <button
-                          type="button"
-                          className="card-action-btn"
-                          disabled={!primaryApiKey}
-                          onClick={() => openBatchTestModal(provider)}
-                          title={t("codex.localAccess.testAction", "测试")}
-                        >
-                          <Activity size={14} />
-                        </button>
-                        <button
-                          className="card-action-btn"
-                          onClick={() => openEditModal(
-                            provider, undefined, provider.apiKeys.length > 1 ? primaryApiKey?.id : undefined,
-                          )}
-                          title={t("instances.actions.edit", "编辑")}
-                        >
-                          <Pencil size={14} />
-                        </button>
-                        <button
-                          className="card-action-btn"
+                          className="action-btn"
                           onClick={() => {
                             const targetUrl = normalizeApiKeyFunOfficialUrl(
                               provider.website ||
@@ -813,7 +835,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                           <ExternalLink size={14} />
                         </button>
                         <button
-                          className="card-action-btn danger"
+                          className="action-btn danger"
                           onClick={() => void handleDeleteProvider(provider)}
                           disabled={deletingProviders}
                           title={t("common.delete", "删除")}
@@ -1554,68 +1576,6 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
       )}
 
 
-
-      {apiKeyPickerProviderId && (() => {
-        const provider = providers.find((item) => item.id === apiKeyPickerProviderId);
-        if (!provider) return null;
-        const unnamedKeyLabel = t(
-          "codex.modelProviders.unnamedKey",
-          "未命名 Key",
-        );
-        const filteredApiKeys = provider.apiKeys.filter((item) =>
-          resolveProviderApiKeyLabel(item, provider.name, unnamedKeyLabel)
-            .toLowerCase()
-            .includes(pickerSearchQuery.trim().toLowerCase()),
-        );
-        return (
-          <div className="modal-overlay">
-            <div
-              className="modal codex-provider-picker-modal"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="modal-header">
-                <h2>{t("codex.modelProviders.existingApiKeys", "已有 API Key")}</h2>
-                <button
-                  className="modal-close"
-                  onClick={() => setApiKeyPickerProviderId(null)}
-                  aria-label={t("common.close", "关闭")}
-                >
-                  <X />
-                </button>
-              </div>
-              <div className="modal-body codex-provider-picker-body">
-                <div className="search-box codex-provider-picker-search">
-                  <Search className="search-icon" size={16} />
-                  <input
-                    type="text"
-                    placeholder={t("common.search", "搜索...")}
-                    value={pickerSearchQuery}
-                    onChange={(event) => setPickerSearchQuery(event.target.value)}
-                  />
-                </div>
-                <div className="codex-provider-picker-list">
-                  {filteredApiKeys.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`codex-provider-picker-item ${selectedProviderApiKeyMap[provider.id] === item.id || (!selectedProviderApiKeyMap[provider.id] && provider.apiKeys[0]?.id === item.id) ? "active" : ""}`}
-                      onClick={() => {
-                        setSelectedProviderApiKeyMap((previous) => ({
-                          ...previous,
-                          [provider.id]: item.id,
-                        }));
-                        setApiKeyPickerProviderId(null);
-                      }}
-                    >
-                      <span>{resolveProviderApiKeyLabel(item, provider.name, unnamedKeyLabel)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
       {instancePickerProviderId && (() => {
         const provider = providers.find((item) => item.id === instancePickerProviderId);

@@ -176,14 +176,19 @@
   flex: 1;
   min-width: 0;
   margin-inline-start: 120px; /* 增加起始侧留白，主要避开 Sidebar */
-  padding: 40px 32px 32px 0;
+  padding: 48px 28px 28px 0;
   padding-inline-start: 0;
-  padding-inline-end: 32px;
+  padding-inline-end: 28px;
   height: 100vh;
   overflow-y: overlay;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.app-container-windows .main-wrapper,
+.app-container-linux .main-wrapper {
+  padding-top: 16px;
 }
 
 .main-content {
@@ -312,7 +317,7 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(10px);
-  animation: fadeUp 0.55s ease both;
+  animation: fadeUp 0.2s ease both;
   position: relative;
   z-index: 5;
 }
@@ -421,16 +426,15 @@
 }
 
 .page-tabs.filter-tabs {
-  --page-tab-item-radius: 16px;
-  --page-tab-shell-padding: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--page-tab-item-radius) + var(--page-tab-shell-padding));
+  --page-tab-item-radius: 7px;
+  --page-tab-shell-padding: 4px;
+  background: var(--bg-tertiary);
+  border: none;
+  border-radius: 10px;
   padding: var(--page-tab-shell-padding);
-  gap: 8px;
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  gap: 2px;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .page-tabs-row {
@@ -581,8 +585,8 @@
   height: 42px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--page-tab-item-radius, 16px);
-  background: rgba(29, 78, 216, 0.08);
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -950,8 +954,8 @@
 }
 
 .page-tabs.filter-tabs .filter-tab {
-  height: 42px;
-  padding: 0 16px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: var(--page-tab-item-radius);
   font-size: 13px;
   font-weight: 600;
@@ -965,15 +969,14 @@
 .page-tabs.filter-tabs .filter-tab:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
-  transform: scale(1.05);
 }
 
 .page-tabs.filter-tabs .filter-tab.active {
-  background: rgba(29, 78, 216, 0.08);
-  color: var(--primary);
-  border-color: transparent;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-light);
   font-weight: 600;
-  box-shadow: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
 }
 
 .page-tabs.filter-tabs .tab-icon {
@@ -1029,15 +1032,13 @@
 }
 
 .btn-primary {
-  background: var(--gradient-primary);
-  color: white;
-  box-shadow: 0 12px 20px color-mix(in srgb, var(--primary) 26%, transparent);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: var(--action);
+  color: var(--action-ink);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 16px 28px color-mix(in srgb, var(--primary) 34%, transparent);
+  background: color-mix(in srgb, var(--action) 88%, var(--bg-surface));
 }
 
 .btn-secondary {

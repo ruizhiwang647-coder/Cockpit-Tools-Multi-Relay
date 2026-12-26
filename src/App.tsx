@@ -1,4 +1,5 @@
 import { CLI_PATH_LABELS, isCliPathApp, readCliLaunchPath, saveCliLaunchPath, type CliPathApp } from './utils/cliLaunchPath';
+import { ReleaseCenter, openReleaseCenter } from './components/MultiRelayUpdates';
 import { appUpdatesEnabled, showUpstreamNews } from './branding';
 import { APP_PATH_LABELS, INSTANCE_START_COMMANDS, LAUNCH_ONLY_COMMANDS, isLaunchPathApp, readMissingLaunchPathApp, type LaunchPathApp } from './utils/appLaunchPath';
 import { useWorkbuddyAiAccountStore } from './stores/useWorkbuddyAiAccountStore';
@@ -2836,7 +2837,8 @@ function MainApp() {
       const detail = (event as CustomEvent<{ source?: UpdateCheckSource }>).detail;
       // Automatic checks use the background flow and its local-preference gate.
       if (detail?.source !== 'manual') return;
-      void runModalUpdateCheck('manual');
+      if (appUpdatesEnabled) void runModalUpdateCheck('manual');
+      else openReleaseCenter();
     };
     window.addEventListener('update-check-requested', handleUpdateRequest as EventListener);
     return () => {
@@ -3716,6 +3718,7 @@ function MainApp() {
         onOpenLogViewer={() => setShowLogViewer(true)}
       />
 
+      {!appUpdatesEnabled && <ReleaseCenter reminders={updateRemindersEnabled} />}
       {showUpstreamNews && <AnnouncementHost onNavigate={setPage} />}
 
       {sideNavLayoutMode !== 'classic' && (

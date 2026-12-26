@@ -1,0 +1,74 @@
+.release-trigger { position:relative; }
+.release-trigger[data-available=true]::after {
+  content:''; position:absolute; inset:2px 2px auto auto; width:9px; height:9px;
+  background:#ff8155; border:2px solid var(--bg-primary); border-radius:50%;
+}
+.release-sheet {
+  position:fixed; margin:auto; color:var(--text-primary); width:min(490px,94vw); max-height:92dvh;
+  background:transparent; border:none; padding:0; border-radius:29px;
+  box-shadow:0 32px 110px #150d4c40;
+}
+.release-sheet::backdrop { background:#10092c55; backdrop-filter:blur(8px); }
+.release-close {
+  color:var(--text-secondary); display:grid; place-items:center; width:30px; height:30px;
+  position:absolute; top:14px; right:14px; z-index:1; border:none; border-radius:50%;
+  background:var(--bg-tertiary); cursor:pointer;
+}
+.release-close:hover { color:var(--primary); background:var(--primary-light); }
+.release-card {
+  --signal:var(--primary); display:grid; grid-template-columns:92px minmax(0,1fr); gap:18px;
+  background:radial-gradient(ellipse 65% 75% at 5% 0%,color-mix(in srgb,var(--signal) 12%,transparent),transparent),var(--bg-secondary);
+  border:1px solid var(--border); border-radius:28px; align-items:center; width:100%; padding:27px 24px;
+}
+.release-card[data-state="failed"] { --signal:#db7643; }
+.release-card:is([data-state="current"],[data-state="ahead"]) { --signal:light-dark(#158675,#59c8ab); }
+.release-dish {
+  display:grid; place-items:center; color:var(--signal); position:relative;
+  width:92px; height:92px; border-radius:50%; border:1px solid color-mix(in srgb,currentColor 24%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,currentColor 18%,transparent),transparent 65%);
+}
+.release-dish i { border:1px solid color-mix(in srgb,currentColor 32%,transparent); border-radius:50%; position:absolute; inset:11px; }
+.release-dish i:nth-child(2) { inset:21px; }
+.release-dish i:nth-child(3) {
+  inset:-1px; border:0; rotate:36deg;
+  background:conic-gradient(transparent 72%,color-mix(in srgb,currentColor 24%,transparent) 100%);
+  mask:radial-gradient(transparent 37%,black 38%);
+}
+.release-dish i:last-of-type::after { content:''; position:absolute; top:2px; left:40px; background:currentColor; border-radius:50%; width:6px; height:6px; }
+.release-dish svg { height:27px; width:27px; }
+.release-channel,.release-trace,.release-buttons,.release-nudge,.release-nudge button { display:flex; align-items:center; }
+.release-channel { gap:5px; font-size:12px; font-weight:600; color:var(--text-secondary); }
+.release-copy h3 { font-size:20px; letter-spacing:-.025em; margin:6px 0; color:var(--text-primary); }
+.release-copy p,.release-trace,.release-fallback { font-size:12px; line-height:1.6; margin:0; color:var(--text-secondary); }
+.release-trace,.release-buttons,.release-fallback { grid-column:1/-1; gap:10px; flex-wrap:wrap; }
+.release-trace { padding:11px 14px; gap:7px 16px; background:var(--bg-tertiary); border-radius:14px; }
+.release-trace b { font:600 12px var(--font-mono); color:var(--text-primary); }
+.release-trace time { margin-inline-start:auto; }
+.release-buttons .btn { border-radius:22px; min-height:36px; }
+.release-buttons .btn-primary { order:-1; }
+.release-fallback code { user-select:text; overflow-wrap:anywhere; }
+.release-nudge {
+  position:fixed; top:calc(14px + var(--safe-top,0px) + var(--cap,52px)); right:var(--edge,28px);
+  background:#211e3b; color:white; z-index:150; box-shadow:0 8px 35px #17094230;
+  padding:4px; gap:2px; border-radius:30px;
+}
+.release-nudge button { padding:10px 14px; background:none; color:inherit; border-radius:24px; font-size:13px; border:none; cursor:pointer; gap:9px; }
+.release-nudge button:hover { background:#ffffff19; }
+.release-nudge button:first-child svg:first-child { color:#a4f9d6; }
+@keyframes radar-turn { to { rotate:396deg; } }
+@keyframes channel-open { from { opacity:0; transform:translateY(14px) scale(.94); } }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-reduced-motion=true]) :is(.release-sheet[open],.release-nudge,.release-card[data-state=available] .release-buttons) {
+    animation:channel-open .36s cubic-bezier(.2,.85,.27,1.15) both;
+  }
+  html:not([data-reduced-motion=true]) .release-card[data-state=checking] .release-dish i:last-of-type {
+    animation:radar-turn 1.15s linear infinite;
+  }
+  html:not([data-reduced-motion=true]) .release-card:not([data-state=checking]) .release-dish svg {
+    animation:channel-open .42s cubic-bezier(.16,.95,.24,1.5);
+  }
+}
+@media(max-width:590px) {
+  .release-card { grid-template-columns:1fr; }
+  .release-visual { display:none; }
+}

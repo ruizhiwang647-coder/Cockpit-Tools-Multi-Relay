@@ -1,6 +1,6 @@
 import { openProxyManagement } from '../utils/proxyManagementNavigation';
 import { SingleSelectFilterDropdown } from '../components/SingleSelectFilterDropdown';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { UnlockFireworksOverlay } from '../components/UnlockFireworksOverlay';
 import { SettingsAccountTransferSection } from '../components/SettingsAccountTransferSection';
 import { SettingsWebdavSyncSection } from '../components/SettingsWebdavSyncSection';
@@ -10,7 +10,10 @@ import { AntigravityMenuBarQuotaSelect } from '../components/AntigravityMenuBarQ
 import { SingleSelectDropdown } from '../components/SingleSelectDropdown';
 import { appHomepage, appName, appPublisher, appUpdatesEnabled, licenseUrl, upstreamProjectUrl } from '../branding';
 import './settings/Settings.css';
-import { Globe2, Github, Scale, Save, AlertCircle, RefreshCw, FileText, Download, X } from 'lucide-react';
+import './settings/SettingsDesk.css';
+import { FindSetting } from './settings/FindSetting';
+import { ReleaseCard, openReleaseCenter } from '../components/MultiRelayUpdates';
+import { SlidersHorizontal, RadioTower, HardDrive, Orbit, Globe2, Github, Scale, Save, AlertCircle, RefreshCw, FileText, Download, X } from 'lucide-react';
 import type { MenuBarQuotaPlatform, useSettingsPageController } from "./SettingsPage";
 import { SettingsGeneralPanel } from "./SettingsGeneralPanel";
 
@@ -75,14 +78,18 @@ export function SettingsPageView(props: SettingsPageViewProps) {
     wsEnabled,
     wsPort,
   } = props;
+  const area = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    area.current?.closest('.main-wrapper')?.scrollTo({ top: 0 });
+  }, [activeTab]);
   const [dataVisited, setDataVisited] = useState(activeTab === 'data');
   useEffect(() => {
     if (activeTab === 'data') setDataVisited(true);
   }, [activeTab]);
   return (
-    <main className="main-content">
+    <main ref={area} className="main-content preferences-desk">
       <div className="page-tabs-row settings-page-tabs-row">
-        <div className="page-tabs-label">{t('settings.title')}</div>
+        <div className="page-tabs-label"><Orbit size={24} />{t('settings.title')}</div>
         <div className="responsive-settings-navigation-select">
           <SingleSelectFilterDropdown
             value={activeTab}
@@ -99,34 +106,47 @@ export function SettingsPageView(props: SettingsPageViewProps) {
         <div className="page-tabs filter-tabs">
           <button 
             className={`filter-tab ${activeTab === 'general' ? 'active' : ''}`}
+            aria-pressed={activeTab === 'general'}
             onClick={() => setActiveTab('general')}
           >
+            <SlidersHorizontal size={18}/>
             {t('settings.tabs.general')}
           </button>
           <button 
             className={`filter-tab ${activeTab === 'network' ? 'active' : ''}`}
+            aria-pressed={activeTab === 'network'}
             onClick={() => setActiveTab('network')}
           >
+            <RadioTower size={18}/>
             {t('settings.tabs.network')}
           </button>
           <button 
             className={`filter-tab ${activeTab === 'data' ? 'active' : ''}`}
+            aria-pressed={activeTab === 'data'}
             onClick={() => setActiveTab('data')}
           >
+            <HardDrive size={18}/>
             {t('settings.tabs.data', '数据管理')}
           </button>
           <button 
             className={`filter-tab ${activeTab === 'about' ? 'active' : ''}`}
+            aria-pressed={activeTab === 'about'}
             onClick={() => setActiveTab('about')}
           >
+            <Orbit size={18}/>
             {t('settings.tabs.about')}
           </button>
         </div>
+        {activeTab === 'general' && <FindSetting />}
+        {!appUpdatesEnabled && activeTab !== 'about' &&
+          <button type="button" className="preference-version" onClick={openReleaseCenter}>
+            <Download size={16}/><span>{t('settings.about.checkUpdate')}</span><small>{appVersion}</small>
+          </button>}
       </div>
 
       {/* 2. Content Area */}
       <div className="settings-container">
-        <div className="settings-content">
+        <div className="settings-content" data-active={activeTab}>
         {/* === General Tab === */}
         {activeTab === 'general' && <SettingsGeneralPanel {...props} />}
 
@@ -383,75 +403,78 @@ export function SettingsPageView(props: SettingsPageViewProps) {
         {/* === About Tab === */}
         {activeTab === 'about' && (
           <div className="about-container">
-            <div className="about-logo-section">
-              <div
-                className={`app-icon-squircle${showUnlockFireworks ? ' unlock-fireworks-active' : ''}`}
-                onClick={handleAboutAvatarTap}
-                onMouseDown={(event) => event.preventDefault()}
-              >
-                <img src="./app-brand.png" alt="" width={64} height={64} />
-              </div>
-              <div className="app-info">
-                <h2>{appName}</h2>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div className="version-tag">{appVersion}</div>
-                  {appUpdatesEnabled && <>
-                  <button 
-                    className="btn btn-sm btn-ghost"
-                    onClick={handleCheckUpdate}
-                    disabled={updateChecking}
-                    style={{ 
-                      fontSize: '12px', 
-                      padding: '4px 10px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px'
-                    }}
-                  >
-                    <>
-                      <RefreshCw size={14} className={updateChecking ? 'spin' : undefined} />
-                      {updateChecking ? t('settings.about.checking') : t('settings.about.checkUpdate')}
-                    </>
-                  </button>
-                  <button
-                    className="btn btn-sm btn-ghost"
-                    onClick={handleOpenReleaseHistory}
-                    disabled={releaseHistoryLoading}
-                    style={{
-                      fontSize: '12px',
-                      padding: '4px 10px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
-                    <FileText size={14} />
-                    {t('settings.about.viewReleaseHistory', '更新记录')}
-                  </button>
-                  </>}
+            <div className="about-identity">
+              <div className="about-logo-section">
+                <div
+                  className={`app-icon-squircle${showUnlockFireworks ? ' unlock-fireworks-active' : ''}`}
+                  onClick={handleAboutAvatarTap}
+                  onMouseDown={(event) => event.preventDefault()}
+                >
+                  <img src="./app-brand.png" alt="" width={64} height={64} />
                 </div>
-                {appUpdatesEnabled && updateCheckMessage && (
-                  <div
-                    className={`action-message${updateCheckMessage.tone ? ` ${updateCheckMessage.tone}` : ''}`}
-                    style={{ marginTop: '10px', marginBottom: 0 }}
-                  >
-                    <span className="action-message-text">{updateCheckMessage.text}</span>
+                <div className="app-info">
+                  <h2>{appName}</h2>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div className="version-tag">{appVersion}</div>
+                    {appUpdatesEnabled && <>
+                    <button
+                      className="btn btn-sm btn-ghost"
+                      onClick={handleCheckUpdate}
+                      disabled={updateChecking}
+                      style={{
+                        fontSize: '12px',
+                        padding: '4px 10px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      <>
+                        <RefreshCw size={14} className={updateChecking ? 'spin' : undefined} />
+                        {updateChecking ? t('settings.about.checking') : t('settings.about.checkUpdate')}
+                      </>
+                    </button>
+                    <button
+                      className="btn btn-sm btn-ghost"
+                      onClick={handleOpenReleaseHistory}
+                      disabled={releaseHistoryLoading}
+                      style={{
+                        fontSize: '12px',
+                        padding: '4px 10px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <FileText size={14} />
+                      {t('settings.about.viewReleaseHistory', '更新记录')}
+                    </button>
+                    </>}
                   </div>
+                  {appUpdatesEnabled && updateCheckMessage && (
+                    <div
+                      className={`action-message${updateCheckMessage.tone ? ` ${updateCheckMessage.tone}` : ''}`}
+                      style={{ marginTop: '10px', marginBottom: 0 }}
+                    >
+                      <span className="action-message-text">{updateCheckMessage.text}</span>
+                    </div>
+                  )}
+                </div>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
+                  {t('settings.about.slogan')}
+                </p>
+                {appPublisher && <p>{t('settings.about.publishedBy', 'Published by {{publisher}}', { publisher: appPublisher })}</p>}
+                {appHomepage && (
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => {
+                    if (appHomepage) openLink(appHomepage);
+                  }}>
+                    <Globe2 size={16} />{t('settings.about.website', 'Website')}
+                  </button>
                 )}
               </div>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-                {t('settings.about.slogan')}
-              </p>
-              {appPublisher && <p>{t('settings.about.publishedBy', 'Published by {{publisher}}', { publisher: appPublisher })}</p>}
-              {appHomepage && (
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => {
-                  if (appHomepage) openLink(appHomepage);
-                }}>
-                  <Globe2 size={16} />{t('settings.about.website', 'Website')}
-                </button>
-              )}
-            </div>
 
+              {!appUpdatesEnabled && <ReleaseCard />}
+            </div>
             <SettingsDesktopCliSection />
 
             <div className="credits-list">

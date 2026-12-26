@@ -3,7 +3,7 @@ import { isTauri } from '@tauri-apps/api/core';
 import { save } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
 import {
-  Activity, Search, Settings2,
+  Activity, Boxes, Check, CircleAlert, Loader2, Plus, Search, Settings2, Star,
   BookmarkPlus,
   CheckCircle2,
   Eye,
@@ -148,6 +148,19 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const builtin = relay.id === BUILTIN_RELAY_ID;
   const { baseUrl: providerBaseUrl, anthropicBaseUrl: claudeBaseUrl, usageType } = relay;
   const [apiKey, setApiKey] = useState('');
+  const keyInput = useRef<HTMLInputElement>(null);
+  const [keyQuery, setKeyQuery] = useState('');
+  const ticketRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = ticketRow.current;
+    const active = row?.querySelector<HTMLElement>('.apikey-fun-key-item.active');
+    if (row && active && row.scrollWidth > row.clientWidth) {
+      const delta = active.getBoundingClientRect().left - row.getBoundingClientRect().left;
+      if (delta < 0 || delta + active.offsetWidth > row.clientWidth) row.scrollLeft += delta - 2;
+    }
+  }, [managedKeys, keyQuery]);
+  const [savingModel, setSavingModel] = useState(false);
+  const [modelFeedback, setModelFeedback] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [usage, setUsage] = useState<ModelProviderUsageSummary | null>(null);
   const [usageError, setUsageError] = useState<string | null>(null);
@@ -199,9 +212,16 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     [apiKeyModels],
   );
   const filtered = apiKeyFunModelCatalog.filter(id => id.toLowerCase().includes(filter.trim().toLowerCase()));
+  const defaultModel = relay.codex?.model?.trim() ?? '';
+  const missingDefault = Boolean(check && defaultModel && !apiKeyFunModelCatalog.some(
+    model => model.toLowerCase() === defaultModel.toLowerCase(),
+  ));
+  const visibleKeys = managedKeys.filter(item =>
+    item.name.toLowerCase().includes(keyQuery.trim().toLowerCase()),
+  );
   const configuredModels = useMemo(
-    () => normalizeModelCatalog([relay.codex?.model ?? '', ...apiKeyFunModelCatalog]),
-    [relay.codex?.model, apiKeyFunModelCatalog],
+    () => missingDefault ? apiKeyFunModelCatalog : normalizeModelCatalog([defaultModel, ...apiKeyFunModelCatalog]),
+    [missingDefault, defaultModel, apiKeyFunModelCatalog],
   );
   const modelCatalogText = useMemo(
     () => apiKeyFunModelCatalog.join('\n').toLowerCase(),
@@ -273,7 +293,9 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       initialManagedKeySelectedRef.current = true;
       return;
     }
-    const firstKey = managedKeys[0]?.key.trim();
+    const recent = managedKeys.reduce<ManagedApiKey | undefined>((latest, item) =>
+      !latest || item.lastUsedAt > latest.lastUsedAt ? item : latest, undefined);
+    const firstKey = recent?.key.trim();
     if (firstKey) {
       initialManagedKeySelectedRef.current = true;
       setApiKey(firstKey);
@@ -322,6 +344,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     const key = apiKey.trim();
     setCheck(undefined);
     setFilter('');
+    setModelFeedback('');
     if (!key || (!savedId && !probe)) {
       setUsage(null);
       setUsageError(null);
@@ -400,6 +423,38 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     };
   }, [apiKey, savedId, probe, changeSavedKeys, matchesCurrentRelayKey, providerBaseUrl, catalogUrl, actorHeader, t, usageType]);
 
+  async function saveDefaultModel(model: string) {
+    if (builtin || savingModel) return;
+    setSavingModel(true);
+    setModelFeedback('');
+    try {
+      await updateApiKeyFunVault(data => {
+        const current = data.relays.find(item => item.id === relay.id);
+        if (!current || current.baseUrl !== relay.baseUrl) throw new Error('relay_changed');
+        return {
+          ...data,
+          relays: data.relays.map(item => item.id === relay.id
+            ? { ...item, codex: { ...item.codex, model } }
+            : item),
+        };
+      });
+      setModelFeedback(t('apiKeyFun.defaultSaved', { model }));
+    } catch {
+      setModelFeedback(t('apiKeyFun.keyManager.vaultWriteFailed'));
+    } finally {
+      setSavingModel(false);
+    }
+  }
+
+  function startKeyInput() {
+    setShowApiKey(false);
+    setApiKey('');
+    setProbe(0);
+    setKeyQuery('');
+    setUsageError(null);
+    keyInput.current?.focus();
+  }
+
   // 保存密钥
   const handleSaveCurrentKey = useCallback(async () => {
     const key = apiKey.trim();
@@ -440,6 +495,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     });
     if (!saved) return;
     setUsageError(null);
+    setKeyQuery('');
     setSaveFlash(true);
   }, [apiKey, builtin, changeSavedKeys, matchesCurrentRelayKey, relay.id, t, usage]);
 
@@ -514,6 +570,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
 
   // 切换密钥
   const handleUseManagedKey = useCallback((item: ManagedApiKey) => {
+    setFilter('');
     setProbe(0);
     setShowApiKey(false);
     setApiKey(item.key);
@@ -603,23 +660,184 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     <>
 
       <div className="apikey-fun-dashboard-grid">
+        <aside className="apikey-fun-sidebar-col">
+          <section className="apikey-fun-dashboard-panel apikey-fun-manager-panel">
+            <div className="apikey-fun-panel-head">
+              <h2><KeyRound size={17} />{t('apiKeyFun.keyManager.title')}</h2>
+              {!loadingVault && <button type="button" className="btn" onClick={startKeyInput}
+                disabled={Boolean(currentKey && !currentSavedKey)}>
+                <Plus size={15} />{t('apiKeyFun.addKey')}
+              </button>}
+            </div>
+            {(managedKeys.length > 4 || keyQuery) && <label className="relay-search">
+              <Search size={15} />
+              <input type="search" value={keyQuery} placeholder={t('apiKeyFun.findKey')}
+                aria-label={t('apiKeyFun.findKey')} onChange={e => setKeyQuery(e.target.value)} />
+            </label>}
+            {builtin && isTauri() && !vaultLoadFailed && !vaultNeedsRecovery && (
+              <div>
+                <button type="button" className="btn btn-secondary btn-sm"
+                  disabled={vaultLoading || vaultExporting} onClick={exportSavedKeys}>
+                  {t(vaultExporting ? 'common.loading' : 'apiKeyFun.keyManager.exportLegacy')}
+                </button>
+              </div>
+            )}
+            {vaultLoadFailed && (
+              <div className="apikey-fun-empty-keys" role="alert">
+                <span>{t('apiKeyFun.keyManager.vaultLoadFailed')}</span>
+                <button className="btn btn-secondary btn-sm" onClick={() => void loadSavedKeys()}>
+                  {t('common.retry')}
+                </button>
+              </div>
+            )}
+            {vaultNeedsRecovery && !pendingDeleteKey && (
+              <div className="apikey-fun-empty-keys" role="alert">
+                <span>{t('apiKeyFun.keyManager.checkpointAvailable')}</span>
+                <button type="button" className="btn btn-secondary btn-sm" disabled={vaultLoading} onClick={restoreSavedKeys}>
+                  {t('apiKeyFun.keyManager.restoreCheckpoint')}
+                </button>
+              </div>
+            )}
+            {vaultRestoreFailed && <p role="alert">{t('apiKeyFun.keyManager.checkpointRestoreFailed')}</p>}
+            {vaultExportFailed && <p role="alert">{t('apiKeyFun.keyManager.legacyExportFailed')}</p>}
+            {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
+            {vaultLoading && <p role="status">{t('common.loading')}</p>}
+            {managedKeys.length === 0 ? !vaultLoading && !vaultLoadFailed && !vaultNeedsRecovery && (
+              <div className="apikey-fun-empty-keys">
+                <KeyRound size={16} />
+                <span>{t('apiKeyFun.keyManager.empty', '暂无保存的密钥。')}</span>
+              </div>
+            ) : (
+              <div className="apikey-fun-key-list" ref={ticketRow} onWheel={event => {
+                const row = event.currentTarget;
+                if (event.deltaY && !event.ctrlKey && !event.deltaX && row.scrollWidth > row.clientWidth) row.scrollLeft += event.deltaY;
+              }}>
+                {!visibleKeys.length && <p role="status">{ui('noMatch')}</p>}
+                {visibleKeys.map((item) => {
+                  const isEditing = editingId === item.id;
+                  const actionState = keyActionState[item.id];
+                  return (
+                    <div className={`apikey-fun-key-item ${item.key === currentKey ? 'active' : ''} ${isEditing ? 'editing' : ''}`} key={item.id}>
+                      {isEditing ? (
+                        <form className="apikey-fun-rename-form" onSubmit={(e) => handleSaveRename(item.id, e)}>
+                          <input
+                            ref={(el) => el?.focus()}
+                            className="apikey-fun-rename-input"
+                            value={editNameValue}
+                            placeholder={t('apiKeyFun.keyManager.renamePlaceholder', '输入新别名...')}
+                            onChange={(e) => setEditNameValue(e.target.value)}
+                            onBlur={() => handleSaveRename(item.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') handleCancelRename();
+                            }}
+                          />
+                        </form>
+                      ) : (
+                        <button className="apikey-fun-key-select" onClick={() => handleUseManagedKey(item)}
+                          aria-pressed={item.key === currentKey}>
+                          <span className="flight-chip" aria-hidden="true"><KeyRound size={17}/></span>
+                          <span className="apikey-fun-key-name-row">
+                            <span className="name-text">{item.name}</span>
+                            {item.key === currentKey && <span className="relay-selected-key"><Check size={13} />{t('apiKeyFun.selectedKey')}</span>}
+                          </span>
+                          <span className="apikey-fun-key-meta">
+                            {usageType && <small>
+                              {item.lastRemaining
+                                ? t('apiKeyFun.keyManager.lastRemaining', {
+                                    defaultValue: '上次余额 {{value}}',
+                                    value: item.lastRemaining,
+                                  })
+                                : t('apiKeyFun.keyManager.notQueried', '未查询')}
+                            </small>}
+                            <small>
+                              {t('apiKeyFun.keyManager.createdAt', {
+                                defaultValue: '添加于 {{time}}',
+                                time: formatManagedKeyTime(item.createdAt),
+                              })}
+                            </small>
+                            {actionState?.message && (
+                              <small className={`apikey-fun-key-action-state ${actionState.status}`}>
+                                {actionState.message}
+                              </small>
+                            )}
+                          </span>
+                        </button>
+                      )}
+
+                      <div className="apikey-fun-key-item-actions">
+                        <button type="button" className="apikey-fun-key-copy"
+                          title={t('apiKeyFun.keyManager.editAlias')} onClick={e => handleStartRename(item, e)}>
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="apikey-fun-key-copy"
+                          title={t('apiKeyFun.keyManager.useKey', '使用密钥')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleOpenKeyConfig(item, currentSavedKey?.id === item.id ? configuredModels : undefined);
+                          }}
+                        >
+                          <Play size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="apikey-fun-key-copy"
+                          onClick={(e) => handleCopyToClipboard(item.key, item.id, e)}
+                          title={t('apiKeyFun.copyKey', '复制密钥')}
+                        >
+                          {copiedId === item.id ? (
+                            <CheckCircle2 size={14} className="success-icon" />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="apikey-fun-key-delete"
+                          disabled={isEditing}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (pendingDeleteKey) return;
+                            deleteError.clear();
+                            setPendingDeleteKey(item);
+                          }}
+                          title={t('apiKeyFun.keyManager.deleteButton', '删除')}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </aside>
         {!loadingVault && <main className="apikey-fun-main-col">
           <section className="apikey-fun-dashboard-panel apikey-fun-config-panel">
             <div className="apikey-fun-panel-head">
-              <div>
-                <h2>{ui('connection')}</h2>
-              </div>
-              <div className="apikey-fun-key-preview">
-                <KeyRound size={14} />
-                <span>{maskedApiKey || t('apiKeyFun.keyNotSet', '未输入秘钥')}</span>
-              </div>
+              <h2><Activity size={17} />{ui('connection')}</h2>
+              {(queryingModels || check) && (
+                <div className={check ? 'relay-result ok' : 'relay-result'} role="status">
+                  {queryingModels ? <><Loader2 className="loading-spinner" size={14} />{ui('testing')}</>
+                    : check && <><CheckCircle2 size={14} />{ui('ok')} · HTTP {check.status} · {check.latencyMs} ms</>}
+                </div>
+              )}
             </div>
 
             <div className="apikey-fun-form-grid apikey-fun-form-grid-single">
-              <label className="apikey-fun-field apikey-fun-field-wide">
-                <span>{t('apiKeyFun.apiKeyLabel', 'API Key')}</span>
+              <div className="apikey-fun-field apikey-fun-field-wide">
+                <label htmlFor="relay-key-input">
+                  {currentSavedKey ? t('apiKeyFun.activeKey') : t('apiKeyFun.apiKeyLabel')}
+                  {currentSavedKey && <strong>{currentSavedKey.name}</strong>}
+                  {maskedApiKey && maskedApiKey !== currentSavedKey?.name && <code>{maskedApiKey}</code>}
+                </label>
                 <div className="apikey-fun-secret-input">
                   <input
+                    aria-label={t('apiKeyFun.apiKeyLabel')}
+                    id="relay-key-input"
+                    ref={keyInput}
                     value={apiKey}
                     type={showApiKey ? 'text' : 'password'}
                     placeholder={t('apiKeyFun.relays.keyPlaceholder')}
@@ -644,20 +862,8 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                     </button>
                   )}
                   {apiKey && (
-                    <button
-                      type="button"
-                      className="apikey-fun-icon-button clear-btn"
-                      onClick={() => {
-                      setProbe(0);
-                      setApiKey('');
-                      setUsageError(null);
-                      setUsage(null);
-                      setApiKeyModels([]);
-                      setModelsError(null);
-                      setQueryingModels(false);
-                    }}
-                    title={t('apiKeyFun.clearKey', '清空输入')}
-                  >
+                    <button type="button" className="apikey-fun-icon-button clear-btn"
+                      onClick={startKeyInput} title={t('apiKeyFun.clearKey')}>
                       <X size={16} />
                     </button>
                   )}
@@ -670,16 +876,16 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                     {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-              </label>
+              </div>
             </div>
 
             <div className="apikey-fun-action-row apikey-fun-key-actions">
               <div className="apikey-fun-primary-actions">
-                <button className="btn relay-primary" disabled={!currentKey || queryingModels}
+                <button className="btn btn-primary" disabled={!currentKey || queryingModels}
                   onClick={() => setProbe(n => n + 1)}>
-                  <Activity size={16} />{queryingModels ? ui('testing') : ui('test')}
+                  <Activity size={16} />{ui('test')}
                 </button>
-                <button className="btn apikey-fun-save-btn" disabled={!currentKey || Boolean(currentSavedKey)} onClick={handleSaveCurrentKey}>
+                <button className="btn btn-secondary apikey-fun-save-btn" disabled={!currentKey || Boolean(currentSavedKey)} onClick={handleSaveCurrentKey}>
                   {currentSavedKey ? <CheckCircle2 size={16} /> : <BookmarkPlus size={16} />}
                   <span>
                     {currentSavedKey
@@ -694,13 +900,10 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                 )}
               </div>
             </div>
-            <div className={`relay-result ${modelsError ? 'bad' : check ? 'ok' : ''}`} role="status">
-              {queryingModels ? ui('testing') : modelsError || (check
-                ? <><CheckCircle2 size={15} />{ui('ok')} · HTTP {check.status} · {check.latencyMs} ms</>
-                : ui('testHint'))}
-            </div>
+            {modelsError && <div className="relay-result bad" role="alert"><CircleAlert size={15} />{modelsError}</div>}
+            {!modelsError && !check && !queryingModels && <div className="relay-result">{ui('testHint')}</div>}
             {currentSavedKey && <div className="relay-clients">
-              <button className="btn" onClick={() => void handleOpenKeyConfig(currentSavedKey, configuredModels)}>
+              <button className="btn btn-secondary" onClick={() => void handleOpenKeyConfig(currentSavedKey, configuredModels)}>
                 <Settings2 size={15} />{ui('config')}
               </button>
               {canShowTargetActions && (
@@ -830,9 +1033,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
 
           <section className="apikey-fun-dashboard-panel apikey-fun-models-panel">
             <div className="apikey-fun-panel-head">
-              <div>
-                <h2>{t('apiKeyFun.models.title', '可用模型')}</h2>
-              </div>
+              <h2><Boxes size={17} />{t('apiKeyFun.models.title')}</h2>
               <div className="apikey-fun-model-count">
                 {queryingModels
                   ? t('apiKeyFun.models.loading', '读取中')
@@ -841,12 +1042,15 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                       count: apiKeyFunModelCatalog.length,
                     })}
               </div>
+              {apiKeyFunModelCatalog.length > 0 && <label className="relay-search">
+                <Search size={15} /><input type="search" value={filter} placeholder={ui('search')} aria-label={ui('search')}
+                  onChange={e => setFilter(e.target.value)} />
+              </label>}
             </div>
-            {relay.codex?.model && <p className="relay-default">{ui('model')} · <code>{relay.codex.model}</code></p>}
-            {apiKeyFunModelCatalog.length > 0 && <label className="relay-search">
-              <Search size={15} /><input value={filter} placeholder={ui('search')} aria-label={ui('search')}
-                onChange={e => setFilter(e.target.value)} />
-            </label>}
+            {missingDefault && <p className="relay-default"><CircleAlert size={14} />
+              {t('apiKeyFun.missingDefault')} · <code>{defaultModel}</code>
+            </p>}
+            {modelFeedback && <p className="relay-model-feedback" role="status">{modelFeedback}</p>}
             {queryingModels ? (
               <div className="apikey-fun-model-empty">
                 {t('apiKeyFun.models.loadingDesc', '正在从当前 API Key 读取模型列表...')}
@@ -862,164 +1066,40 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                   : t('apiKeyFun.models.empty', '输入 API Key 后读取可用模型。')}
               </div>
             ) : (
-              <div className="apikey-fun-model-list">
-                {filtered.map((model) => (
-                  <button className="apikey-fun-model-chip" key={model}
-                    onClick={() => handleCopyToClipboard(model, 'model-' + model)} title={ui('copy')}>
-                    {model}{copiedId === 'model-' + model ? <CheckCircle2 size={12} /> : <Copy size={12} />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
-        </main>}
-
-        <aside className="apikey-fun-sidebar-col">
-          <section className="apikey-fun-dashboard-panel apikey-fun-manager-panel">
-            <div className="apikey-fun-panel-head">
-              <div>
-                <h2>{t('apiKeyFun.keyManager.title', '密钥管理')}</h2>
-                <p>{usageType
-                  ? t('apiKeyFun.keyManager.desc', '保存常用 API Key，点击即可切换并自动查询额度。')
-                  : t('apiKeyFun.relays.keyManagerDesc')}</p>
-              </div>
-            </div>
-            {builtin && isTauri() && !vaultLoadFailed && !vaultNeedsRecovery && (
-              <div>
-                <button type="button" className="btn btn-secondary btn-sm"
-                  disabled={vaultLoading || vaultExporting} onClick={exportSavedKeys}>
-                  {t(vaultExporting ? 'common.loading' : 'apiKeyFun.keyManager.exportLegacy')}
-                </button>
-              </div>
-            )}
-            {vaultLoadFailed && (
-              <div className="apikey-fun-empty-keys" role="alert">
-                <span>{t('apiKeyFun.keyManager.vaultLoadFailed')}</span>
-                <button className="btn btn-secondary btn-sm" onClick={() => void loadSavedKeys()}>
-                  {t('common.retry')}
-                </button>
-              </div>
-            )}
-            {vaultNeedsRecovery && !pendingDeleteKey && (
-              <div className="apikey-fun-empty-keys" role="alert">
-                <span>{t('apiKeyFun.keyManager.checkpointAvailable')}</span>
-                <button type="button" className="btn btn-secondary btn-sm" disabled={vaultLoading} onClick={restoreSavedKeys}>
-                  {t('apiKeyFun.keyManager.restoreCheckpoint')}
-                </button>
-              </div>
-            )}
-            {vaultRestoreFailed && <p role="alert">{t('apiKeyFun.keyManager.checkpointRestoreFailed')}</p>}
-            {vaultExportFailed && <p role="alert">{t('apiKeyFun.keyManager.legacyExportFailed')}</p>}
-            {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
-            {vaultLoading && <p role="status">{t('common.loading')}</p>}
-            {managedKeys.length === 0 ? !vaultLoading && !vaultLoadFailed && !vaultNeedsRecovery && (
-              <div className="apikey-fun-empty-keys">
-                <KeyRound size={16} />
-                <span>{t('apiKeyFun.keyManager.empty', '暂无保存的密钥。')}</span>
-              </div>
-            ) : (
-              <div className="apikey-fun-key-list">
-                {managedKeys.map((item) => {
-                  const isEditing = editingId === item.id;
-                  const actionState = keyActionState[item.id];
+              <div className="apikey-fun-model-list" key={currentSavedKey?.id}>
+                {filtered.map(model => {
+                  const selected = model.toLowerCase() === defaultModel.toLowerCase();
                   return (
-                    <div className={`apikey-fun-key-item ${item.key === currentKey ? 'active' : ''} ${isEditing ? 'editing' : ''}`} key={item.id}>
-                      {isEditing ? (
-                        <form className="apikey-fun-rename-form" onSubmit={(e) => handleSaveRename(item.id, e)}>
-                          <input
-                            ref={(el) => el?.focus()}
-                            className="apikey-fun-rename-input"
-                            value={editNameValue}
-                            placeholder={t('apiKeyFun.keyManager.renamePlaceholder', '输入新别名...')}
-                            onChange={(e) => setEditNameValue(e.target.value)}
-                            onBlur={() => handleSaveRename(item.id)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Escape') handleCancelRename();
-                            }}
-                          />
-                        </form>
-                      ) : (
-                        <button className="apikey-fun-key-select" onClick={() => handleUseManagedKey(item)}>
-                          <span className="apikey-fun-key-name-row">
-                            <span className="name-text">{item.name}</span>
-                            <span
-                              className="edit-icon-btn"
-                              title={t('apiKeyFun.keyManager.editAlias', '修改别名')}
-                              onClick={(e) => handleStartRename(item, e)}
-                            >
-                              <Pencil size={12} />
-                            </span>
-                          </span>
-                          <span className="apikey-fun-key-meta">
-                            {usageType && <small>
-                              {item.lastRemaining
-                                ? t('apiKeyFun.keyManager.lastRemaining', {
-                                    defaultValue: '上次余额 {{value}}',
-                                    value: item.lastRemaining,
-                                  })
-                                : t('apiKeyFun.keyManager.notQueried', '未查询')}
-                            </small>}
-                            <small>
-                              {t('apiKeyFun.keyManager.createdAt', {
-                                defaultValue: '添加于 {{time}}',
-                                time: formatManagedKeyTime(item.createdAt),
-                              })}
-                            </small>
-                            {actionState?.message && (
-                              <small className={`apikey-fun-key-action-state ${actionState.status}`}>
-                                {actionState.message}
-                              </small>
-                            )}
-                          </span>
-                        </button>
-                      )}
-                      
-                      <div className="apikey-fun-key-item-actions">
-                        <button
-                          type="button"
-                          className="apikey-fun-key-copy"
-                          title={t('apiKeyFun.keyManager.useKey', '使用密钥')}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleOpenKeyConfig(item, currentSavedKey?.id === item.id ? configuredModels : undefined);
-                          }}
-                        >
-                          <Play size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className="apikey-fun-key-copy"
-                          onClick={(e) => handleCopyToClipboard(item.key, item.id, e)}
-                          title={t('apiKeyFun.copyKey', '复制密钥')}
-                        >
-                          {copiedId === item.id ? (
-                            <CheckCircle2 size={14} className="success-icon" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className="apikey-fun-key-delete"
-                          disabled={isEditing}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (pendingDeleteKey) return;
-                            deleteError.clear();
-                            setPendingDeleteKey(item);
-                          }}
-                          title={t('apiKeyFun.keyManager.deleteButton', '删除')}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
+                    <div className="relay-model-row" key={model}>
+                      <span className="orbit-glyph" aria-hidden="true" data-tone={model.toLowerCase().startsWith('qwen') ? 1 : model.toLowerCase().charCodeAt(0) % 5}>
+                        <svg viewBox="0 0 34 34">
+                          {Array.from({length: 6 + model.length % 5}, (_, i) =>
+                            <ellipse key={i} cx="17" cy="10.5" rx={3 + model.length % 3} ry="9" fill="none" stroke="currentColor"
+                              strokeWidth="1.7" transform={'rotate(' + i*360/(6 + model.length % 5) + ' 17 17)'}/>)}
+                        </svg>
+                      </span>
+                      <button className="apikey-fun-model-chip" title={ui('copy') + ' · ' + model}
+                        onClick={() => handleCopyToClipboard(model, 'model-' + model)}>
+                        <code>{model}</code>
+                        {copiedId === 'model-' + model ? <Check size={15} /> : <Copy size={14} />}
+                      </button>
+                      {!builtin && <button type="button" className="relay-model-default"
+                        title={selected ? ui('model') : t('apiKeyFun.makeDefault')}
+                        aria-label={(selected ? ui('model') : t('apiKeyFun.makeDefault')) + ' · ' + model}
+                        aria-pressed={selected} disabled={savingModel || selected}
+                        onClick={() => void saveDefaultModel(model)}>
+                        <Star size={15} fill={selected ? 'currentColor' : 'none'} />
+                        {selected ? ui('model') : t('apiKeyFun.makeDefault')}
+                      </button>}
                     </div>
                   );
                 })}
               </div>
             )}
           </section>
-        </aside>
+        </main>}
+
+
       </div>
       {configKey && (
         <ApiKeyFunKeyConfigModal

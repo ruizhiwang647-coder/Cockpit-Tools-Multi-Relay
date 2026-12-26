@@ -1,3 +1,5 @@
+import { AccountEmblem } from '../components/codex/AccountEmblem';
+import '../styles/pages/accountDesk.css';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
 import { CodexWorkbuddyCredits } from '../components/codex/CodexWorkbuddyCredits';
 import { codexWorkbuddySourceId, resolveCodexWorkbuddySource } from '../utils/codexWorkbuddyCredits';
@@ -490,6 +492,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               <div className="codex-compact-select">
                 <input
                   type="checkbox"
+                  aria-label={maskAccountText(presentation.displayName)}
                   checked={isSelected}
                   onChange={() => handleToggleOverviewAccount(account.id)}
                 />
@@ -752,7 +755,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
         return (
           <div
             key={groupKey ? `${groupKey}-${account.id}` : account.id}
-            className={`codex-account-card ${isCurrent ? "current" : ""} ${isSelected ? "selected" : ""} ${isPendingOAuthAccount ? "pending-auth" : ""} ${isNewApiAccount ? "new-api-exclusive" : ""} ${isQuotaAwareApiKeyAccount ? "api-key-usage-account" : ""} ${isSponsorApiKeyAccount ? "sponsor-api-account" : ""} ${cardSkin}`}
+            className={`codex-account-card identity-pass ${isCurrent ? "current" : ""} ${isSelected ? "selected" : ""} ${isPendingOAuthAccount ? "pending-auth" : ""} ${isNewApiAccount ? "new-api-exclusive" : ""} ${isQuotaAwareApiKeyAccount ? "api-key-usage-account" : ""} ${isSponsorApiKeyAccount ? "sponsor-api-account" : ""} ${cardSkin}`}
             {...cardProps(account.id, items.map((item) => item.id))}
           >
             <div className="card-top">
@@ -763,6 +766,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                   onChange={() => handleToggleOverviewAccount(account.id)}
                 />
               </div>
+              <AccountEmblem id={account.id} />
               {isEditingApiKeyName ? (
                 <input
                   className="account-email inline-name-editor"
@@ -881,11 +885,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
             )}
             {isApiKeyAccount && (
               <>
-                <div className="account-sub-line">
-                  {renderApiKeyRevealLine(account)}
-                </div>
-                {renderOAuthBindingLine(account)}
-                <div className="account-sub-line codex-provider-inline-line">
+                <div className="account-sub-line codex-provider-inline-line pass-provider">
                   <span
                     className="codex-login-subline codex-provider-inline-text"
                     title={apiProviderLine}
@@ -903,27 +903,46 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     </button>
                   )}
                 </div>
-                <div className="account-sub-line codex-provider-inline-line">
-                  <span
-                    className="codex-login-subline codex-provider-inline-text"
-                    title={apiBaseUrlLine}
-                  >
-                    {apiBaseUrlLine}
-                  </span>
-                  {(isCockpitAccount || isSub2ApiUsageAccount || isTokenPlanUsageAccount || isOpenAIOfficialUsageAccount(account)) && (
-                    <button
-                      type="button"
-                      className="codex-provider-inline-switch"
-                      onClick={() => setApiKeyUsageDetailAccountId(account.id)}
-                      title={t(
-                        "codex.modelProviders.usage.detailTitle",
-                        "服务面板",
-                      )}
+                {!!account.api_model_catalog?.length && (
+                  <details className="pass-models">
+                    <summary>
+                      <Waypoints size={14}/>
+                      <span>{account.api_startup_model || account.api_model_catalog[0]}</span>
+                      <small>{t("apiKeyFun.models.count", {count: account.api_model_catalog.length})}</small>
+                      <ChevronRight size={14}/>
+                    </summary>
+                    <div>{account.api_model_catalog.map((name, i) =>
+                      <span key={i} className={name === account.api_startup_model ? 'preferred' : ''}>{name}</span>)}</div>
+                  </details>
+                )}
+                <details className="pass-details">
+                  <summary><Link2 size={14}/>{t("releaseHub.details")}<ChevronRight size={14}/></summary>
+                  <div className="account-sub-line">
+                    {renderApiKeyRevealLine(account)}
+                  </div>
+                  {renderOAuthBindingLine(account)}
+                  <div className="account-sub-line codex-provider-inline-line">
+                    <span
+                      className="codex-login-subline codex-provider-inline-text"
+                      title={apiBaseUrlLine}
                     >
-                      {t("common.detail", "详情")}
-                    </button>
-                  )}
-                </div>
+                      {apiBaseUrlLine}
+                    </span>
+                    {(isCockpitAccount || isSub2ApiUsageAccount || isTokenPlanUsageAccount || isOpenAIOfficialUsageAccount(account)) && (
+                      <button
+                        type="button"
+                        className="codex-provider-inline-switch"
+                        onClick={() => setApiKeyUsageDetailAccountId(account.id)}
+                        title={t(
+                          "codex.modelProviders.usage.detailTitle",
+                          "服务面板",
+                        )}
+                      >
+                        {t("common.detail", "详情")}
+                      </button>
+                    )}
+                  </div>
+                </details>
               </>
             )}
             {accountTags.length > 0 && (
@@ -1096,7 +1115,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     </button>
                   )}
                   <button
-                    className={`card-action-btn ${!isCurrent ? "success" : ""}`}
+                    className={`card-action-btn pass-go ${!isCurrent ? "success" : ""}`}
                     onClick={() => handleSwitch(account.id)}
                     disabled={!!switching || Boolean(switchOrLaunchBlockedReason)}
                     title={
@@ -1108,6 +1127,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     ) : (
                       <Play size={14} />
                     )}
+                    <span>{t("codex.switch", "切换")}</span>
                   </button>
                   {!isPendingOAuthAccount &&
                     (!isApiKeyAccount ||
@@ -1157,10 +1177,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
         return null;
       }
   
-      const isGridLocalAccessCard = overviewLayoutMode === "grid";
-      const showLocalAccessDetails = isGridLocalAccessCard
-        ? true
-        : localAccessDetailsExpanded;
+      const showLocalAccessDetails = localAccessDetailsExpanded;
       const baseUrl = resolveLocalAccessBaseUrl();
       const apiKeyDisplay = !localAccessCollection
         ? CODEX_LOCAL_ACCESS_FALLBACK_API_KEY_MASK
@@ -1237,48 +1254,38 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
           } ${showLocalAccessDetails ? "is-expanded" : "is-collapsed"}`}
         >
           <div className="folder-inline-header codex-local-access-header">
-            {isGridLocalAccessCard ? (
-              <>
-                <div className="folder-inline-info">
-                  <div className="codex-local-access-title-row">
-                    <span className="codex-local-access-current-mode">
-                      {t("codex.localAccess.title", "API 服务")}
-                    </span>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div
-                className="codex-local-access-summary-trigger"
-                role="button"
-                tabIndex={0}
-                onClick={() =>
-                  setLocalAccessDetailsExpanded((current) => !current)
-                }
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" && event.key !== " ") return;
-                  event.preventDefault();
-                  setLocalAccessDetailsExpanded((current) => !current);
-                }}
-                title={
-                  showLocalAccessDetails
-                    ? t("codex.localAccess.collapseDetails", "收起详情")
-                    : t("codex.localAccess.expandDetails", "展开详情")
-                }
-              >
-                <div className="folder-inline-info">
-                  <div className="codex-local-access-title-row">
-                    <span className="codex-local-access-current-mode">
-                      {t("codex.localAccess.title", "API 服务")}
-                    </span>
-                    <span className="codex-local-access-summary-text">
-                      {localAccessMemberCountLabel}
-                    </span>
-                  </div>
+            <div
+              aria-expanded={showLocalAccessDetails}
+              className="codex-local-access-summary-trigger"
+              role="button"
+              tabIndex={0}
+              onClick={() =>
+                setLocalAccessDetailsExpanded((current) => !current)
+              }
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                setLocalAccessDetailsExpanded((current) => !current);
+              }}
+              title={
+                showLocalAccessDetails
+                  ? t("codex.localAccess.collapseDetails", "收起详情")
+                  : t("codex.localAccess.expandDetails", "展开详情")
+              }
+            >
+              <div className="folder-inline-info">
+                <div className="codex-local-access-title-row">
+                  <span className="codex-local-access-current-mode">
+                    {t("codex.localAccess.title", "API 服务")}
+                  </span>
+                  <span className="codex-local-access-summary-text">
+                    {localAccessMemberCountLabel}
+                  </span>
                 </div>
               </div>
-            )}
+            </div>
             <div className="codex-local-access-header-actions">
+              {overviewLayoutMode === "grid" && <CodexAccountProxyButton account={apiServiceProxyAccount(t("codex.localAccess.title"))} />}
               <button
                 type="button"
                 className={`codex-local-access-instance-gateways${
@@ -1318,32 +1325,31 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               >
                 {localAccessStatusText}
               </span>
-              {!isGridLocalAccessCard && (
-                <button
-                  type="button"
-                  className="folder-icon-btn codex-local-access-toggle-btn"
-                  onClick={() =>
-                    setLocalAccessDetailsExpanded((current) => !current)
-                  }
-                  title={
-                    showLocalAccessDetails
-                      ? t("codex.localAccess.collapseDetails", "收起详情")
-                      : t("codex.localAccess.expandDetails", "展开详情")
-                  }
-                  aria-label={
-                    showLocalAccessDetails
-                      ? t("codex.localAccess.collapseDetails", "收起详情")
-                      : t("codex.localAccess.expandDetails", "展开详情")
-                  }
-                >
-                  <ChevronRight
-                    size={16}
-                    className={`codex-local-access-toggle-icon ${
-                      showLocalAccessDetails ? "is-open" : ""
-                    }`}
-                  />
-                </button>
-              )}
+              <button
+                aria-expanded={showLocalAccessDetails}
+                type="button"
+                className="folder-icon-btn codex-local-access-toggle-btn"
+                onClick={() =>
+                  setLocalAccessDetailsExpanded((current) => !current)
+                }
+                title={
+                  showLocalAccessDetails
+                    ? t("codex.localAccess.collapseDetails", "收起详情")
+                    : t("codex.localAccess.expandDetails", "展开详情")
+                }
+                aria-label={
+                  showLocalAccessDetails
+                    ? t("codex.localAccess.collapseDetails", "收起详情")
+                    : t("codex.localAccess.expandDetails", "展开详情")
+                }
+              >
+                <ChevronRight
+                  size={16}
+                  className={`codex-local-access-toggle-icon ${
+                    showLocalAccessDetails ? "is-open" : ""
+                  }`}
+                />
+              </button>
               <button
                 type="button"
                 className="folder-icon-btn codex-local-access-close-btn"
@@ -1361,7 +1367,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               </button>
             </div>
           </div>
-          <div className="account-sub-line"><CodexAccountProxyButton account={apiServiceProxyAccount(t("codex.localAccess.title"))} /></div>
+          {overviewLayoutMode !== "grid" && <div className="account-sub-line"><CodexAccountProxyButton account={apiServiceProxyAccount(t("codex.localAccess.title"))} /></div>}
           <CodexAccountProxyCard account={apiServiceProxyAccount(t("codex.localAccess.title"))} placement="summary" />
           <CodexAccountProxyCard account={apiServiceProxyAccount(t("codex.localAccess.title"))} placement="detailed" />
           {showLocalAccessDetails && (

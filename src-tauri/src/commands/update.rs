@@ -5,6 +5,44 @@ use crate::modules::update_checker::{
 };
 use std::time::Instant;
 
+/// Public metadata only. Never use relay credentials or accept a URL from the webview.
+#[tauri::command]
+pub async fn check_multi_relay_release() -> Result<String, &'static str> {
+    if !crate::modules::config::get_user_config().external_network_enabled {
+        return Err("offline");
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Release {
+        tag_name: String,
+        prerelease: bool,
+        draft: bool,
+    }
+
+    let response = reqwest::Client::builder()
+        .user_agent(concat!("Cockpit-Tools-Multi-Relay/", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(12))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "network")?
+        .get("https://api.github.com/repos/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest")
+        .header(reqwest::header::ACCEPT, "application/vnd.github+json")
+        .send()
+        .await
+        .map_err(|_| "network")?;
+    match response.status().as_u16() {
+        200 => {}
+        404 => return Err("missing"),
+        403 | 429 => return Err("limited"),
+        _ => return Err("network"),
+    }
+    let release: Release = response.json().await.map_err(|_| "invalid")?;
+    if release.prerelease || release.draft {
+        return Err("invalid");
+    }
+    Ok(release.tag_name)
+}
+
 /// Check if we should check for updates (based on interval settings)
 #[tauri::command]
 pub fn should_check_updates() -> Result<bool, String> {

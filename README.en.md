@@ -10,7 +10,15 @@ Google OAuth uses user-provided client credentials. [Google OAuth configuration]
 
 ## Download
 
-Windows x64 packages are built and checked for startup through GitHub Actions. macOS build source and a packaging script are included. The published v1.5.13 installer displays the former name, RelayShift. [Download v1.5.13](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/tag/v1.5.13)
+[Latest stable release and downloads](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) · [All releases](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases)
+
+Starting with v1.5.18, use the cloud icon or Settings → About → Check for updates. If a newer stable version exists, choose Download on GitHub to open its release page. Downloads and installation are manual. Automatic checks and notifications can be turned off separately in General settings.
+
+## Choosing a key and model
+
+Select a relay and key, test the connection, then choose a default model. In the Codex provider card view, a provider with two keys shows them side by side. Click a key to preview its models, then choose Launch to apply it to the selected instance. Use the dropdown for three or more keys.
+
+![Multi-relay workspace with sample data](docs/images/multi-relay-desk.png)
 
 [Build for macOS](BUILD-MACOS.md) · [Attribution and license](NOTICE.md)
 
@@ -374,9 +382,9 @@ Notes:
 
 ## Installation Guide
 
-Download `RelayShift-1.5.13-x64-setup.exe` from this repository's Releases page and run the installer. Windows 10/11 x64 and Microsoft Edge WebView2 Runtime are required. The unsigned installer uses per-user installation and the RelayShift publisher name.
+Check the version number and choose the file ending in `x64-setup.exe` under Assets on the [release page](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest). Version 1.5.13 uses the former name RelayShift. The installer uses the current user’s directory and requires Windows 10/11 x64 and Microsoft Edge WebView2 Runtime.
 
-The source attachment is `RelayShift-1.5.13-source.zip`. Follow the macOS guide to build a universal DMG on a Mac. macOS builds and startup verification are pending. [Build for macOS](BUILD-MACOS.md)
+To build a universal DMG from the corresponding source on a Mac, see [Build for macOS](BUILD-MACOS.md). macOS build and startup verification are pending.
 
 The Windows executable retains its verified Common Controls v6 manifest. The release build includes a startup check. If `0xc0000139` persists, include the full error text, Windows version and application version in an issue.
 
