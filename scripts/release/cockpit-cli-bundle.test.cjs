@@ -8,6 +8,12 @@ const { prepareCockpitCliBundle } = require('../cockpit-cli-bundle.cjs');
 function fixture(t) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-cli-bundle-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  // Keep the fake CLI inside this fixture even when builds use an external target.
+  const previous = process.env.CARGO_TARGET_DIR;
+  delete process.env.CARGO_TARGET_DIR;
+  t.after(() => {
+    if (previous !== undefined) process.env.CARGO_TARGET_DIR = previous;
+  });
   return repoRoot;
 }
 

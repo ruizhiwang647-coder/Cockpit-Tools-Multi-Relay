@@ -3,14 +3,14 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { spawnSync } = require("node:child_process");
+const { execFileSync, spawnSync } = require("node:child_process");
 const test = require("node:test");
 
 const workflowPath = path.join(__dirname, "..", "..", ".github", "workflows", "release.yml");
 const workflow = fs.readFileSync(workflowPath, "utf8");
 const repoRoot = path.resolve(__dirname, "../..");
 const bash = process.platform === "win32"
-  ? path.join(process.env.ProgramFiles, "Git", "bin", "bash.exe")
+  ? path.resolve(execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(), "../../../bin/bash.exe")
   : "bash";
 
 function jobBody(name, nextName) {
@@ -134,10 +134,33 @@ test("Universal consumes this run's verified thin inputs and does not recompile"
   }
 });
 
-test("trusted main CI and release jobs share caches, with correct platform separation", () => {
+test("Multi-Relay builds both architectures from the same release tag without publishing", () => {
+  const mac = fs.readFileSync(path.join(repoRoot, ".github/workflows/multi-relay-macos.yml"), "utf8");
+  assert.match(mac, /^on:\s+workflow_dispatch:/m);
+  assert.match(mac, /^permissions:\s+contents: read\s+env:/m);
+  assert.doesNotMatch(mac, /secrets\.|contents: write|gh release/);
+  const [build, pack] = mac.split(/^  package:\s*$/m);
+  assert.match(build, /target: \[aarch64-apple-darwin, x86_64-apple-darwin\]/);
+  for (const job of [build, pack]) {
+    assert.match(job, /ref: refs\/tags\/\$\{\{ inputs.tag \}\}/);
+    assert.match(job, /GITHUB_SHA="\$\(git rev-parse HEAD\)" node scripts\/release\/macos-universal\.cjs/);
+  }
+  assert.match(build, /--mode stage/);
+  assert.match(pack, /needs: build[\s\S]*--mode merge[\s\S]*lipo -verify_arch arm64 x86_64/);
+  assert.match(pack, /package-local-dmg\.cjs[\s\S]*shasum -a 256 -c[\s\S]*--frontend-smoke-test/);
+  const scripts = shellScripts(mac);
+  assert.ok(scripts.length >= 6);
+  for (const script of scripts) {
+    const result = spawnSync(bash, ["--noprofile", "--norc", "-n"], { input: script, encoding: "utf8" });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+
+test("the manual build matrix and release jobs share caches, with correct platform separation", () => {
   const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflows/build-matrix.yml"), "utf8");
   const cache = fs.readFileSync(path.join(__dirname, "../../.github/actions/host-build-cache/action.yml"), "utf8");
-  assert.match(ci, /push:\s+branches:[\s\S]*?- "main"/);
+  assert.match(ci, /^on:\s+workflow_dispatch:\s+concurrency:/m);
   assert.match(ci, /uses: \.\/.github\/actions\/host-build-cache\s+with:\s+target: \$\{\{ matrix.cache_target \}\}/);
   for (const target of ["windows", "windows-aarch64", "macos-aarch64", "macos-x86_64", "linux-x86_64", "linux-aarch64"]) {
     assert.ok(ci.includes(`cache_target: "${target}"`));
