@@ -12,7 +12,7 @@ Google OAuth uses user-provided client credentials. [Google OAuth configuration]
 
 [Latest stable release and downloads](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) · [All releases](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases)
 
-Starting with v1.5.18, use the cloud icon or Settings → About → Check for updates. If a newer stable version exists, choose Download on GitHub to open its release page. Downloads and installation are manual. Automatic checks and notifications can be turned off separately in General settings.
+Use the cloud icon or Settings → About → Check for updates. Starting with v1.5.19, notifications preview the first change. Choose View update details to read the GitHub release notes, then Download on GitHub to choose an installer. Downloads and installation are manual. Automatic checks and notifications can be turned off separately in General settings.
 
 ## Choosing a key and model
 

@@ -1,24 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
-import { ArrowUpRight, CircleCheck, CircleAlert, CloudDownload, Github, Radio, RefreshCw, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, CircleCheck, CircleAlert, CloudDownload, Github, Radio, RefreshCw, Sparkles, X } from 'lucide-react';
 import config from '../../src-tauri/tauri.conf.json';
-import { compareRelayRelease } from '../utils/multiRelayRelease';
+import { readRelayRelease, relayReleaseChanges, type RelayReleaseInfo } from '../utils/multiRelayRelease';
 import './MultiRelayUpdates.css';
 
-type Release = ReturnType<typeof compareRelayRelease>;
+type Release = ReturnType<typeof readRelayRelease>;
 type Progress = 'idle' | 'checking' | 'ready' | 'failed';
 const releases = config.bundle.homepage + '/releases';
 const cacheKey = 'multi-relay.release.v1';
 type Result = { release?: Release; checkedAt?: number };
 function restore(): Result {
   try {
-    const { tag, checkedAt } = JSON.parse(localStorage.getItem(cacheKey) || '{}');
-    if (typeof tag === 'string' && Number.isFinite(checkedAt) && checkedAt <= Date.now()
+    const { tag, body, checkedAt } = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+    if (typeof tag === 'string' && typeof body === 'string' && Number.isFinite(checkedAt) && checkedAt <= Date.now()
       && Date.now() - checkedAt < 86400000) {
-      return { release: compareRelayRelease(tag, config.version), checkedAt };
+      return { release: readRelayRelease({ tag, body }, config.version), checkedAt };
     }
   } catch { /* Ignore stale or unavailable local storage. */ }
   return {};
@@ -33,11 +33,13 @@ async function check() {
   if (useChannel.getState().phase === 'checking') return;
   useChannel.setState({ phase: 'checking', reason: undefined });
   try {
-    const tag = await invoke<string>('check_multi_relay_release');
-    const release = compareRelayRelease(tag, config.version);
+    const info = await invoke<RelayReleaseInfo>('check_multi_relay_release');
+    const release = readRelayRelease(info, config.version);
     const checkedAt = Date.now();
     useChannel.setState({ phase: 'ready', release, checkedAt });
-    try { localStorage.setItem(cacheKey, JSON.stringify({ tag, checkedAt })); } catch { /* In-memory only. */ }
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ tag: release.tag, body: release.body, checkedAt }));
+    } catch { /* In-memory only. */ }
     await invoke('update_last_check_time').catch(() => {});
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
@@ -66,12 +68,20 @@ export function ReleaseButton() {
   </button>;
 }
 
+function useReleaseChanges(release?: Release) {
+  const { i18n } = useTranslation();
+  const body = release?.body;
+  return useMemo(() => body ? relayReleaseChanges(body, i18n.language) : [], [body, i18n.language]);
+}
+
 export function ReleaseCard() {
   const { t } = useTranslation();
   const { phase, reason, checkedAt, release } = useChannel();
   const [fallback, setFallback] = useState('');
   const status = phase === 'ready' && release ? release.state : phase;
   const newer = status === 'available';
+  const changes = useReleaseChanges(release);
+  const notesLabel = t('releaseHub.changes', { version: release?.version });
   const visit = async () => {
     const url = newer && release ? releases + '/tag/' + release.tag : releases;
     setFallback('');
@@ -93,6 +103,18 @@ export function ReleaseCard() {
       <span>{t('releaseHub.latest')} <b>{phase === 'ready' && release ? 'v' + release.version : '—'}</b></span>
       {checkedAt && phase === 'ready' && <time dateTime={new Date(checkedAt).toISOString()}>{t('releaseHub.checked')} {new Date(checkedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</time>}
     </div>
+    {phase === 'ready' && release &&
+      <section className="relay-release-notes" aria-label={notesLabel}>
+        <h4>
+          <Sparkles size={15} aria-hidden="true" />{notesLabel}
+          {changes.length > 0 && <span>{t('releaseHub.changeCount', { count: changes.length })}</span>}
+        </h4>
+        {changes.length ? (
+          <ol key={release.tag} tabIndex={0} aria-label={notesLabel}>
+            {changes.map((change, index) => <li key={index}>{change}</li>)}
+          </ol>
+        ) : <p>{t('releaseHub.noChanges')}</p>}
+      </section>}
     <div className="release-buttons">
       <button type="button" className={'btn ' + (newer ? 'btn-secondary' : 'btn-primary')} onClick={() => { setFallback(''); void check(); }} disabled={phase === 'checking'}>
         <RefreshCw size={15} className={phase === 'checking' ? 'spin' : ''}/>{t('settings.about.checkUpdate')}
@@ -111,6 +133,7 @@ export function ReleaseCenter({ reminders }: { reminders: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [holding, setHolding] = useState(false);
   const notify = reminders && !open && phase === 'ready' && release?.state === 'available' && release.tag !== snoozed;
+  const changes = useReleaseChanges(notify ? release : undefined);
   useEffect(() => {
     if (!notify || holding) return;
     const timer = window.setTimeout(() => useChannel.setState({ snoozed: release.tag }), 12000);
@@ -145,7 +168,14 @@ export function ReleaseCenter({ reminders }: { reminders: boolean }) {
     {notify &&
       <aside className="release-nudge" onMouseEnter={() => setHolding(true)} onMouseLeave={() => setHolding(false)}
         onFocus={() => setHolding(true)} onBlur={() => setHolding(false)}>
-        <button type="button" onClick={openReleaseCenter}><CloudDownload size={19}/>{t('releaseHub.new', { version: release.version })}<ArrowUpRight size={15}/></button>
+        <button type="button" onClick={openReleaseCenter} aria-haspopup="dialog">
+          <CloudDownload size={19} aria-hidden="true"/>
+          <span className="release-preview" aria-live="polite">
+            <strong>{t('releaseHub.new', { version: release.version })}</strong>
+            <span>{changes[0] || t('releaseHub.noChanges')}</span>
+            <span className="release-more">{t('releaseHub.viewChanges')}<ChevronRight size={13} aria-hidden="true"/></span>
+          </span>
+        </button>
         <button type="button" aria-label={t('common.close')} onClick={close}><X size={15}/></button>
       </aside>}
     <dialog className="release-sheet" ref={dialog} aria-label={t('settings.about.checkUpdate')}

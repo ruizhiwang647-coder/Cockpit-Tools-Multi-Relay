@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Preview release notes in update notifications.** The notification shows the first change in the latest stable GitHub release. Select View update details or check for updates in Settings → About to read the list before deciding whether to download.
+
 ## [1.5.10] - 2026-12-09
 
 ### Added

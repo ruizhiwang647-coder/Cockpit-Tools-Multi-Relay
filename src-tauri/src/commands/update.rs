@@ -5,18 +5,23 @@ use crate::modules::update_checker::{
 };
 use std::time::Instant;
 
-/// Public metadata only. Never use relay credentials or accept a URL from the webview.
+#[derive(serde::Deserialize, serde::Serialize)]
+pub struct MultiRelayRelease {
+    #[serde(rename(deserialize = "tag_name"))]
+    tag: String,
+    body: Option<String>,
+    #[serde(skip_serializing)]
+    prerelease: bool,
+    #[serde(skip_serializing)]
+    draft: bool,
+}
+
+/// Fetch the tag and notes together so they always refer to the same stable release.
+/// Never use relay credentials or accept a URL from the webview.
 #[tauri::command]
-pub async fn check_multi_relay_release() -> Result<String, &'static str> {
+pub async fn check_multi_relay_release() -> Result<MultiRelayRelease, &'static str> {
     if !crate::modules::config::get_user_config().external_network_enabled {
         return Err("offline");
-    }
-
-    #[derive(serde::Deserialize)]
-    struct Release {
-        tag_name: String,
-        prerelease: bool,
-        draft: bool,
     }
 
     let response = reqwest::Client::builder()
@@ -36,11 +41,11 @@ pub async fn check_multi_relay_release() -> Result<String, &'static str> {
         403 | 429 => return Err("limited"),
         _ => return Err("network"),
     }
-    let release: Release = response.json().await.map_err(|_| "invalid")?;
+    let release: MultiRelayRelease = response.json().await.map_err(|_| "invalid")?;
     if release.prerelease || release.draft {
         return Err("invalid");
     }
-    Ok(release.tag_name)
+    Ok(release)
 }
 
 /// Check if we should check for updates (based on interval settings)

@@ -1,6 +1,11 @@
 {
   "releaseHub": {
     "new": "Version {{version}} is available",
+    "changes": "What’s new in v{{version}}",
+    "changeCount_one": "{{count}} change",
+    "changeCount_other": "{{count}} changes",
+    "viewChanges": "View update details",
+    "noChanges": "No release notes were provided for this version.",
     "stable": "Stable",
     "idle": "Software updates",
     "checking": "Checking GitHub…",
