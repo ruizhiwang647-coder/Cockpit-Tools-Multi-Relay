@@ -48,6 +48,134 @@ pub async fn check_multi_relay_release() -> Result<MultiRelayRelease, &'static s
     Ok(release)
 }
 
+const RELEASE_ASSETS: &str =
+    "https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/download";
+type VerifiedInstaller = (tauri_plugin_updater::Update, Vec<u8>);
+static PENDING: tokio::sync::Mutex<Option<VerifiedInstaller>> = tokio::sync::Mutex::const_new(None);
+
+#[derive(Clone, serde::Serialize)]
+pub struct DownloadProgress {
+    received: u64,
+    total: Option<u64>,
+    verifying: bool,
+}
+
+fn stable_version(version: &str) -> bool {
+    version.split('.').count() == 3
+        && version.split('.').all(|part| {
+            (1..=9).contains(&part.len())
+                && (part.len() == 1 || !part.starts_with('0'))
+                && part.bytes().all(|b| b.is_ascii_digit())
+        })
+}
+
+// The updater verifies both the bytes and the trusted comment. Bind the latter
+// to the displayed version as well, so an older signed installer cannot be reused.
+fn matches_signed_version(encoded: &str, version: &str) -> bool {
+    use base64::Engine;
+    let Ok(decoded) = base64::engine::general_purpose::STANDARD.decode(encoded) else {
+        return false;
+    };
+    let Ok(text) = std::str::from_utf8(&decoded) else {
+        return false;
+    };
+    let Ok(signature) = minisign_verify::Signature::decode(text) else {
+        return false;
+    };
+    let mut versions = signature
+        .trusted_comment()
+        .split('\t')
+        .filter_map(|field| field.strip_prefix("version:"));
+    versions.next() == Some(version) && versions.next().is_none()
+}
+
+#[tauri::command]
+pub async fn download_multi_relay_update(
+    app: tauri::AppHandle,
+    version: String,
+    on_progress: tauri::ipc::Channel<DownloadProgress>,
+) -> Result<(), &'static str> {
+    use tauri_plugin_updater::{Error, UpdaterExt};
+    if !crate::modules::config::get_user_config().external_network_enabled {
+        return Err("offline");
+    }
+    if !cfg!(all(windows, target_arch = "x86_64")) || !stable_version(&version) {
+        return Err("noPackage");
+    }
+    let mut pending = PENDING.try_lock().map_err(|_| "busy")?;
+    if let Some((update, _)) = pending.as_ref() {
+        if update.version == version {
+            return Ok(());
+        }
+    }
+    *pending = None;
+    let base = format!("{RELEASE_ASSETS}/v{version}");
+    let manifest = format!("{base}/latest.json").parse().map_err(|_| "noPackage")?;
+    let updater = app
+        .updater_builder()
+        .endpoints(vec![manifest])
+        .map_err(|_| "noPackage")?
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|_| "noPackage")?;
+    // The default Tauri comparator only accepts versions newer than this app.
+    let mut update = updater
+        .check()
+        .await
+        .map_err(|e| match e {
+            Error::Reqwest(_) | Error::Network(_) => "network",
+            _ => "noPackage",
+        })?
+        .ok_or("noPackage")?;
+    let expected = format!("{base}/Cockpit-Tools-Multi-Relay-{version}-x64-setup.exe");
+    if update.version != version || update.download_url.as_str() != expected {
+        return Err("unverified");
+    }
+    let mut received = 0u64;
+    let mut last = 0u64;
+    update.timeout = Some(std::time::Duration::from_secs(240));
+    let bytes = update
+        .download(
+            |chunk, total| {
+                received += chunk as u64;
+                if last == 0 || received - last >= 256 * 1024 || total == Some(received) {
+                    last = received;
+                    let _ = on_progress.send(DownloadProgress { received, total, verifying: false });
+                }
+            },
+            || {
+                let _ = on_progress.send(DownloadProgress { received: 0, total: None, verifying: true });
+            },
+        )
+        .await
+        .map_err(|e| match e {
+            Error::Minisign(_) | Error::Base64(_) | Error::SignatureUtf8(_) => "unverified",
+            _ => "network",
+        })?;
+    if !matches_signed_version(&update.signature, &version) {
+        return Err("unverified");
+    }
+    *pending = Some((update, bytes));
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn install_multi_relay_update(version: String) -> Result<(), &'static str> {
+    use crate::modules::codex_local_access;
+    let pending = PENDING.try_lock().map_err(|_| "busy")?;
+    let (update, bytes) = pending.as_ref().ok_or("noPackage")?;
+    if update.version != version {
+        return Err("unverified");
+    }
+    if Box::pin(codex_local_access::prepare_local_access_gateway_for_restart()).await.is_err()
+        || update.install(bytes).is_err()
+    {
+        let _ = Box::pin(codex_local_access::resume_local_access_after_failed_update()).await;
+        return Err("installFailed");
+    }
+    Ok(())
+}
+
 /// Check if we should check for updates (based on interval settings)
 #[tauri::command]
 pub fn should_check_updates() -> Result<bool, String> {

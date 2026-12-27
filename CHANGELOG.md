@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.5.20] - 2026-12-27
+
+### Added
+
+- **Download updates in the Windows x64 app.** Close the panel while a download runs. After signature and version verification, select Install and restart when ready. Retry failed downloads or use the GitHub link.
+
+## [1.5.19] - 2026-12-27
+
 ### Added
 
 - **Preview release notes in update notifications.** The notification shows the first change in the latest stable GitHub release. Select View update details or check for updates in Settings → About to read the list before deciding whether to download.

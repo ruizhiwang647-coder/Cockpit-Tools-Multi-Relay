@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { Channel, invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
@@ -7,10 +7,14 @@ import { ArrowUpRight, ChevronRight, CircleCheck, CircleAlert, CloudDownload, Gi
 import config from '../../src-tauri/tauri.conf.json';
 import { readRelayRelease, relayReleaseChanges, type RelayReleaseInfo } from '../utils/multiRelayRelease';
 import './MultiRelayUpdates.css';
+import { isPlatformRuntimeSupported } from '../utils/platformRuntimeSupport';
 
 type Release = ReturnType<typeof readRelayRelease>;
 type Progress = 'idle' | 'checking' | 'ready' | 'failed';
+type Transfer = 'idle' | 'preparing' | 'downloading' | 'verifying' | 'downloaded' | 'installing' | 'failed';
+type DownloadProgress = { received: number; total: number | null; verifying: boolean };
 const releases = config.bundle.homepage + '/releases';
+const directUpdate = isPlatformRuntimeSupported('windows-only');
 const cacheKey = 'multi-relay.release.v1';
 type Result = { release?: Release; checkedAt?: number };
 function restore(): Result {
@@ -27,11 +31,49 @@ function restore(): Result {
 const initial = restore();
 const useChannel = create<Result & {
   open: boolean; phase: Progress; reason?: string; reminders: boolean; snoozed?: string;
-}>(() => ({ ...initial, phase: initial.release ? 'ready' : 'idle', open: false, reminders: false }));
+  transfer: Transfer; percent?: number; error?: string;
+}>(() => ({ ...initial, phase: initial.release ? 'ready' : 'idle', open: false, reminders: false, transfer: 'idle' }));
+
+function transferActive(transfer: Transfer) {
+  return transfer !== 'idle' && transfer !== 'failed';
+}
+
+async function downloadUpdate() {
+  const { phase, release, transfer } = useChannel.getState();
+  if (phase !== 'ready' || release?.state !== 'available' || transferActive(transfer)) return;
+  useChannel.setState({ transfer: 'preparing', percent: undefined, error: undefined });
+  const onProgress = new Channel<DownloadProgress>();
+  onProgress.onmessage = ({ received, total, verifying }) => {
+    const current = useChannel.getState().transfer;
+    if (current !== 'preparing' && current !== 'downloading') return;
+    const percent = total && total > 0 ? Math.min(100, Math.floor(received * 100 / total)) : undefined;
+    useChannel.setState({ transfer: verifying ? 'verifying' : 'downloading', percent });
+  };
+  try {
+    await invoke('download_multi_relay_update', { version: release.version, onProgress });
+    // Only the native updater can mark the package as verified.
+    useChannel.setState({ transfer: 'downloaded', percent: 100, snoozed: undefined });
+  } catch (error) {
+    const reason = String(error);
+    useChannel.setState({ transfer: 'failed', error: ['offline', 'noPackage', 'unverified'].includes(reason) ? reason : 'downloadFailed' });
+  }
+}
+
+async function installUpdate() {
+  const { release, transfer } = useChannel.getState();
+  if (transfer !== 'downloaded' || release?.state !== 'available') return;
+  useChannel.setState({ transfer: 'installing' });
+  try {
+    await invoke('install_multi_relay_update', { version: release.version });
+  } catch {
+    useChannel.setState({ transfer: 'failed', error: 'installFailed' });
+  }
+}
 
 async function check() {
-  if (useChannel.getState().phase === 'checking') return;
-  useChannel.setState({ phase: 'checking', reason: undefined });
+  const { phase, transfer } = useChannel.getState();
+  if (phase === 'checking' || transferActive(transfer)) return;
+  useChannel.setState({ phase: 'checking', reason: undefined, transfer: 'idle', error: undefined });
   try {
     const info = await invoke<RelayReleaseInfo>('check_multi_relay_release');
     const release = readRelayRelease(info, config.version);
@@ -76,10 +118,13 @@ function useReleaseChanges(release?: Release) {
 
 export function ReleaseCard() {
   const { t } = useTranslation();
-  const { phase, reason, checkedAt, release } = useChannel();
+  const { phase, reason, checkedAt, release, transfer, percent, error } = useChannel();
   const [fallback, setFallback] = useState('');
   const status = phase === 'ready' && release ? release.state : phase;
   const newer = status === 'available';
+  const busy = transferActive(transfer);
+  const downloaded = transfer === 'downloaded';
+  const transferring = transfer === 'preparing' || transfer === 'downloading' || transfer === 'verifying';
   const changes = useReleaseChanges(release);
   const notesLabel = t('releaseHub.changes', { version: release?.version });
   const visit = async () => {
@@ -96,7 +141,7 @@ export function ReleaseCard() {
     <div className="release-copy">
       <div className="release-channel"><Github size={14} /> GitHub &nbsp; / &nbsp; {t('releaseHub.stable')}</div>
       <h3 aria-live="polite">{newer ? t('releaseHub.new', { version: release?.version }) : t('releaseHub.' + status)}</h3>
-      <p>{phase === 'failed' ? t('releaseHub.' + reason) : t('releaseHub.manual')}</p>
+      <p>{phase === 'failed' ? t('releaseHub.' + reason) : t('releaseHub.' + (newer ? directUpdate ? 'confirmFirst' : 'noPackage' : 'manual'))}</p>
     </div>
     <div className="release-trace">
       <span>{t('releaseHub.installed')} <b>v{config.version}</b></span>
@@ -115,11 +160,22 @@ export function ReleaseCard() {
           </ol>
         ) : <p>{t('releaseHub.noChanges')}</p>}
       </section>}
+    {newer && transfer !== 'idle' &&
+      <div className="release-transfer" role="status" data-phase={transfer}>
+        <span>{t('releaseHub.' + (error ?? transfer))}</span>
+        {transfer === 'downloading' && percent != null && <b>{percent}%</b>}
+        {transferring && <progress value={percent} max={100} aria-label={t('releaseHub.downloading')} />}
+      </div>}
     <div className="release-buttons">
-      <button type="button" className={'btn ' + (newer ? 'btn-secondary' : 'btn-primary')} onClick={() => { setFallback(''); void check(); }} disabled={phase === 'checking'}>
+      {newer && directUpdate && <button type="button" className="btn btn-primary release-pull" disabled={busy && !downloaded}
+        onClick={downloaded ? installUpdate : downloadUpdate}>
+        {busy && !downloaded ? <RefreshCw size={15} className="spin"/> : <CloudDownload size={16}/>}
+        {t('releaseHub.' + (downloaded ? 'installNow' : busy ? transfer : error ? 'retry' : 'pull'))}
+      </button>}
+      {!busy && <button type="button" className={'btn ' + (newer ? 'btn-secondary' : 'btn-primary')} onClick={() => { setFallback(''); void check(); }} disabled={phase === 'checking'}>
         <RefreshCw size={15} className={phase === 'checking' ? 'spin' : ''}/>{t('settings.about.checkUpdate')}
-      </button>
-      <button type="button" className={'btn release-visit ' + (newer ? 'btn-primary' : 'btn-ghost')} onClick={visit}>
+      </button>}
+      <button type="button" className="btn release-visit btn-ghost" onClick={visit} disabled={transfer === 'installing'}>
         {t(newer ? 'releaseHub.download' : 'releaseHub.history')}<ArrowUpRight size={16}/>
       </button>
     </div>
@@ -129,10 +185,11 @@ export function ReleaseCard() {
 
 export function ReleaseCenter({ reminders }: { reminders: boolean }) {
   const { t } = useTranslation();
-  const { open, release, snoozed, phase } = useChannel();
+  const { open, release, snoozed, phase, transfer } = useChannel();
   const dialog = useRef<HTMLDialogElement>(null);
   const [holding, setHolding] = useState(false);
-  const notify = reminders && !open && phase === 'ready' && release?.state === 'available' && release.tag !== snoozed;
+  const notify = reminders && !open && phase === 'ready' && release?.state === 'available' && release.tag !== snoozed
+    && (!transferActive(transfer) || transfer === 'downloaded');
   const changes = useReleaseChanges(notify ? release : undefined);
   useEffect(() => {
     if (!notify || holding) return;
@@ -171,8 +228,8 @@ export function ReleaseCenter({ reminders }: { reminders: boolean }) {
         <button type="button" onClick={openReleaseCenter} aria-haspopup="dialog">
           <CloudDownload size={19} aria-hidden="true"/>
           <span className="release-preview" aria-live="polite">
-            <strong>{t('releaseHub.new', { version: release.version })}</strong>
-            <span>{changes[0] || t('releaseHub.noChanges')}</span>
+            <strong>{t(transfer === 'downloaded' ? 'releaseHub.readyToInstall' : 'releaseHub.new', { version: release.version })}</strong>
+            <span>{transfer === 'downloaded' ? t('releaseHub.downloaded') : changes[0] || t('releaseHub.noChanges')}</span>
             <span className="release-more">{t('releaseHub.viewChanges')}<ChevronRight size={13} aria-hidden="true"/></span>
           </span>
         </button>

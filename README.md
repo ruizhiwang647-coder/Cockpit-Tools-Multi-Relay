@@ -12,7 +12,7 @@ Google OAuth 已改为自行配置，相关变量与授权限制见说明。[Goo
 
 [查看最新正式版和下载文件](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) · [全部发布记录](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases)
 
-点击顶部的云朵图标或进入「设置 → 关于 → 检查更新」即可比较版本。从 v1.5.19 开始，新版提醒会预览第一项改动。点「查看更新详情」可阅读 GitHub 正式版的更新说明，再点「去 GitHub 下载」选择安装包。软件不会自动下载或安装。在「设置 → 通用」中可以分别关闭自动检查和更新提醒。
+点击顶部云朵图标或进入「设置 → 关于 → 检查更新」即可查看 GitHub 正式版的更新说明。Windows x64 从 v1.5.20 起支持「下载更新」。下载时可收起面板，签名和版本校验通过后，点「安装并重启」完成升级。退出软件会清除待安装的包。旧版首次升级及其他平台请在 GitHub 手动下载。可在「设置 → 通用」分别关闭自动检查和提醒。[更新包发布说明](docs/multi-relay-updates.md)
 
 ## 选择密钥和模型
 
