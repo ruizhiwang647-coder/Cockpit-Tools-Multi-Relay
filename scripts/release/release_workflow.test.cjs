@@ -146,8 +146,11 @@ test("Multi-Relay builds both architectures from the same release tag without pu
     assert.match(job, /GITHUB_SHA="\$\(git rev-parse HEAD\)" node scripts\/release\/macos-universal\.cjs/);
   }
   assert.match(build, /--mode stage/);
-  assert.match(pack, /needs: build[\s\S]*--mode merge[\s\S]*lipo -verify_arch arm64 x86_64/);
+  assert.match(pack, /needs: build[\s\S]*--mode merge[\s\S]*lipo "[^"]+" -verify_arch arm64 x86_64/);
   assert.match(pack, /package-local-dmg\.cjs[\s\S]*shasum -a 256 -c[\s\S]*--frontend-smoke-test/);
+  const local = fs.readFileSync(path.join(__dirname, "build-multi-relay-macos.sh"), "utf8");
+  assert.equal(local.match(/lipo "[^"]+" -verify_arch arm64 x86_64/g)?.length, 2);
+  assert.match(pack, /GITHUB_RUN_ID="\$SOURCE_RUN"/);
   const scripts = shellScripts(mac);
   assert.ok(scripts.length >= 6);
   for (const script of scripts) {

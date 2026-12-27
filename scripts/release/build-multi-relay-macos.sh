@@ -41,8 +41,8 @@ plist="$app/Contents/Info.plist"
 main="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" == "$version" ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" == "$identifier" ]]
-xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$main"
-xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/cockpit-cli-bundled"
+xcrun lipo "$app/Contents/MacOS/$main" -verify_arch arm64 x86_64
+xcrun lipo "$app/Contents/MacOS/cockpit-cli-bundled" -verify_arch arm64 x86_64
 "$app/Contents/MacOS/cockpit-cli-bundled" --version
 
 stage="$(mktemp -d "${TMPDIR:-/tmp}/cockpit-macos-stage.XXXXXXXX")"

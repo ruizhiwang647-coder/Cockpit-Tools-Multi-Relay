@@ -8,6 +8,10 @@ on:
         description: Published version tag (vX.Y.Z)
         required: true
         type: string
+      source_run:
+        description: Optional previous build run ID for packaging the same release again
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -23,6 +27,7 @@ env:
 
 jobs:
   build:
+    if: inputs.source_run == ''
     runs-on: macos-latest
     timeout-minutes: 120
     strategy:
@@ -70,6 +75,12 @@ jobs:
 
   package:
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (inputs.source_run != '' && needs.build.result == 'skipped')) }}
+    permissions:
+      actions: read
+      contents: read
+    env:
+      SOURCE_RUN: ${{ inputs.source_run || github.run_id }}
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -81,14 +92,25 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Check the source workflow before reusing an earlier build
+        if: inputs.source_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq \
+            '[.path,.head_branch,.event,.status,.head_repository.full_name] | join(" ")' \
+            | grep -Fx ".github/workflows/multi-relay-macos.yml main workflow_dispatch completed $GITHUB_REPOSITORY"
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SOURCE_RUN }}
           pattern: '*-apple-darwin'
           path: slices
       - name: Merge verified binaries and build the app bundle
         run: |
           npm ci --prefer-offline --no-audit --no-fund
-          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/release/macos-universal.cjs \
+          GITHUB_RUN_ID="$SOURCE_RUN" GITHUB_SHA="$(git rev-parse HEAD)" node scripts/release/macos-universal.cjs \
             --mode merge --inputs slices --version "${RELEASE_TAG#v}"
           node scripts/tauri.cjs bundle --ci --target universal-apple-darwin --bundles app \
             --config src-tauri/tauri.multi-relay-macos.conf.json
@@ -101,7 +123,7 @@ jobs:
           [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" == "$(node -p "require('./src-tauri/tauri.conf.json').identifier")" ]]
           main="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
           for exe in "$main" cockpit-cli-bundled; do
-            xcrun lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/$exe"
+            xcrun lipo "$app/Contents/MacOS/$exe" -verify_arch arm64 x86_64
           done
           "$app/Contents/MacOS/cockpit-cli-bundled" --version
           echo "MAIN_EXE=$PWD/$app/Contents/MacOS/$main" >> "$GITHUB_ENV"
