@@ -142,18 +142,67 @@ jobs:
           retention-days: 14
           compression-level: 0
           overwrite: true
-      - name: Test the packaged frontend without accessing user accounts
+      # A hidden WKWebView can defer requestAnimationFrame indefinitely and omit
+      # tauri:// resources from performance entries. Test the visible app instead.
+      - name: Start the app from the DMG with a clean profile
+        timeout-minutes: 4
         run: |
-          mkdir -p "$PWD/test-launch"
-          testdir="$(cd test-launch && pwd -P)"
-          printf 'cockpit-frontend-smoke-v1' > "$testdir/frontend-smoke.allowed"
-          "$MAIN_EXE" --frontend-smoke-test "$testdir"
-          node -e "const r=require('./test-launch/webview-evidence.json'); console.log(r.status, r.eventLoopExited); if(r.status!=='Passed'||!r.eventLoopExited) process.exit(1)"
+          set -euo pipefail
+          root="$(mktemp -d)"
+          mkdir -p "$root/mount" "$root/home" "$root/data"
+          hdiutil attach -readonly -nobrowse -mountpoint "$root/mount" target/mac-release/*.dmg
+          trap 'hdiutil detach "$root/mount"' EXIT
+          ditto "$root/mount"/*.app "$root/launch.app"
+          hdiutil detach "$root/mount"
+          trap - EXIT
+          main="$root/launch.app/Contents/MacOS/$(basename "$MAIN_EXE")"
+          cmp "$MAIN_EXE" "$main"
+          codesign --verify --deep --strict "$root/launch.app"
+          cat > "$root/window.swift" <<'SWIFT'
+          import CoreGraphics
+          import Foundation
+          let pid = Int(CommandLine.arguments[1])!
+          let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+          for window in windows where (window[kCGWindowOwnerPID as String] as? Int) == pid {
+              guard let bounds = window[kCGWindowBounds as String] as? [String: NSNumber],
+                  let width = bounds["Width"]?.intValue, let height = bounds["Height"]?.intValue,
+                  width >= 800, height >= 500, (window[kCGWindowLayer as String] as? Int) == 0 else { continue }
+              print("\(width)x\(height)")
+              exit(0)
+          }
+          exit(1)
+          SWIFT
+          xcrun swiftc "$root/window.swift" -o "$root/window"
+          echo '{"external_network_enabled":false,"diagnostics_error_reporting_enabled":false,"ws_enabled":false,"report_enabled":false}' > "$root/data/config.json"
+          env -i HOME="$root/home" TMPDIR="$TMPDIR" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+            COCKPIT_TOOLS_DATA_DIR="$root/data" "$main" > "$root/output" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..35}; do
+            kill -0 "$pid"
+            if grep -qs 'stage=react_mounted' "$root/data/logs"/app.log*; then break; fi
+            sleep 1
+          done
+          for stage in script_loaded react_mount_start react_mounted; do
+            grep -q "stage=$stage" "$root/data/logs"/app.log*
+            echo "Confirmed $stage"
+          done
+          first="$("$root/window" "$pid")"
+          sleep 6
+          kill -0 "$pid"
+          second="$("$root/window" "$pid")"
+          if grep -Eq '前端启动超时|捕获 Rust panic|前端错误事件: level=(fatal|error)' "$root/data/logs"/app.log*; then
+            echo "Application logged a startup error"
+            exit 1
+          fi
+          digest="$(shasum -a 256 "$main" | cut -d ' ' -f 1)"
+          mkdir -p test-launch
+          printf '{"arch":"%s","window":["%s","%s"],"stage":"react_mounted","artifactSha256":"%s"}\n' \
+            "$(uname -m)" "$first" "$second" "$digest" | tee test-launch/macos-startup.json
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: macOS-launch-result
-          path: test-launch/webview-evidence.json
-          if-no-files-found: ignore
+          path: test-launch/macos-startup.json
+          if-no-files-found: error
           retention-days: 7
           overwrite: true
