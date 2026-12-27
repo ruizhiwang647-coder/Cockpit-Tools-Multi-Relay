@@ -287,9 +287,9 @@ Observações:
 
 ## Guia de Instalação
 
-Baixe `RelayShift-1.5.13-x64-setup.exe` na página Releases deste repositório e execute o instalador. Requer Windows 10/11 x64 e Microsoft Edge WebView2 Runtime. O instalador sem assinatura instala o aplicativo para o usuário atual.
+**Windows 10/11 x64** — Baixe o instalador com o sufixo `x64-setup.exe` na [página de versões](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest). A instalação é feita para o usuário atual e requer o Microsoft Edge WebView2 Runtime.
 
-O arquivo `RelayShift-1.5.13-source.zip` inclui o script para compilar um DMG universal no macOS. A compilação e a inicialização no macOS aguardam verificação. [Compilar para macOS](BUILD-MACOS.md)
+**macOS 12 ou posterior** — Baixe o arquivo com o sufixo `macOS-universal.dmg` na mesma página para Macs com chip Apple ou Intel. Abra o DMG e arraste o aplicativo para Aplicativos. A assinatura é ad hoc e o aplicativo não foi autenticado pela Apple. Confira a origem e a [soma de verificação SHA-256](BUILD-MACOS.md).
 
 ---
 

@@ -44,7 +44,7 @@ Google OAuth 已改为自行配置，相关变量与授权限制见说明。[Goo
 
 🇺🇸 English · 🇨🇳 简体中文 · 繁體中文 · 🇯🇵 日本語 · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇮🇹 Italiano · 🇰🇷 한국어 · 🇧🇷 Português · 🇷🇺 Русский · 🇹🇷 Türkçe · 🇵🇱 Polski · 🇨🇿 Čeština · 🇸🇦 العربية · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia
 
-**本版交付平台**：Windows x64 安装包与 macOS 打包源码。
+提供 Windows x64 安装包和适用于 Apple 芯片与 Intel 的 macOS 通用 DMG。
 
 ---
 
@@ -379,9 +379,9 @@ Grok CLI 默认实例通常直接沿用官方 `~/.grok` 目录，启动时不设
 
 ## 安装指南
 
-在 [GitHub 正式版](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) 的 Assets 中选择以 `x64-setup.exe` 结尾的文件。请先核对版本号。v1.5.13 沿用旧名称 RelayShift。Windows 10/11 x64 需安装 Microsoft Edge WebView2 Runtime，安装向导默认安装到当前用户目录。
+**Windows 10/11 x64**　从 [GitHub 正式版](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest) 下载以 `x64-setup.exe` 结尾的文件。运行安装向导时默认安装到当前用户目录。应用需要 Microsoft Edge WebView2 Runtime。
 
-在 Mac 上从对应版本的源码构建通用架构 DMG，请参阅 [macOS 打包说明](BUILD-MACOS.md)。本版 macOS 构建与启动验证待完成。
+**macOS 12 及以上**　从同一发布页下载以 `macOS-universal.dmg` 结尾的文件。打开后将应用拖到「应用程序」文件夹。此版本使用临时签名，未经 Apple 公证。首次打开可能会收到安全提示，请先核对来源并按[校验说明](BUILD-MACOS.md)检查 SHA-256。
 
 Windows 主程序沿用已核对的 Common Controls v6 清单，本版发布构建包含启动检查。若仍遇到 `0xc0000139`，请提交完整错误文字、Windows 版本和应用版本，便于定位缺失的入口点。
 

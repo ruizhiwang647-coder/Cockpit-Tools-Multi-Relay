@@ -43,7 +43,7 @@ A **universal AI IDE account management tool**, currently supporting **Antigravi
 
 🇺🇸 English · 🇨🇳 简体中文 · 繁體中文 · 🇯🇵 日本語 · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇮🇹 Italiano · 🇰🇷 한국어 · 🇧🇷 Português · 🇷🇺 Русский · 🇹🇷 Türkçe · 🇵🇱 Polski · 🇨🇿 Čeština · 🇸🇦 العربية · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia
 
-**Edition deliverables** — Windows x64 installer and macOS build source.
+Packages are available for Windows x64 and macOS (Apple silicon and Intel).
 
 ---
 
@@ -382,9 +382,9 @@ Notes:
 
 ## Installation Guide
 
-Check the version number and choose the file ending in `x64-setup.exe` under Assets on the [release page](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest). Version 1.5.13 uses the former name RelayShift. The installer uses the current user’s directory and requires Windows 10/11 x64 and Microsoft Edge WebView2 Runtime.
+**Windows 10/11 x64** — Download the file ending in `x64-setup.exe` on the [release page](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest). The installer uses the current user’s directory. The app requires Microsoft Edge WebView2 Runtime.
 
-To build a universal DMG from the corresponding source on a Mac, see [Build for macOS](BUILD-MACOS.md). macOS build and startup verification are pending.
+**macOS 12 or later** — Download the file ending in `macOS-universal.dmg` on the same release page. Open it and drag the app to Applications. The app has an ad hoc signature and has not been notarized by Apple. macOS may warn on first launch. Verify the source and [SHA-256 checksum](BUILD-MACOS.md) first.
 
 The Windows executable retains its verified Common Controls v6 manifest. The release build includes a startup check. If `0xc0000139` persists, include the full error text, Windows version and application version in an issue.
 

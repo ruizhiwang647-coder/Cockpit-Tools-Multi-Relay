@@ -318,9 +318,9 @@ ZCode 인스턴스를 Electron 사용자 데이터, 세션 데이터, ZCode 데�
 
 ## 설치 가이드
 
-이 저장소의 Releases에서 `RelayShift-1.5.13-x64-setup.exe`를 다운로드하여 설치합니다. Windows 10/11 x64와 Microsoft Edge WebView2 Runtime이 필요합니다. 설치 프로그램은 서명되지 않았으며 현재 사용자용으로 설치됩니다.
+**Windows 10/11 x64** — [릴리스 페이지](https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/latest)에서 이름이 `x64-setup.exe`로 끝나는 파일을 다운로드하세요. 현재 사용자용으로 설치되며 Microsoft Edge WebView2 Runtime이 필요합니다.
 
-`RelayShift-1.5.13-source.zip`에는 macOS 범용 DMG 빌드 스크립트가 포함되어 있습니다. macOS 빌드 및 실행 검증은 아직 진행되지 않았습니다. [macOS 빌드](BUILD-MACOS.md)
+**macOS 12 이상** — 같은 페이지에서 이름이 `macOS-universal.dmg`로 끝나는 파일을 다운로드하세요. Apple Silicon과 Intel Mac 모두 지원합니다. DMG를 열고 앱을 응용 프로그램 폴더로 드래그하세요. 임시 서명된 앱이며 Apple 공증을 받지 않았으므로 출처와 [SHA-256 체크섬](BUILD-MACOS.md)을 확인하세요.
 
 ---
 
