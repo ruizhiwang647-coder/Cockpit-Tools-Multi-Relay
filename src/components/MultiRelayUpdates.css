@@ -1,4 +1,7 @@
 .release-trigger { position:relative; }
+.release-mini-progress { font-size:11px; font-variant-numeric:tabular-nums; line-height:1; }
+/* Keep the pointer over the same control when cancel replaces the action row. */
+.app-container .release-card .release-buttons .btn:enabled:hover { translate:none; }
 .release-trigger[data-available=true]::after {
   content:''; position:absolute; inset:2px 2px auto auto; width:9px; height:9px;
   background:#ff8155; border:2px solid var(--bg-primary); border-radius:50%;

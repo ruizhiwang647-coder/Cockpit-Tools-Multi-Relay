@@ -8,6 +8,7 @@ export type ManagedApiKey = {
   name: string;
   createdAt: number;
   lastUsedAt: number;
+  defaultModel?: string;
   lastStatus?: 'ok' | 'bad' | 'unknown';
   lastRemaining?: string;
   addedToCodexAt?: number;

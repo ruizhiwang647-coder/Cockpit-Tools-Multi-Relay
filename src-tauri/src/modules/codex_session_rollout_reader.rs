@@ -130,7 +130,45 @@ pub(super) fn same_storage_path(left: &Path, right: &Path) -> bool {
             path.to_path_buf()
         }
     };
-    plain(left) == plain(right)
+    let left = plain(left);
+    let right = plain(right);
+    if left == right {
+        return true;
+    }
+    // SQLite may store a verbatim Windows path while read_dir yields a DOS
+    // path. Compare the same physical segment, never just its thread id.
+    #[cfg(windows)]
+    {
+        fn normal(path: &Path) -> Option<String> {
+            let text = path.to_str()?.replace('/', "\\");
+            if !path.is_absolute() || text.split('\\').any(|c| c == ".." || c == ".") {
+                return None;
+            }
+            if let Some(unc) = text.strip_prefix(r"\\?\UNC\") {
+                return Some(format!(r"\\{unc}"));
+            }
+            if let Some(local) = text.strip_prefix(r"\\?\") {
+                return local.as_bytes().get(1..3).is_some_and(|s| s == b":\\").then(|| local.to_owned());
+            }
+            Some(text)
+        }
+        if let (Some(a), Some(b)) = (normal(&left), normal(&right)) {
+            return a.eq_ignore_ascii_case(&b);
+        }
+    }
+    false
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn rollout_head_matches_windows_prefix_and_compression_but_not_another_segment() {
+    let head = Path::new(r"\\?\C:\Users\me\.codex\sessions\current.jsonl");
+    for path in [r"C:\Users\me\.codex\sessions\current.jsonl", r"c:\Users\me\.codex\sessions\current.jsonl.zst"] {
+        assert!(same_storage_path(head, Path::new(path)));
+    }
+    assert!(!same_storage_path(head, Path::new(r"C:\Users\me\.codex\sessions\previous.jsonl.zst")));
+    assert!(!same_storage_path(head, Path::new(r"C:\Users\me\other\sessions\current.jsonl")));
+    assert!(same_storage_path(Path::new(r"\\?\UNC\server\share\a.jsonl"), Path::new(r"\\server\share\a.jsonl.zst")));
 }
 
 pub(crate) fn materialize_bounded(source: &Path, target: &Path) -> io::Result<()> {

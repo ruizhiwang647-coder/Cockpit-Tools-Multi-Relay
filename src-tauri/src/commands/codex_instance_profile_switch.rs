@@ -15,12 +15,20 @@ pub(crate) async fn prepare_desktop_state_after_switch(
         use modules::codex_session_visibility;
 
         if let Some(previous) = previous_provider {
-            if codex_session_visibility::read_target_provider(&data_dir)? != previous {
-                return codex_session_visibility::repair_session_visibility_for_instance(
-                    &instance_id, &instance_id, &data_dir, true,
-                    modules::config::get_user_config().codex_automatic_session_repair,
-                ).map(|summary| summary.local_project_recovery_deferred);
-            }
+            use modules::config::CodexAutomaticSessionRepair;
+            let configured = modules::config::get_user_config().codex_automatic_session_repair;
+            // A relay and ChatGPT may both use the built-in "openai" id.
+            // Reconcile stale sidebar rows even on a switch without relaunch.
+            let mode = if configured == CodexAutomaticSessionRepair::Quick
+                && codex_session_visibility::read_target_provider(&data_dir)? == previous
+            {
+                CodexAutomaticSessionRepair::IndexOnly
+            } else {
+                configured
+            };
+            return codex_session_visibility::repair_session_visibility_for_instance(
+                &instance_id, &instance_id, &data_dir, true, mode,
+            ).map(|summary| summary.local_project_recovery_deferred);
         }
         codex_session_visibility::prepare_desktop_project_state_after_switch(
             &instance_id, &data_dir,

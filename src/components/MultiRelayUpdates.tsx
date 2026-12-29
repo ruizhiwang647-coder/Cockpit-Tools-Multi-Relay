@@ -11,7 +11,7 @@ import { isPlatformRuntimeSupported } from '../utils/platformRuntimeSupport';
 
 type Release = ReturnType<typeof readRelayRelease>;
 type Progress = 'idle' | 'checking' | 'ready' | 'failed';
-type Transfer = 'idle' | 'preparing' | 'downloading' | 'verifying' | 'downloaded' | 'installing' | 'failed';
+type Transfer = 'idle' | 'preparing' | 'downloading' | 'verifying' | 'downloaded' | 'installing' | 'failed' | 'cancelling';
 type DownloadProgress = { received: number; total: number | null; verifying: boolean };
 const releases = config.bundle.homepage + '/releases';
 const directUpdate = isPlatformRuntimeSupported('windows-only');
@@ -38,12 +38,29 @@ function transferActive(transfer: Transfer) {
   return transfer !== 'idle' && transfer !== 'failed';
 }
 
+let requestNumber = 0;
+
+async function cancelUpdate() {
+  const { transfer, release } = useChannel.getState();
+  if (!transferActive(transfer) || transfer === 'installing' || transfer === 'cancelling') return;
+  ++requestNumber;
+  useChannel.setState({ transfer: 'cancelling', error: undefined, percent: undefined });
+  try {
+    await invoke('cancel_multi_relay_update');
+    useChannel.setState({ transfer: 'idle', snoozed: release?.tag });
+  } catch {
+    useChannel.setState({ transfer: 'failed', error: 'cancelFailed', snoozed: undefined });
+  }
+}
+
 async function downloadUpdate() {
   const { phase, release, transfer } = useChannel.getState();
   if (phase !== 'ready' || release?.state !== 'available' || transferActive(transfer)) return;
+  const request = ++requestNumber;
   useChannel.setState({ transfer: 'preparing', percent: undefined, error: undefined });
   const onProgress = new Channel<DownloadProgress>();
   onProgress.onmessage = ({ received, total, verifying }) => {
+    if (request !== requestNumber) return;
     const current = useChannel.getState().transfer;
     if (current !== 'preparing' && current !== 'downloading') return;
     const percent = total && total > 0 ? Math.min(100, Math.floor(received * 100 / total)) : undefined;
@@ -51,11 +68,13 @@ async function downloadUpdate() {
   };
   try {
     await invoke('download_multi_relay_update', { version: release.version, onProgress });
+    if (request !== requestNumber) return;
     // Only the native updater can mark the package as verified.
     useChannel.setState({ transfer: 'downloaded', percent: 100, snoozed: undefined });
   } catch (error) {
+    if (request !== requestNumber) return;
     const reason = String(error);
-    useChannel.setState({ transfer: 'failed', error: ['offline', 'noPackage', 'unverified'].includes(reason) ? reason : 'downloadFailed' });
+    useChannel.setState({ transfer: 'failed', snoozed: undefined, error: ['offline', 'noPackage', 'unverified'].includes(reason) ? reason : 'downloadFailed' });
   }
 }
 
@@ -66,7 +85,7 @@ async function installUpdate() {
   try {
     await invoke('install_multi_relay_update', { version: release.version });
   } catch {
-    useChannel.setState({ transfer: 'failed', error: 'installFailed' });
+    useChannel.setState({ transfer: 'failed', error: 'installFailed', snoozed: undefined });
   }
 }
 
@@ -101,12 +120,15 @@ function close() {
 
 export function ReleaseButton() {
   const { t } = useTranslation();
-  const { reminders, phase, release } = useChannel();
-  const available = reminders && release?.state === 'available' && phase === 'ready';
-  const label = available ? t('releaseHub.new', { version: release.version }) : t('settings.about.checkUpdate');
+  const { reminders, phase, release, transfer, percent } = useChannel();
+  const available = (reminders || transfer !== 'idle') && release?.state === 'available' && phase === 'ready';
+  const progress = transfer === 'downloading' && percent != null ? percent + '%' : '';
+  const message = transfer === 'failed' ? 'attention' : transfer === 'downloaded' ? 'readyToInstall'
+    : transfer === 'idle' ? 'new' : transfer;
+  const label = available ? [t('releaseHub.' + message, { version: release.version }), progress].join(' ').trim() : t('settings.about.checkUpdate');
   return <button type="button" className="release-trigger" onClick={openReleaseCenter} title={label} aria-label={label}
-    data-available={available} aria-haspopup="dialog">
-    {phase === 'checking' ? <RefreshCw className="spin" /> : <CloudDownload />}
+    data-available={available && !progress} aria-haspopup="dialog">
+    {progress ? <b className="release-mini-progress">{progress}</b> : phase === 'checking' ? <RefreshCw className="spin" /> : <CloudDownload />}
   </button>;
 }
 
@@ -172,6 +194,9 @@ export function ReleaseCard() {
         {busy && !downloaded ? <RefreshCw size={15} className="spin"/> : <CloudDownload size={16}/>}
         {t('releaseHub.' + (downloaded ? 'installNow' : busy ? transfer : error ? 'retry' : 'pull'))}
       </button>}
+      {(transferring || downloaded) && <button type="button" className="btn btn-secondary release-cancel" onClick={() => void cancelUpdate()}>
+        {t(downloaded ? 'releaseHub.discard' : 'releaseHub.cancelPull')}
+      </button>}
       {!busy && <button type="button" className={'btn ' + (newer ? 'btn-secondary' : 'btn-primary')} onClick={() => { setFallback(''); void check(); }} disabled={phase === 'checking'}>
         <RefreshCw size={15} className={phase === 'checking' ? 'spin' : ''}/>{t('settings.about.checkUpdate')}
       </button>}
@@ -185,10 +210,10 @@ export function ReleaseCard() {
 
 export function ReleaseCenter({ reminders }: { reminders: boolean }) {
   const { t } = useTranslation();
-  const { open, release, snoozed, phase, transfer } = useChannel();
+  const { open, release, snoozed, phase, transfer, error } = useChannel();
   const dialog = useRef<HTMLDialogElement>(null);
   const [holding, setHolding] = useState(false);
-  const notify = reminders && !open && phase === 'ready' && release?.state === 'available' && release.tag !== snoozed
+  const notify = (reminders || transfer === 'failed' || transfer === 'downloaded') && !open && phase === 'ready' && release?.state === 'available' && release.tag !== snoozed
     && (!transferActive(transfer) || transfer === 'downloaded');
   const changes = useReleaseChanges(notify ? release : undefined);
   useEffect(() => {
@@ -228,9 +253,9 @@ export function ReleaseCenter({ reminders }: { reminders: boolean }) {
         <button type="button" onClick={openReleaseCenter} aria-haspopup="dialog">
           <CloudDownload size={19} aria-hidden="true"/>
           <span className="release-preview" aria-live="polite">
-            <strong>{t(transfer === 'downloaded' ? 'releaseHub.readyToInstall' : 'releaseHub.new', { version: release.version })}</strong>
-            <span>{transfer === 'downloaded' ? t('releaseHub.downloaded') : changes[0] || t('releaseHub.noChanges')}</span>
-            <span className="release-more">{t('releaseHub.viewChanges')}<ChevronRight size={13} aria-hidden="true"/></span>
+            <strong>{t(error ? 'releaseHub.attention' : transfer === 'downloaded' ? 'releaseHub.readyToInstall' : 'releaseHub.new', { version: release.version })}</strong>
+            <span>{error ? t('releaseHub.' + error) : transfer === 'downloaded' ? t('releaseHub.downloaded') : changes[0] || t('releaseHub.noChanges')}</span>
+            <span className="release-more">{t(error ? 'releaseHub.retryDetails' : 'releaseHub.viewChanges')}<ChevronRight size={13} aria-hidden="true"/></span>
           </span>
         </button>
         <button type="button" aria-label={t('common.close')} onClick={close}><X size={15}/></button>

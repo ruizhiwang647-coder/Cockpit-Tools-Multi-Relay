@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
-import { save } from '@tauri-apps/plugin-dialog';
+import { ask, save } from '@tauri-apps/plugin-dialog';
+import { useCodexAccountStore } from '../stores/useCodexAccountStore';
+import { matchesRelayKey, relayKeyCatalog } from '../utils/relayKeySelection';
 import { useTranslation } from 'react-i18next';
 import {
   Activity, Boxes, Check, CircleAlert, Loader2, Plus, Search, Settings2, Star,
@@ -120,6 +122,11 @@ function isClaudeModelId(value: string): boolean {
 export function ApiKeyFunPage() {
   const [vault, setVault] = useState<ApiKeyFunVaultData>();
   useEffect(() => subscribeApiKeyFunVault(setVault), []);
+  useEffect(() => {
+    const store = useCodexAccountStore.getState();
+    void store.fetchAccounts();
+    void store.fetchCurrentAccount();
+  }, []);
 
   const options = vault ? [...vault.relays, ...(hasLegacyRelay(vault.keys) ? [legacyRelay] : [])] : [];
   const relay = options.find(item => item.id === vault?.activeRelayId) ?? options[0];
@@ -165,7 +172,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const [usage, setUsage] = useState<ModelProviderUsageSummary | null>(null);
   const [usageError, setUsageError] = useState<string | null>(null);
   const [queryingUsage, setQueryingUsage] = useState(false);
-  const [check, setCheck] = useState<RelayCheck>();
+  const [check, setCheck] = useState<RelayCheck & { savedId?: string }>();
   const [probe, setProbe] = useState(0);
   const [filter, setFilter] = useState('');
   const [apiKeyModels, setApiKeyModels] = useState<string[]>([]);
@@ -212,7 +219,14 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     [apiKeyModels],
   );
   const filtered = apiKeyFunModelCatalog.filter(id => id.toLowerCase().includes(filter.trim().toLowerCase()));
-  const defaultModel = relay.codex?.model?.trim() ?? '';
+  const defaultModel = currentSavedKey?.defaultModel?.trim() || relay.codex?.model?.trim() || '';
+  const accounts = useCodexAccountStore(state => state.accounts);
+  const currentAccount = useCodexAccountStore(state => state.currentAccount);
+  const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState('');
+  const matches = currentSavedKey
+    ? accounts.filter(account => matchesRelayKey(account, providerBaseUrl, currentKey)) : [];
+  const inUse = matchesRelayKey(currentAccount, providerBaseUrl, currentKey);
   const missingDefault = Boolean(check && defaultModel && !apiKeyFunModelCatalog.some(
     model => model.toLowerCase() === defaultModel.toLowerCase(),
   ));
@@ -220,8 +234,9 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     item.name.toLowerCase().includes(keyQuery.trim().toLowerCase()),
   );
   const configuredModels = useMemo(
-    () => missingDefault ? apiKeyFunModelCatalog : normalizeModelCatalog([defaultModel, ...apiKeyFunModelCatalog]),
-    [missingDefault, defaultModel, apiKeyFunModelCatalog],
+    () => relayKeyCatalog(apiKeyFunModelCatalog, defaultModel,
+      !!check && check.savedId === currentSavedKey?.id && !modelsError && !queryingModels),
+    [check, currentSavedKey?.id, modelsError, queryingModels, defaultModel, apiKeyFunModelCatalog],
   );
   const modelCatalogText = useMemo(
     () => apiKeyFunModelCatalog.join('\n').toLowerCase(),
@@ -235,6 +250,30 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const canShowTargetActions = canAddCurrentKeyToCodex || canAddCurrentKeyToClaude || canAddCurrentKeyToGrok || canAddCurrentKeyToGemini;
   const canPrefillCurrentKey =
     Boolean(currentSavedKey) && !queryingModels && configuredModels.length > 0;
+
+  async function activateKey() {
+    if (!canPrefillCurrentKey || matches.length !== 1 || inUse || switching) return;
+    setSwitching(true);
+    setSwitchError('');
+    try {
+      if (!await ask(t('apiKeyFun.switchConfirm', { name: currentSavedKey?.name, relay: relay.name }), {
+        title: t('apiKeyFun.switchToCodex'), kind: 'warning',
+      })) return;
+      const store = useCodexAccountStore.getState();
+      await store.fetchAccounts({ throwOnError: true });
+      const fresh = useCodexAccountStore.getState().accounts.filter(a => matchesRelayKey(a, providerBaseUrl, currentKey));
+      if (fresh.length !== 1 || fresh[0].id !== matches[0].id) throw new Error('account_changed');
+      await store.switchAccount(fresh[0].id, { launchAfterSwitch: true });
+      await store.fetchCurrentAccount({ throwOnError: true });
+      if (!matchesRelayKey(useCodexAccountStore.getState().currentAccount, providerBaseUrl, currentKey)) {
+        throw new Error('switch_unconfirmed');
+      }
+    } catch {
+      setSwitchError(t('apiKeyFun.switchFailed'));
+    } finally {
+      setSwitching(false);
+    }
+  }
 
   const loadSavedKeys = useCallback(async () => {
     setVaultLoading(true);
@@ -343,6 +382,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   useEffect(() => {
     const key = apiKey.trim();
     setCheck(undefined);
+    setSwitchError('');
     setFilter('');
     setModelFeedback('');
     if (!key || (!savedId && !probe)) {
@@ -406,7 +446,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       void checkApiRelay({ baseUrl: providerBaseUrl, codex: { catalogUrl, actorHeader } }, key)
         .then(result => {
           if (cancelled) return;
-          setCheck(result);
+          setCheck({ ...result, savedId });
           setApiKeyModels(result.models);
         })
         .catch(error => {
@@ -424,19 +464,16 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   }, [apiKey, savedId, probe, changeSavedKeys, matchesCurrentRelayKey, providerBaseUrl, catalogUrl, actorHeader, t, usageType]);
 
   async function saveDefaultModel(model: string) {
-    if (builtin || savingModel) return;
+    if (builtin || savingModel || !currentSavedKey || !configuredModels.includes(model)) return;
     setSavingModel(true);
     setModelFeedback('');
     try {
       await updateApiKeyFunVault(data => {
         const current = data.relays.find(item => item.id === relay.id);
         if (!current || current.baseUrl !== relay.baseUrl) throw new Error('relay_changed');
-        return {
-          ...data,
-          relays: data.relays.map(item => item.id === relay.id
-            ? { ...item, codex: { ...item.codex, model } }
-            : item),
-        };
+        const target = data.keys.find(item => item.id === currentSavedKey.id && matchesCurrentRelayKey(item, currentKey));
+        if (!target) throw new Error('key_changed');
+        return { ...data, keys: data.keys.map(item => item === target ? { ...item, defaultModel: model } : item) };
       });
       setModelFeedback(t('apiKeyFun.defaultSaved', { model }));
     } catch {
@@ -510,6 +547,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     target: ApiKeyFunPrefillTarget,
     item: ManagedApiKey,
   ) => {
+    if (!configuredModels.length || item.id !== currentSavedKey?.id) return;
     const key = item.key.trim();
     if (!key) {
       setManagedKeyAction(item.id, {
@@ -545,12 +583,13 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
         target: targetName,
       }),
     });
-  }, [configuredModels, builtin, claudeBaseUrl, providerBaseUrl, relay.name, setManagedKeyAction, t]);
+  }, [configuredModels, currentSavedKey, builtin, claudeBaseUrl, providerBaseUrl, relay.name, setManagedKeyAction, t]);
 
   const handleOpenKeyConfig = useCallback(async (item: ManagedApiKey, knownModels?: string[]) => {
     const request = ++configRequest.current;
-    setConfigKey(item);
     if (knownModels) {
+      if (!knownModels.length) return;
+      setConfigKey(item);
       setConfigModels(knownModels);
       setConfigModelsLoading(false);
       return;
@@ -560,16 +599,21 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     try {
       const { models } = await checkApiRelay(relay, item.key);
       if (request !== configRequest.current) return;
-      setConfigModels(normalizeModelCatalog(models));
-    } catch {
-      if (request === configRequest.current) setConfigModels([]);
+      const catalog = normalizeModelCatalog(models);
+      if (!catalog.length) throw new Error('format');
+      setConfigModels(catalog);
+      setConfigKey(item);
+    } catch (error) {
+      if (request === configRequest.current) setSwitchError(relayError(error, t));
     } finally {
       if (request === configRequest.current) setConfigModelsLoading(false);
     }
-  }, [relay]);
+  }, [relay, t]);
 
   // 切换密钥
   const handleUseManagedKey = useCallback((item: ManagedApiKey) => {
+    ++configRequest.current;
+    setConfigModelsLoading(false);
     setFilter('');
     setProbe(0);
     setShowApiKey(false);
@@ -733,12 +777,13 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                           />
                         </form>
                       ) : (
-                        <button className="apikey-fun-key-select" onClick={() => handleUseManagedKey(item)}
+                        <button className="apikey-fun-key-select" disabled={switching} onClick={() => handleUseManagedKey(item)}
                           aria-pressed={item.key === currentKey}>
                           <span className="flight-chip" aria-hidden="true"><KeyRound size={17}/></span>
                           <span className="apikey-fun-key-name-row">
                             <span className="name-text">{item.name}</span>
                             {item.key === currentKey && <span className="relay-selected-key"><Check size={13} />{t('apiKeyFun.selectedKey')}</span>}
+                            {matchesRelayKey(currentAccount, providerBaseUrl, item.key) && <span className="relay-selected-key">{t('apiKeyFun.inUse')}</span>}
                           </span>
                           <span className="apikey-fun-key-meta">
                             {usageType && <small>
@@ -772,13 +817,14 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                         <button
                           type="button"
                           className="apikey-fun-key-copy"
-                          title={t('apiKeyFun.keyManager.useKey', '使用密钥')}
+                          title={ui('config')}
+                          disabled={configModelsLoading || (currentSavedKey?.id === item.id && !canPrefillCurrentKey)}
                           onClick={(e) => {
                             e.stopPropagation();
                             void handleOpenKeyConfig(item, currentSavedKey?.id === item.id ? configuredModels : undefined);
                           }}
                         >
-                          <Play size={14} />
+                          <Settings2 size={14} />
                         </button>
                         <button
                           type="button"
@@ -902,8 +948,16 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
             </div>
             {modelsError && <div className="relay-result bad" role="alert"><CircleAlert size={15} />{modelsError}</div>}
             {!modelsError && !check && !queryingModels && <div className="relay-result">{ui('testHint')}</div>}
+            {currentSavedKey && <div className="relay-binding" role="status">
+              <span>{switchError || t('apiKeyFun.' + (inUse ? 'inUse' : matches.length > 1 ? 'ambiguous' : 'selectionOnly'))}</span>
+              {!inUse && matches.length === 1 && <button type="button" className="btn btn-primary"
+                onClick={() => void activateKey()} disabled={!canPrefillCurrentKey || switching}>
+                {switching ? <Loader2 className="loading-spinner" size={15}/> : <Play size={15}/>}
+                {t('apiKeyFun.switchToCodex')}
+              </button>}
+            </div>}
             {currentSavedKey && <div className="relay-clients">
-              <button className="btn btn-secondary" onClick={() => void handleOpenKeyConfig(currentSavedKey, configuredModels)}>
+              <button className="btn btn-secondary" disabled={!canPrefillCurrentKey} onClick={() => void handleOpenKeyConfig(currentSavedKey, configuredModels)}>
                 <Settings2 size={15} />{ui('config')}
               </button>
               {canShowTargetActions && (
@@ -932,7 +986,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                       <span>{t('apiKeyFun.keyManager.addToGeminiCli', '添加到 Gemini CLI')}</span>
                     </button>
                   )}
-                  {canAddCurrentKeyToCodex && (
+                  {canAddCurrentKeyToCodex && !matches.length && !inUse && (
                     <button
                       type="button"
                       className="btn apikey-fun-target-btn"
@@ -1086,7 +1140,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                       {!builtin && <button type="button" className="relay-model-default"
                         title={selected ? ui('model') : t('apiKeyFun.makeDefault')}
                         aria-label={(selected ? ui('model') : t('apiKeyFun.makeDefault')) + ' · ' + model}
-                        aria-pressed={selected} disabled={savingModel || selected}
+                        aria-pressed={selected} disabled={!currentSavedKey || savingModel || selected}
                         onClick={() => void saveDefaultModel(model)}>
                         <Star size={15} fill={selected ? 'currentColor' : 'none'} />
                         {selected ? ui('model') : t('apiKeyFun.makeDefault')}
@@ -1105,7 +1159,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
         <ApiKeyFunKeyConfigModal
           keyName={configKey.name}
           apiKey={configKey.key}
-          customRelay={builtin ? undefined : relay}
+          customRelay={builtin ? undefined : { ...relay, codex: { ...relay.codex, model: configKey.defaultModel || relay.codex?.model } }}
           models={configModels}
           modelsLoading={configModelsLoading}
           onClose={() => setConfigKey(null)}

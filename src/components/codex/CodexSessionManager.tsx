@@ -355,10 +355,24 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
   const transferTaskIdRef = useRef<string | null>(null);
   const isZh = i18n.resolvedLanguage?.toLowerCase().startsWith('zh') ?? true;
 
-  const visibleSessions = useMemo(
+  const [missingFrom, setMissingFrom] = useState('');
+  const matchingSessions = useMemo(
     () => filterCodexSessionsByKind(sessions, sessionKindFilter),
     [sessionKindFilter, sessions],
   );
+  const comparisonTarget = instances.length > 1 ? instances.find(instance => instance.id === missingFrom) : undefined;
+  const visibleSessions = useMemo(() => comparisonTarget
+    ? matchingSessions.filter(session => !session.locations.some(location => location.instanceId === comparisonTarget.id))
+    : matchingSessions, [comparisonTarget, matchingSessions]);
+  const locationCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const session of matchingSessions) {
+      for (const id of new Set(session.locations.map(location => location.instanceId))) {
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [matchingSessions]);
   const groupedSessions = useMemo(() => buildGroups(visibleSessions), [visibleSessions]);
   const allSessionIds = useMemo(
     () => Array.from(new Set(visibleSessions.map((session) => session.sessionId))),
@@ -689,6 +703,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
   }, [listTrashedSessionsAcrossInstances, setRestoreModalError]);
 
   useEffect(() => {
+    void refreshInstances();
+  }, [refreshInstances]);
+
+  useEffect(() => {
     void loadSessions();
   }, [loadSessions]);
 
@@ -837,7 +855,8 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
           !session.locations.some((location) => location.instanceId === instance.id),
         ),
       );
-      setSyncTargetInstanceId((firstMissingTarget ?? targetCandidates[0])?.id ?? '');
+      const target = comparisonTarget ? targetCandidates.find(item => item.id === comparisonTarget.id) : firstMissingTarget;
+      setSyncTargetInstanceId(target?.id ?? '');
       setShowSyncTargetModal(true);
     } catch (error) {
       setMessage({ text: String(error), tone: 'error' });
@@ -1678,6 +1697,25 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
       {sessionView === 'list' ? (
       <>
       <CodexSessionUsageSummary onOpenDetail={() => setSessionView('usage')} />
+      {instanceCount > 1 && <section className="codex-history-diff" aria-label={t('codex.sessionManager.compare')}>
+        <strong>{t('codex.sessionManager.compare')}</strong>
+        <span>{t(orderedInstances.find(instance => instance.isDefault)?.autoSyncThreads
+          ? 'codex.sessionManager.shared' : 'codex.sessionManager.isolated')}</span>
+        <div>
+          <button type="button" aria-pressed={!comparisonTarget} onClick={() => setMissingFrom('')}>
+            {t('codex.sessionManager.allMatches', { count: matchingSessions.length })}
+          </button>
+          {orderedInstances.map(instance => {
+            const count = matchingSessions.length - (locationCounts.get(instance.id) ?? 0);
+            const name = instance.isDefault ? t('instances.defaultName') : instance.name;
+            return <button type="button" key={instance.id} aria-pressed={comparisonTarget?.id === instance.id}
+              onClick={() => setMissingFrom(instance.id)}>
+              {t('codex.sessionManager.missingAt', { name, count })}
+            </button>;
+          })}
+        </div>
+        {comparisonTarget && <span>{t('codex.sessionManager.copyHint')}</span>}
+      </section>}
       <div className="codex-session-manager__header">
         <div className="codex-session-manager__search">
           <label className="codex-session-search-field">
@@ -1891,7 +1929,9 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
         </div>
       ) : null}
 
-      {!loading && groupedSessions.length === 0 ? (
+      {!loading && groupedSessions.length === 0 && comparisonTarget ? (
+        <div className="empty-state"><p>{t('codex.sessionManager.noMissing')}</p></div>
+      ) : !loading && groupedSessions.length === 0 ? (
         <div className="empty-state codex-session-manager__empty">
           <Folder size={42} className="empty-icon" />
           <h3>

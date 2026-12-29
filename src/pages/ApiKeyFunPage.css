@@ -298,6 +298,13 @@
   overflow-wrap: anywhere;
 }
 
+.relay-binding {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:10px; margin:12px 0; padding:10px 14px; font-size:13px; border-radius:14px;
+  background:color-mix(in srgb, var(--primary) 7%, transparent);
+}
+.relay-binding span { flex:1 1 180px; }
+.relay-binding .btn { border-radius:99px; }
 .relay-result.ok, .relay-selected-key {
   background: var(--primary-light);
   color: var(--primary);

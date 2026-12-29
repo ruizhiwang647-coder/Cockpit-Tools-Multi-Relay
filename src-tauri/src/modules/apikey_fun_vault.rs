@@ -31,6 +31,8 @@ pub struct ManagedApiKey {
     created_at: u64,
     last_used_at: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    default_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     last_status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     last_remaining: Option<String>,
@@ -341,6 +343,7 @@ mod tests {
                 },
                 {
                     "id": "custom", "key": "same-key", "name": "Custom", "relayId": "local",
+                    "defaultModel": "key-specific",
                     "createdAt": 1, "lastUsedAt": 2
                 }
             ],
@@ -353,6 +356,8 @@ mod tests {
         assert_eq!(saved.version, MULTI_RELAY_VERSION);
         assert_eq!(saved.data.active_relay_id.as_deref(), Some("local"));
         assert_eq!(saved.data.keys[1].relay_id.as_deref(), Some("local"));
+        assert_eq!(saved.data.keys[1].default_model.as_deref(), Some("key-specific"));
+        assert!(saved.data.keys[0].default_model.is_none());
 
         let export_path = dir.path().join("legacy.json");
         export_legacy_at(dir.path(), &export_path).unwrap();

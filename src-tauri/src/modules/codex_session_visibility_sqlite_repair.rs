@@ -349,10 +349,24 @@ fn update_sqlite_provider_for_db(
             )?;
             if columns.model_provider {
                 let sql = format!("UPDATE threads SET {set_clause} WHERE id = ?2");
-                for thread_id in thread_ids {
+                for thread_id in &thread_ids {
                     updated_rows += transaction
                         .execute(sql.as_str(), (target_provider, thread_id.as_str()))
                         .map_err(|error| format_sqlite_write_error(db_path, &error))?;
+                }
+                // Verify the *same* selection before committing. A skipped write
+                // must not leave a partially switched sidebar.
+                if options.sidebar_visible_only && !thread_ids.is_empty() {
+                    let mut verify = transaction
+                        .prepare("SELECT EXISTS(SELECT 1 FROM threads WHERE id=?1 AND model_provider=?2)")
+                        .map_err(|error| format_sqlite_write_error(db_path, &error))?;
+                    for id in thread_ids {
+                        let ok: bool = verify.query_row((id, target_provider), |row| row.get(0))
+                            .map_err(|error| format_sqlite_write_error(db_path, &error))?;
+                        if !ok {
+                            return Err("会话供应商索引校验失败，已回滚本次索引修改".into());
+                        }
+                    }
                 }
             } else {
                 let sql = format!("UPDATE threads SET {set_clause} WHERE id = ?1");
@@ -467,6 +481,40 @@ fn read_threads_table_columns(
     }))
 }
 
+#[cfg(test)]
+#[test]
+fn relay_roundtrip_preserves_sidebar_and_rolls_back_incomplete_updates() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("state_5.sqlite");
+    std::fs::write(dir.path().join("one.jsonl.zst"), b"opaque").unwrap();
+    std::fs::write(dir.path().join("two.jsonl"), b"opaque").unwrap();
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("
+        CREATE TABLE threads(id TEXT PRIMARY KEY, model_provider TEXT, rollout_path TEXT,
+            has_user_event INTEGER, preview TEXT, first_user_message TEXT, archived INTEGER,
+            title TEXT, project_id TEXT, is_pinned INTEGER, updated_at INTEGER);
+        INSERT INTO threads VALUES
+            ('a','openai','one.jsonl',1,'','',0,'first','project',1,100),
+            ('b','openai','two.jsonl',1,'existing','',0,'second','project',0,200),
+            ('c','openai','two.jsonl',1,'archived','',1,'old','project',0,300);
+    ").unwrap();
+    let repair = |provider: &str| update_sqlite_provider_for_db(
+        dir.path(), &path, provider,
+        CodexSessionVisibilityRepairOptions::official_state_db_only(CodexSessionVisibilityRepairMode::Quick),
+        None, &RepairTargetSelection::default(),
+    );
+    assert_eq!(repair("custom").unwrap(), 2);
+    assert_eq!(repair("custom").unwrap(), 0);
+    assert_eq!(repair("openai").unwrap(), 2);
+    db.execute_batch("CREATE TRIGGER ignore_b BEFORE UPDATE ON threads WHEN OLD.id='b'
+        BEGIN SELECT RAISE(IGNORE); END;").unwrap();
+    assert!(repair("custom").is_err());
+    assert_eq!(db.query_row("SELECT COUNT(*) FROM threads WHERE model_provider='openai'",
+        [], |r| r.get::<_, i64>(0)).unwrap(), 3);
+    assert!(db.query_row("SELECT title='first' AND project_id='project' AND is_pinned=1 AND updated_at=100
+        FROM threads WHERE id='a'", [], |r| r.get::<_, bool>(0)).unwrap());
+}
+
 fn build_threads_repair_where_clause(
     columns: ThreadsTableColumns,
     sidebar_visible_only: bool,
@@ -495,12 +543,10 @@ fn build_threads_repair_where_clause(
             if columns.archived {
                 visibility.push("COALESCE(archived, 0) = 0");
             }
-            if columns.preview && columns.first_user_message {
-                visibility.push(
-                    "(COALESCE(preview, '') <> '' OR COALESCE(first_user_message, '') <> '')",
-                );
-            } else if columns.preview {
-                visibility.push("COALESCE(preview, '') <> ''");
+            if let Some(predicate) = sidebar_content_predicate(
+                columns.preview, columns.first_user_message, columns.has_user_event,
+            ) {
+                visibility.push(predicate);
             }
             if columns.rollout_path {
                 visibility.push("COALESCE(rollout_path, '') <> ''");
@@ -523,6 +569,18 @@ fn build_threads_repair_where_clause(
     }
 }
 
+// Paginated sessions can have a user turn but no cached text preview.
+// Keep discovery and index repair in lockstep without reading message bodies.
+fn sidebar_content_predicate(preview: bool, first: bool, user: bool) -> Option<&'static str> {
+    match (preview, first, user) {
+        (false, _, _) => None,
+        (true, true, true) => Some("(COALESCE(preview, '') <> '' OR COALESCE(first_user_message, '') <> '' OR has_user_event = 1)"),
+        (true, false, true) => Some("(COALESCE(preview, '') <> '' OR has_user_event = 1)"),
+        (true, true, false) => Some("(COALESCE(preview, '') <> '' OR COALESCE(first_user_message, '') <> '')"),
+        (true, false, false) => Some("COALESCE(preview, '') <> ''"),
+    }
+}
+
 fn build_threads_repair_set_clause(columns: ThreadsTableColumns) -> String {
     let mut assignments = Vec::new();
     if columns.model_provider {
@@ -540,7 +598,7 @@ fn build_threads_repair_set_clause(columns: ThreadsTableColumns) -> String {
     }
     if columns.preview && columns.first_user_message {
         assignments.push(
-            "preview = CASE WHEN COALESCE(preview, '') = '' THEN first_user_message ELSE preview END",
+            "preview = CASE WHEN COALESCE(preview, '') = '' AND COALESCE(first_user_message, '') <> '' THEN first_user_message ELSE preview END",
         );
     }
     assignments.join(", ")

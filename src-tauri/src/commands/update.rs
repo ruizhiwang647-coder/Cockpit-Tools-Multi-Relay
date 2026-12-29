@@ -52,6 +52,16 @@ const RELEASE_ASSETS: &str =
     "https://github.com/ruizhiwang647-coder/Cockpit-Tools-Multi-Relay/releases/download";
 type VerifiedInstaller = (tauri_plugin_updater::Update, Vec<u8>);
 static PENDING: tokio::sync::Mutex<Option<VerifiedInstaller>> = tokio::sync::Mutex::const_new(None);
+static CANCEL_DOWNLOAD: std::sync::LazyLock<tokio::sync::watch::Sender<()>> =
+    std::sync::LazyLock::new(|| tokio::sync::watch::channel(()).0);
+
+#[tauri::command]
+pub async fn cancel_multi_relay_update() {
+    // Wake the single active download and wait for it to relinquish the
+    // installer slot before acknowledging cancellation to the UI.
+    CANCEL_DOWNLOAD.send_replace(());
+    PENDING.lock().await.take();
+}
 
 #[derive(Clone, serde::Serialize)]
 pub struct DownloadProgress {
@@ -95,13 +105,13 @@ pub async fn download_multi_relay_update(
     version: String,
     on_progress: tauri::ipc::Channel<DownloadProgress>,
 ) -> Result<(), &'static str> {
-    use tauri_plugin_updater::{Error, UpdaterExt};
     if !crate::modules::config::get_user_config().external_network_enabled {
         return Err("offline");
     }
     if !cfg!(all(windows, target_arch = "x86_64")) || !stable_version(&version) {
         return Err("noPackage");
     }
+    let mut cancelled = CANCEL_DOWNLOAD.subscribe();
     let mut pending = PENDING.try_lock().map_err(|_| "busy")?;
     if let Some((update, _)) = pending.as_ref() {
         if update.version == version {
@@ -109,6 +119,22 @@ pub async fn download_multi_relay_update(
         }
     }
     *pending = None;
+    tokio::select! {
+        biased;
+        _ = cancelled.changed() => Err("cancelled"),
+        result = fetch_verified_installer(app, version, on_progress) => {
+            *pending = Some(result?);
+            Ok(())
+        }
+    }
+}
+
+async fn fetch_verified_installer(
+    app: tauri::AppHandle,
+    version: String,
+    on_progress: tauri::ipc::Channel<DownloadProgress>,
+) -> Result<VerifiedInstaller, &'static str> {
+    use tauri_plugin_updater::{Error, UpdaterExt};
     let base = format!("{RELEASE_ASSETS}/v{version}");
     let manifest = format!("{base}/latest.json").parse().map_err(|_| "noPackage")?;
     let updater = app
@@ -155,14 +181,13 @@ pub async fn download_multi_relay_update(
     if !matches_signed_version(&update.signature, &version) {
         return Err("unverified");
     }
-    *pending = Some((update, bytes));
-    Ok(())
+    Ok((update, bytes))
 }
 
 #[tauri::command]
 pub async fn install_multi_relay_update(version: String) -> Result<(), &'static str> {
     use crate::modules::codex_local_access;
-    let pending = PENDING.try_lock().map_err(|_| "busy")?;
+    let mut pending = PENDING.try_lock().map_err(|_| "busy")?;
     let (update, bytes) = pending.as_ref().ok_or("noPackage")?;
     if update.version != version {
         return Err("unverified");
@@ -170,6 +195,7 @@ pub async fn install_multi_relay_update(version: String) -> Result<(), &'static 
     if Box::pin(codex_local_access::prepare_local_access_gateway_for_restart()).await.is_err()
         || update.install(bytes).is_err()
     {
+        pending.take();
         let _ = Box::pin(codex_local_access::resume_local_access_after_failed_update()).await;
         return Err("installFailed");
     }

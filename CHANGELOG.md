@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.5.21]
+
+### Fixed
+
+- Match Windows session paths across alternate spellings and verify sidebar index updates before committing them. Compare instances and select missing conversations to copy in Session Manager.
+- Remember default models per relay key. Prevent failed catalog checks from offering stale models. Distinguish selecting a key from switching the default Codex instance.
+- Cancel active downloads or discard staged updates. Show progress and failures while the update panel is closed.
+
 ## [1.5.20] - 2026-12-27
 
 ### Added

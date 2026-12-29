@@ -1155,6 +1155,7 @@ pub fn run() {
             // Update Commands
             commands::update::check_multi_relay_release,
             commands::update::download_multi_relay_update,
+            commands::update::cancel_multi_relay_update,
             commands::update::install_multi_relay_update,
             commands::update::should_check_updates,
             commands::update::update_last_check_time,

@@ -464,11 +464,10 @@ fn collect_referenced_rollout_paths_for_db(
         if names.contains("archived") {
             predicates.push("COALESCE(archived, 0) = 0");
         }
-        if names.contains("preview") && names.contains("first_user_message") {
-            predicates
-                .push("(COALESCE(preview, '') <> '' OR COALESCE(first_user_message, '') <> '')");
-        } else if names.contains("preview") {
-            predicates.push("COALESCE(preview, '') <> ''");
+        if let Some(predicate) = sidebar_content_predicate(
+            names.contains("preview"), names.contains("first_user_message"), names.contains("has_user_event"),
+        ) {
+            predicates.push(predicate);
         }
         if names.contains("source") {
             predicates.push(
