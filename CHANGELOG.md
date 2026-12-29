@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.5.22] - 2026-12-29
+
+### Fixed
+
+- Windows desktop and Start menu shortcuts now use a separate multi-resolution icon, including a 96 px frame for 200% scaling. The Windows x64 installer repairs existing shortcuts during in-app updates without recreating a desktop shortcut the user removed.
+
 ## [1.5.21]
 
 ### Fixed
