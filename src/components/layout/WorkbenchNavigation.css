@@ -1,0 +1,246 @@
+/* The dock and task rail share the desktop title strip and native titlebar inset. */
+html .app-container:has(> nav.workbench-shell) {
+  --workbench-width: 84px;
+  --landing: 0px;
+}
+html .app-container:has(> nav.workbench-shell[data-compact="true"]) {
+  --workbench-width: 72px;
+  --cap: 54px;
+  --edge: clamp(16px, 2vw, 32px);
+}
+html .app-container:has(> nav.workbench-shell) > .main-wrapper {
+  margin-inline-start: var(--workbench-width);
+  padding-block: 6px 20px;
+}
+.workbench-shell .flight-bar {
+  inset-inline: var(--workbench-width) 0;
+  gap: 16px;
+  justify-content: flex-start;
+  padding-block-start: 6px;
+}
+.workbench-shell button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  transition: background-color 120ms, color 120ms, border-color 120ms;
+}
+.workbench-shell button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.workbench-shell .flight-brand { height: 38px; }
+.workbench-shell .flight-brand strong { font-size: 20px; letter-spacing: -.035em; }
+.workbench-shell .flight-brand small {
+  border-color: var(--border);
+  font: 700 10px/1.2 var(--font-sans);
+  letter-spacing: .1em;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+html .workbench-shell .flight-bar .nav-item.quick-jump-trigger {
+  flex: 0 1 242px;
+  margin-inline-start: auto;
+  border-radius: 9px;
+  padding-inline: 12px;
+  box-shadow: none;
+  height: 36px;
+  transition: border-color 120ms;
+}
+html .workbench-shell .flight-bar .quick-jump-trigger kbd { border-radius: 4px; padding: 2px 5px; }
+.workbench-shell .quick-jump-trigger .nav-item-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+.workbench-actions { display: flex; align-items: center; gap: 8px; }
+.workbench-shell .workbench-actions button {
+  flex: none;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.workbench-actions svg { width: 17px; height: 17px; }
+.workbench-shell .workbench-actions button:hover,
+.workbench-shell .workbench-instance:hover,
+.workbench-platforms .workbench-trigger:is(:hover,[aria-expanded="true"]) {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.workbench-shell .workbench-actions button:disabled { cursor: progress; }
+.workbench-platforms { position: relative; min-width: 0; max-width: 20vw; }
+.workbench-shell .workbench-platforms .workbench-trigger,
+.workbench-shell .workbench-instance {
+  min-width: 0;
+  max-width: 100%;
+  gap: 8px;
+  border-radius: 9px;
+  min-height: 36px;
+  font: 550 13px/1.4 var(--font-sans);
+  padding-inline: 8px;
+}
+.workbench-shell .workbench-instance { flex: none; color: var(--text-secondary); }
+.workbench-instance small { color: var(--primary); font-size: 12px; }
+.workbench-platforms .workbench-trigger > svg { flex: none; }
+.workbench-platforms .workbench-trigger span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.workbench-rail {
+  position: fixed;
+  inset-block: var(--safe-top) 0;
+  inset-inline-start: 0;
+  z-index: 101;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 8px;
+  width: var(--workbench-width);
+  --rail-pad: 11px;
+  --rail-height: 64px;
+  padding: 18px var(--rail-pad) 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #122435;
+  color: #c6d5e0;
+  scrollbar-width: none;
+}
+.workbench-rail > button,
+.workbench-rail > .workbench-menu > button {
+  position: relative;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  min-height: var(--rail-height);
+  padding: 5px 2px;
+  gap: 6px;
+  font: 500 12px/1.4 var(--font-sans);
+  border-radius: 14px;
+}
+.workbench-rail > .workbench-menu { flex: none; width: 100%; display: flex; }
+.workbench-rail > button span,
+.workbench-rail .workbench-trigger span {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.workbench-rail > button > svg,
+.workbench-rail .workbench-trigger > svg { width: 21px; height: 21px; stroke-width: 1.8; }
+.workbench-rail > .workbench-logo { min-height: 42px; padding: 0; margin-bottom: 18px; }
+.workbench-logo img { width: 40px; height: 40px; border-radius: 10px; }
+.workbench-space { flex: 1 0 8px; }
+.workbench-rail > button:hover, .workbench-rail .workbench-trigger:hover { color: white; background: #ffffff12; }
+.workbench-rail > button:focus-visible,
+.workbench-rail .workbench-trigger:focus-visible { outline-color: #98ffdf; }
+.workbench-rail > button[aria-current],
+.workbench-rail .workbench-trigger:is([aria-expanded="true"], [aria-current]) {
+  color: #98ffdf;
+  background: #284355;
+}
+.workbench-rail > button[aria-current]::before,
+.workbench-rail .workbench-trigger[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(0px - var(--rail-pad));
+  width: 3px;
+  height: 24px;
+  border-radius: 4px;
+  background: #98ffdf;
+}
+.workbench-popover {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(290px, 78vw);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xl);
+}
+.workbench-platforms .workbench-popover {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 6px);
+  max-height: min(550px, calc(100dvh - var(--safe-top) - var(--cap) - 16px));
+}
+.workbench-tools .workbench-popover {
+  position: fixed;
+  inset-inline-start: calc(var(--workbench-width) + 8px);
+  top: max(var(--safe-top), 36dvh);
+  max-height: 60dvh;
+}
+.workbench-popover p {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.workbench-choices {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scroll-padding: 5px;
+}
+.workbench-shell .workbench-popover button {
+  flex: none;
+  justify-content: start;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font: 500 14px/1.4 var(--font-sans);
+  text-align: start;
+}
+.workbench-popover button span { flex: 1; overflow-wrap: anywhere; }
+.workbench-popover button small { color: var(--text-secondary); font-size: 12px; }
+.workbench-popover button :is(img,svg) { width: 17px; height: 17px; flex: none; }
+.workbench-popover button:focus-visible { outline-offset: -2px; }
+.workbench-popover button:hover { background: var(--bg-hover); }
+.workbench-popover button[aria-current] { background: var(--primary-light); color: var(--primary); }
+.workbench-shell .workbench-popover .workbench-manage {
+  margin-top: 5px;
+  border-top: 1px solid var(--border);
+  color: var(--primary);
+}
+.workbench-shell[data-compact="true"] .workbench-rail {
+  --rail-height: 52px;
+  --rail-pad: 7px;
+  padding-block: 10px;
+  gap: 4px;
+}
+@media (max-width: 1199px) {
+  html .app-container:has(> nav.workbench-shell) { --workbench-width: 72px; }
+  .workbench-rail { --rail-pad: 7px; }
+  .workbench-shell .flight-bar { gap: 10px; }
+  .workbench-instance small { display: none; }
+}
+@media (max-height: 720px) {
+  html .app-container:has(> nav.workbench-shell) > .main-wrapper { padding-block: 3px 10px; }
+  .workbench-shell .flight-bar { padding-block-start: 0; }
+  .workbench-rail { --rail-height: 54px; gap: 5px; padding-block: 10px; }
+  .workbench-rail > .workbench-logo { margin-bottom: 4px; }
+}
+@media (max-width: 860px) {
+  .workbench-shell .flight-brand { display: none; }
+  .workbench-platforms { max-width: 28vw; }
+}
+@media (max-width: 600px) {
+  .workbench-shell .workbench-instance span { display: none; }
+  .workbench-shell .workbench-instance { width: 36px; }
+  .workbench-actions { gap: 0; }
+  .workbench-platforms { max-width: 32vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-motion="true"]) .workbench-popover { animation: workbench-reveal 140ms ease-out; }
+  html:not([data-reduced-motion="true"]) .workbench-rail button[aria-current]::before {
+    animation: workbench-marker 180ms ease-out;
+  }
+}
+@keyframes workbench-reveal { from { opacity: 0; translate: 0 -4px; } }
+@keyframes workbench-marker { from { opacity: .3; scale: 1 .35; } }
+
+.workbench-shell .workbench-popover button > span:first-child { flex:none; width:17px; height:17px; }

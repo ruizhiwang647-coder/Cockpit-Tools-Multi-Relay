@@ -1,0 +1,88 @@
+/* Live profile information always stays outside the decorative SVG. */
+.binding-hero.orbit-stage {
+  display:flex; flex-direction:column; justify-content:center; min-width:0;
+  height:clamp(136px,16vh,182px); padding-inline:clamp(20px,2.5vw,40px);
+  background:#11253b; color:white; border-radius:18px; box-shadow:var(--shadow-sm);
+}
+.binding-hero.binding-overview {height:clamp(168px,21vh,236px)}
+.binding-hero .signal-ridge {
+  position:absolute; inset:0; pointer-events:none; isolation:isolate; z-index:-1;
+  background: #11253b url('../assets/signal-ridge.svg') center / 100% 100% no-repeat;
+}
+.signal-ridge svg { position:absolute; inset:0; width:100%;height:100% }
+.signal-ridge .signal-arc { stroke-dasharray:1;stroke-dashoffset:1; }
+.binding-hero[data-state=verified] .signal-arc {stroke-dashoffset:0}
+.signal-ridge .signal-halo {opacity:0}
+.signal-meteor {position:absolute;left:68%;top:5%;opacity:0;background:linear-gradient(90deg,white,transparent);width:6%;height:1px;rotate:-23deg}
+.binding-hero .binding-readout {min-width:0;max-width:51%;display:grid;gap:7px;text-shadow:0 1px 9px #0c1b31b5}
+.binding-status {display:flex;align-items:center;gap:12px;color:#d5e4ef;font:500 13px/1.4 var(--font-sans)}
+.binding-status span {display:inline-flex;flex:none;align-items:center;gap:6px;white-space:nowrap}
+.binding-status span+span {border-inline-start:1px solid #ffffff4a;padding-inline-start:12px}
+.binding-status span:first-child {color:#ffd8ae}
+[data-state=verified] .binding-status span:first-child {color:#aeffdf}
+.binding-name,.binding-detail {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.binding-name {color:white;font:700 clamp(23px,2.35vw,36px)/1.25 var(--font-sans);letter-spacing:-.025em}
+.binding-detail {color:#d3e3f2;font:500 14px/1.5 var(--font-sans)}
+.binding-hero :is(.binding-actions,.binding-scenes) {display:flex;position:absolute;gap:6px;right:16px}
+.binding-hero .binding-actions {top:13px}
+.binding-hero .binding-scenes {bottom:14px;gap:4px;border-radius:24px;padding:3px 5px;background:#06172dbd;border:1px solid #ffffff2e}
+.binding-hero .binding-actions button,.binding-hero .binding-scenes button {
+  color:white;position:static;display:grid;place-items:center;cursor:pointer;border:1px solid #ffffff42;
+  background:#10233a99;backdrop-filter:blur(10px);border-radius:50%;width:34px;height:34px;padding:0;
+  transition:background .16s,box-shadow .18s;
+}
+.binding-hero .binding-scenes button {background:none;border:0;width:26px;height:26px}
+.binding-hero .binding-scenes i {background:linear-gradient(135deg,#ffb786,#d0538e);width:15px;height:15px;border-radius:50%}
+.binding-hero .binding-scenes button:nth-child(3) i {background:linear-gradient(135deg,#84dbf3,#8960e8)}
+.binding-hero .binding-scenes button:nth-child(4) i {background:linear-gradient(135deg,#f0bbec,#ffb236)}
+.binding-hero .binding-scenes button[aria-pressed=true] {box-shadow:inset 0 0 0 1px #cef9f1}
+.binding-hero :is(.binding-actions,.binding-scenes) button:is(:hover,:focus-visible){background:#305b69;outline-color:#89ffdf}
+.binding-hero .orbit-clock {position:absolute;right:106px;top:20px;margin:0;color:white;display:flex;align-items:center;gap:8px;text-shadow:0 1px 6px #132134}
+.binding-hero .orbit-clock time {font:600 19px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.binding-hero .orbit-clock div {font-size:12px;line-height:1.25;display:none}
+@container(min-width:1040px){
+ .binding-hero .orbit-clock {top:16px;right:103px;flex-direction:column;gap:4px;text-align:right;align-items:flex-end}
+ .binding-hero .orbit-clock div {display:block; color:#e4edf5}
+}
+.binding-hero .orbit-landscape{max-width:none}
+@media(max-height:720px) {
+ .binding-hero.orbit-stage {height:92px;padding-inline:20px;border-radius:14px}
+ .binding-hero.binding-overview {height:128px}
+ .binding-hero .binding-readout {gap:3px}
+ .binding-name {font-size:22px}
+ .binding-detail,.binding-status {font-size:12px}
+}
+@container(max-width:940px) {
+ .binding-hero .binding-readout {max-width:67%}
+ .binding-hero .signal-ridge {width:109%;left:-5%}
+ .binding-hero .binding-process {display:none}
+ .binding-hero .orbit-clock {right:23px;top:54px}
+}
+@container(max-width:580px) {
+ .binding-hero .binding-readout {max-width:calc(100% - 72px)}
+ .binding-hero .binding-status {flex-wrap:wrap;gap:4px}
+ .binding-hero .orbit-clock {display:none}
+ .binding-hero .signal-ridge {filter:brightness(.67)}
+ .binding-hero .binding-actions {right:8px}
+ .binding-hero .binding-scenes {bottom:6px;right:8px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not([data-reduced-motion=true]) .binding-hero[data-state=verified] .signal-arc {animation:ridge-connect .74s cubic-bezier(.28,.76,.25,1) both}
+ html:not([data-reduced-motion=true]) .binding-hero[data-state=verified] .signal-halo {animation:ridge-broadcast 1.3s ease-out 2}
+ html:not([data-reduced-motion=true]) .binding-name {animation:ridge-name .28s ease-out}
+ html:not([data-reduced-motion=true]) .signal-meteor {animation:ridge-shoot 10s 1.1s linear infinite}
+ html:not([data-reduced-motion=true]) .binding-hero:has(.binding-actions button:first-child:hover) .signal-halo {animation:ridge-broadcast .9s ease-out}
+}
+.binding-hero:has(.orbit-motion[aria-pressed=true]) .signal-ridge * {animation:none!important}
+.signal-ridge g:nth-last-of-type(2) .signal-halo {animation-delay:.18s!important}
+.signal-ridge g:last-of-type .signal-halo {animation-delay:.39s!important}
+@media(prefers-reduced-motion:no-preference) {
+ html:not([data-reduced-motion=true]) .binding-hero .binding-actions svg:not(.spin) {transition:rotate .38s ease}
+ html:not([data-reduced-motion=true]) .binding-hero .binding-actions button:first-child:hover svg {rotate:120deg}
+ html:not([data-reduced-motion=true]) .binding-scenes i {transition:scale .23s}
+ html:not([data-reduced-motion=true]) .binding-scenes button:hover i {scale:1.19}
+}
+@keyframes ridge-name {from {opacity:.1;transform:translateY(5px)}}
+@keyframes ridge-connect {from{stroke-dashoffset:1} to{stroke-dashoffset:0}}
+@keyframes ridge-broadcast {from{r:5;opacity:1} to{r:31;opacity:0}}
+@keyframes ridge-shoot {0%{opacity:0;translate:0 0} 3%{opacity:.75} 11%,100%{opacity:0;translate:-170px 75px}}

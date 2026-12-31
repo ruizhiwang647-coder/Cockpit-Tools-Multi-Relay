@@ -1,3 +1,9 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { subscribeApiKeyFunVault } from '../../services/apiKeyFunVault';
+import { normalizeCodexModelProviderBaseUrl } from '../../services/codexModelProviderService';
+import { selectRelayDestination, relaySearchIndex } from '../layout/relayNavigation';
+import { connectionHost } from './accountWorkflow';
 import { AccountOverviewToolbar } from '../AccountOverviewToolbar';
 import { ResponsiveDisclosure } from '../ResponsiveDisclosure';
 import { canShowCodexProviderBalance } from "../../utils/codexDeepSeekAccess";
@@ -181,8 +187,32 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
     toggleProviderSelected,
     toggleSelectAllProviders,
   } = props;
+  const { i18n } = useTranslation();
+  const zh = i18n.language.startsWith('zh');
+  const [relayLinks, setRelayLinks] = useState<{ id: string; endpoint: string; name: string }[]>([]);
+  useEffect(() => subscribeApiKeyFunVault(vault => {
+    const index = relaySearchIndex(vault, t('nav.apiRelay'), maskAccountText);
+    setRelayLinks((vault?.relays ?? []).flatMap(relay => {
+      const endpoint = normalizeCodexModelProviderBaseUrl(relay.baseUrl);
+      const name = index.find(item => item.relayId === relay.id && !item.keyId)?.label;
+      return endpoint ? [{ id: relay.id, endpoint, name: name || t('nav.apiRelay') }] : [];
+    }));
+  }), [maskAccountText, t]);
+  const openRelay = (id: string) => {
+    selectRelayDestination({ relayId: id });
+    window.dispatchEvent(new CustomEvent('app-request-navigate', { detail: 'api-relay' }));
+  };
   return (
     <div className="codex-provider-manager-page">
+      <div className="codex-provider-scope">
+        <strong>{zh ? '模型供应商' : 'Model providers'}</strong>
+        <span>{zh ? '管理协议、模型目录与图片转交策略。连接到实例前可预览影响。'
+          : 'Manage protocols, model catalogs and image forwarding. Review changes before switching.'}</span>
+        {props.relayEndpoint && <button className="btn btn-secondary" type="button"
+          onClick={() => props.setRelayEndpoint(null)}>
+          {maskAccountText(connectionHost(props.relayEndpoint))} · {t('accounts.clearFilter')} <X size={14} />
+        </button>}
+      </div>
       {notice && (
         <div
           className={`message-bar ${notice.tone === "error" ? "error" : "success"}`}
@@ -302,11 +332,11 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
             />
           </button>
           <button
-            className="btn btn-primary icon-only"
+            className="btn btn-primary codex-add-account"
             onClick={openCreateModal}
             title={t("codex.modelProviders.add", "新增供应商")}
           >
-            <Plus size={14} />
+            <Plus size={16} />{t('codex.modelProviders.add')}
           </button>
           <ResponsiveDisclosure>
             <button
@@ -420,7 +450,9 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                 : "-";
             const targetInstanceId = getProviderInstanceId(provider);
             const targetInstance = resolveInstanceById(targetInstanceId);
-            const targetInstanceName = getInstanceName(targetInstance);
+            const targetInstanceName = targetInstance ? getInstanceName(targetInstance)
+              : zh ? '实例不可用，请重新选择' : 'Instance unavailable. Choose again';
+            const links = relayLinks.filter(item => item.endpoint === normalizeCodexModelProviderBaseUrl(provider.baseUrl));
             const targetInstanceReady = isInstanceReady(targetInstance);
             const active = isCurrentProviderActive(provider, targetInstance);
             const sponsorProvider = isSponsorProvider(
@@ -492,6 +524,11 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                     {provider.name}
                   </span>
                   {active && <span className="provider-active-label">{t("common.enabled")}</span>}
+                </div>
+                <div className="codex-provider-connection">
+                  <span>{resolveProviderWireApi(provider)} · {zh ? '关联账号 ' : 'Linked accounts '}{providerReferenceMap.get(provider.id) || 0}</span>
+                  {links.map(link => <button key={link.id} type="button" onClick={() => openRelay(link.id)}
+                    title={link.name}>{t('nav.apiRelay')} · {link.name} <ExternalLink size={12} /></button>)}
                 </div>
                 <div className="account-sub-line">
                   {provider.apiKeys.length > 0 && primaryApiKey ? (
@@ -764,8 +801,8 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                         </button>
                       ) : <button
                         className="btn btn-primary btn-sm provider-launch"
-                        disabled={!primaryApiKey || enabling}
-                        title={t("codex.modelProviders.enableAndStart", "启用并启动")}
+                        disabled={!targetInstance || !primaryApiKey || !!enablingProviderId}
+                        title={targetInstance ? t("codex.modelProviders.enableAndStart") : targetInstanceName}
                         onClick={() =>
                           primaryApiKey &&
                           void handleEnableProvider(
@@ -781,7 +818,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                         ) : (
                           <Play size={14} />
                         )}
-                        {t("codex.modelProviders.enableAndStart")}
+                        {zh ? '启用并预览' : 'Enable and preview'}
                       </button>}
                       <button
                         type="button"
@@ -805,6 +842,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                         <button
                           type="button"
                           className="action-btn"
+                          disabled={!targetInstance}
                           onClick={() => void handleOpenInstanceConfig(targetInstanceId)}
                           title={`${t("instances.form.codexQuickConfig.openConfig")} · ${targetInstanceName}`}
                           aria-label={`${t("instances.form.codexQuickConfig.openConfig")} · ${targetInstanceName}`}

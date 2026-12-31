@@ -52,7 +52,7 @@
     "remind": "Show a notification and a badge when an update is available.",
     "details": "Connection details",
     "models": "Model list",
-    "find": "Find a general setting",
+    "find": "Search this section",
     "matches": "{{count}} matches",
     "noMatches": "No settings found",
     "first": "Previous match",

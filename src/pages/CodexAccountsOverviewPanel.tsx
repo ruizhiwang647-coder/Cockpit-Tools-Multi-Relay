@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { AccountOverviewToolbar } from '../components/AccountOverviewToolbar';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -395,6 +396,10 @@ export function CodexAccountsOverviewPanel(
     return () => window.removeEventListener(PELICAN_GROUPS_CHANGED, reload);
   }, [reloadCodexGroups]);
   useModalScrollLock(Boolean(quickSwitchAccountId || resetCreditConfirmAccount));
+  useModalFocusTrap(quickSwitchDialogRef, Boolean(quickSwitchAccountId));
+  const { i18n } = useTranslation();
+  const zh = i18n.language.startsWith('zh');
+  const [showTools, setShowTools] = useState(false);
   return (
         <>
           {recycleBinOpen && <AccountRecycleBinModal
@@ -416,12 +421,13 @@ export function CodexAccountsOverviewPanel(
             </div>
           )}
 
-          <AccountOverviewToolbar>
+          <AccountOverviewToolbar className="codex-account-tools">
             <div className="toolbar-left">
               <div className="search-box">
                 <Search size={16} className="search-icon" />
                 <input
                   type="text"
+                  aria-label={t("common.shared.search", "搜索账号...")}
                   placeholder={t("common.shared.search", "搜索账号...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -599,11 +605,11 @@ export function CodexAccountsOverviewPanel(
             </div>
             <div className="toolbar-right">
               <button
-                className="btn btn-primary icon-only"
+                className="btn btn-primary codex-add-account"
                 onClick={() => openCodexAddModal("tempLogin")}
                 title={t("common.shared.addAccount", "添加账号")}
               >
-                <Plus size={14} />
+                <Plus size={16} />{t("common.shared.addAccount", "添加账号")}
               </button>
               <button
                 className="btn btn-secondary icon-only"
@@ -743,12 +749,16 @@ export function CodexAccountsOverviewPanel(
                 />
               </div>
 
-              <div className="codex-overview-selection-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => useCodexPelicanStore.getState().open([...selected])}>
-                  <Play size={14} /><span>{t('pelican.title')}</span>
+              <div className="codex-overview-selection-actions codex-account-batch">
+                <button type="button" className="btn btn-secondary" aria-expanded={showTools}
+                  onClick={() => setShowTools(open => !open)}>
+                  {zh ? '账号工具' : 'Account tools'}<ChevronDown size={14} />
                 </button>
-                {recycleBinButton}
-                {hasDetectableFullQuotaWakeupAccounts && (
+                {(showTools || selected.size > 0) && <button type="button" className="btn btn-secondary" onClick={() => useCodexPelicanStore.getState().open([...selected])}>
+                  <Play size={14} /><span>{t('pelican.title')}</span>
+                </button>}
+                {showTools && recycleBinButton}
+                {showTools && hasDetectableFullQuotaWakeupAccounts && (
                   <button
                     type="button"
                     className="btn btn-secondary codex-overview-full-quota-wakeup-btn"
@@ -764,7 +774,7 @@ export function CodexAccountsOverviewPanel(
                     </span>
                   </button>
                 )}
-                {errorAccountIds.length > 0 && (
+                {showTools && errorAccountIds.length > 0 && (
                   <button
                     className="btn btn-danger icon-only codex-overview-clear-error-btn"
                     onClick={handleClearErrorAccounts}
@@ -1167,6 +1177,7 @@ export function CodexAccountsOverviewPanel(
             <div className="modal-overlay codex-account-dialog-overlay">
               <div
                 ref={quickSwitchDialogRef}
+                role="dialog" aria-modal="true" aria-label={t("codex.quickSwitch.title")} tabIndex={-1}
                 className="modal-content codex-add-modal codex-api-key-edit-modal codex-account-dialog"
                 onClick={(e) => e.stopPropagation()}
               >

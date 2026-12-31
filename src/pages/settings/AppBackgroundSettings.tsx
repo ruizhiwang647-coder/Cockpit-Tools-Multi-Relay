@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw, Undo2 } from 'lucide-react';
+import { Check, LayoutDashboard, Network, RefreshCw, Undo2, Users } from 'lucide-react';
+import { useWorkspaceLayout } from '../../components/layout/workspaceLayout';
+import { useSideNavLayoutStore } from '../../stores/useSideNavLayoutStore';
 import { BackgroundSurface } from '../../components/AppBackground';
 import { SingleSelectDropdown } from '../../components/SingleSelectDropdown';
 import { prepareBackgroundImage } from '../../services/appBackgroundService';
@@ -11,6 +13,8 @@ import './AppBackgroundSettings.css';
 
 export function AppBackgroundSettings() {
   const { t } = useTranslation();
+  const mode = useSideNavLayoutStore(s => s.mode);
+  const { layout, compact } = useWorkspaceLayout(mode);
   const { record, imageUrl, loaded, loading, saving, error: loadError, saveError, load, update, flush, retrySave,
     addSkin, selectSkin, replaceSkin, renameSkin, deleteSkin } = useAppBackgroundStore();
   const { settings } = record;
@@ -94,7 +98,14 @@ export function AppBackgroundSettings() {
         </div>
         <div className="background-preview" role="img" aria-label={t('settings.background.preview')}>
           <BackgroundSurface settings={settings} imageUrl={imageUrl} />
-          <div className="background-preview-chrome" aria-hidden="true"><i /><div><i /><i /><i /></div></div>
+          <div className="workspace-preview" aria-hidden="true" data-layout={layout} data-compact={layout === 'rail' && compact}>
+            <div><LayoutDashboard /><Network /><Users /></div>
+            <section>
+              <strong>{t('nav.apiRelay')}</strong>
+              <div><Check size={14} />Codex</div>
+              <span>{t('common.confirm')}</span>
+            </section>
+          </div>
           <span>{t('settings.background.preview')}</span>
         </div>
       </div>

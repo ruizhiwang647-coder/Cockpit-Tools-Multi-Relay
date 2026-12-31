@@ -1,33 +1,33 @@
-/* Codex's different workspaces share a narrow tool rail at desktop widths. */
+/* Keep the side tabs for the dock layout. The new workspace already has its own rail. */
 .main-wrapper .codex-accounts-page { gap:14px; }
 @media(min-width:1120px) {
-  .app-container:has(.flight-shell) .codex-accounts-page:has(> .codex-page-navigation) {
+  .app-container:has(.flight-shell:not(.workbench-shell)) .codex-accounts-page:has(> .codex-page-navigation) {
     position:relative; padding-inline-start:200px; min-height:464px; padding-top:7px;
   }
-  .flight-shell ~ .main-wrapper .codex-accounts-page:has(> .codex-page-navigation) > .page-top-strip {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-accounts-page:has(> .codex-page-navigation) > .page-top-strip {
     position:absolute; top:6px; left:0; width:182px; min-height:48px; padding:0 8px;
   }
-  .flight-shell ~ .main-wrapper .codex-accounts-page .codex-page-navigation {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-accounts-page .codex-page-navigation {
     position:absolute; top:70px; left:0; width:178px; display:flex;
     flex-direction:column; align-items:stretch; gap:10px;
   }
-  .flight-shell ~ .main-wrapper .codex-page-navigation > :is(.page-tabs-leading,.page-tabs-trailing) {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-page-navigation > :is(.page-tabs-leading,.page-tabs-trailing) {
     width:100%; justify-content:flex-start;
   }
-  .flight-shell ~ .main-wrapper .codex-page-navigation :is(.platform-group-switcher,.page-more-trigger,.platform-group-switcher-trigger) {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-page-navigation :is(.platform-group-switcher,.page-more-trigger,.platform-group-switcher-trigger) {
     width:100%; justify-content:space-between; border-radius:15px;
   }
-  .flight-shell ~ .main-wrapper .codex-page-navigation > .page-tabs {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-page-navigation > .page-tabs {
     width:100%; flex-direction:column; align-items:stretch; gap:5px; background:none; overflow:visible; padding:0;
   }
-  .flight-shell ~ .main-wrapper .codex-page-navigation .page-tabs .filter-tab {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-page-navigation .page-tabs .filter-tab {
     width:100%; min-height:45px; border-radius:14px; justify-content:flex-start; border:0;
     gap:12px; padding:0 14px; font-weight:550;
   }
-  .flight-shell ~ .main-wrapper .codex-page-navigation .filter-tab.active {
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-page-navigation .filter-tab.active {
     color:var(--action-ink); background:var(--action); box-shadow:var(--shadow-md);
   }
-  .flight-shell ~ .main-wrapper .codex-page-navigation .filter-tab svg { width:18px; height:18px; }
+  .flight-shell:not(.workbench-shell) ~ .main-wrapper .codex-page-navigation .filter-tab svg { width:18px; height:18px; }
   .flight-shell ~ .main-wrapper .codex-accounts-page .codex-overview-selection-bar {
     background:transparent; border:0; padding:0 6px; min-height:38px; box-shadow:none;
   }

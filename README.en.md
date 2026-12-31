@@ -16,9 +16,19 @@ Use the cloud icon or Settings → About → Check for updates to read release n
 
 ## Choosing a key and model
 
-Select a relay and key, test the connection, then choose a default model. In the Codex provider card view, a provider with two keys shows them side by side. Click a key to preview its models, then choose Launch to apply it to the selected instance. Use the dropdown for three or more keys.
+Open Relays to check the default instance, then choose a relay and key. Two keys appear side by side. A search box appears for three or more keys. The footer shows the proposed destination. Browsing or cancelling leaves the account unchanged. **Ctrl+K** finds a relay, key alias or default model.
+
+1. Test the connection to see the catalog and latency. A catalog response does not establish that inference works. The flask icon lets you confirm and run a potentially billable test for one model.
+2. Choose a default model. Check the footer for the effect on the key preference and account startup model. Image handling labels reflect account configuration.
+3. Save your work before confirming a Codex launch or restart. If the binding remains unconfirmed, recheck it before retrying. Use Instances to target a different instance.
+
+Open Sessions to diagnose missing conversations across instances. Check the destination before copying. Resuming an old conversation may send its context to the destination provider.
+
+The workspace uses a task rail on the left. To return to a previous layout, open Settings and choose Navigation layout in the appearance section.
 
 ![Multi-relay workspace with sample data](docs/images/multi-relay-desk.png)
+
+[Dark mode preview](docs/images/multi-relay-night.png)
 
 [Build for macOS](BUILD-MACOS.md) · [Attribution and license](NOTICE.md)
 

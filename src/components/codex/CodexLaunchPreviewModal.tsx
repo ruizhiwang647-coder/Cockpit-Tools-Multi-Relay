@@ -1,3 +1,6 @@
+import { bindingAccountId, sameSwitchTarget } from './accountWorkflow';
+import { listInstancesForLaunchConfirmation } from '../../services/codexInstanceService';
+import './CodexWorkflows.css';
 import { resolveCodexAccountDisplayName } from "../../utils/codexAccountDisplayName";
 import { isCodexLaunchCancelled } from '../../utils/codexLaunchCancellation';
 import {
@@ -182,6 +185,8 @@ export interface CodexLaunchPreviewOAuthBinding {
 interface CodexLaunchPreviewModalProps {
   account?: CodexAccount | null;
   accountLabel: string;
+  maskAccountText?: (value: string) => string;
+  cliIntent?: boolean;
   accountMetaLabel?: string;
   oauthBinding?: CodexLaunchPreviewOAuthBinding | null;
   onBindOAuth?: () => void;
@@ -216,6 +221,8 @@ interface ContextConfigSnapshot {
 export function CodexLaunchPreviewModal({
   account: accountSnapshot,
   accountLabel,
+  maskAccountText,
+  cliIntent = false,
   accountMetaLabel,
   oauthBinding,
   onBindOAuth,
@@ -376,6 +383,20 @@ export function CodexLaunchPreviewModal({
         : undefined),
     [instanceId, instances],
   );
+  const showSwitchImpact = mode === "account" && !cliIntent;
+  const zh = i18n.language.startsWith('zh');
+  const sourceId = selectedInstance && bindingAccountId(selectedInstance, currentAccount?.id);
+  const sourceAccount = accounts.find(item => item.id === sourceId);
+  const sourceLabel = sourceAccount
+    ? maskAccountText?.(sourceAccount.account_name || sourceAccount.email || sourceAccount.id) || "•••"
+    : sourceId === "__api_service__" ? t("codex.localAccess.title")
+    : zh ? '绑定未确认' : 'Binding unconfirmed';
+  const unavailableTarget = zh ? '实例不可用，请重新选择' : 'Instance unavailable. Select another instance.';
+  const [checkingTarget, setCheckingTarget] = useState(false);
+  const refreshInstances = useCodexInstanceStore(state => state.refreshInstances);
+  useEffect(() => {
+    if (showSwitchImpact && !selectedInstance) void refreshInstances();
+  }, [showSwitchImpact, instanceId, selectedInstance, refreshInstances]);
   const previewTargetKey = JSON.stringify([instanceId, accountId]);
   const instanceConfigKey = codexLaunchPreviewInstanceConfigKey(selectedInstance);
   const instanceConfigChanged = loadedInstanceKey !== null && loadedInstanceKey !== instanceConfigKey;
@@ -444,6 +465,7 @@ export function CodexLaunchPreviewModal({
   } = useModalErrorState();
 
   const busy =
+    checkingTarget ||
     speedSaving ||
     saving ||
     changingInstance ||
@@ -996,6 +1018,27 @@ export function CodexLaunchPreviewModal({
         return;
       }
       const session = configSession.current;
+      if (showSwitchImpact && !cliAction) {
+        setCheckingTarget(true);
+        try {
+          const latest = await listInstancesForLaunchConfirmation();
+          if (session !== configSession.current) return;
+          const target = latest.find(item => item.id === selectedInstance?.id);
+          if (!sameSwitchTarget(selectedInstance, target) ||
+              (target && bindingAccountId(target, useCodexAccountStore.getState().currentAccount?.id) !== sourceId)) {
+            useCodexInstanceStore.setState({ instances: latest });
+            setError(!target ? unavailableTarget : zh
+              ? '实例状态或账号绑定已变化，请核对最新信息后再确认。'
+              : 'The instance or binding changed. Review the updated information before confirming.');
+            return;
+          }
+        } catch (cause) {
+          if (session === configSession.current) setError(String(cause));
+          return;
+        } finally {
+          setCheckingTarget(false);
+        }
+      }
       const saved = await persistDraft(true);
       if (!saved || session !== configSession.current) return;
       setExecuting(launchAfterSwitch ? "launch" : "switch");
@@ -1042,6 +1085,7 @@ export function CodexLaunchPreviewModal({
     [
       accounts,
       configBusy,
+      showSwitchImpact, selectedInstance, sourceId, unavailableTarget, zh,
       picker.enabled, picker.selected, picker.refreshed, picker.blocked,
       providerAccessMode,
       imageGenAccountIds,
@@ -2494,6 +2538,17 @@ export function CodexLaunchPreviewModal({
                 {footerToolActions.map(renderFooterAction)}
               </div>
             )}
+            {showSwitchImpact && !awaitingAccount && <div className="codex-switch-impact" role="status">
+              {selectedInstance ? <>
+                <strong>{selectedInstance.isDefault ? t('instances.defaultName') : selectedInstance.name}</strong>
+                <span title={sourceLabel}>{sourceLabel}</span><ArrowRight size={14} aria-hidden="true" />
+                <b title={accountLabel}>{accountLabel}</b>
+                <p>
+                  {selectedInstance.running && (zh ? '重启会中断运行中的任务，请先保存。' : 'Restart interrupts active work. Save first. ')}
+                  {zh ? '继续旧对话时，历史内容可能发送给目标供应商。' : 'Resuming an old chat may share its history with the target provider.'}
+                </p>
+              </> : <strong>{unavailableTarget}</strong>}
+            </div>}
             <div className="codex-launch-preview-footer-main">
               <div className="codex-launch-preview-footer-start">
                 {summary?.footerText && (
@@ -2537,29 +2592,31 @@ export function CodexLaunchPreviewModal({
                       : t("common.save", "保存")}
                   </button>
                 )}
-                {mode === "account" && (
+                {showSwitchImpact && (
                   <button
                     type="button"
                     className="btn btn-outline"
                     onClick={() => void handleExecute(false)}
-                    disabled={configBusy || picker.blocked}
+                    disabled={configBusy || picker.blocked || !selectedInstance}
                   >
                     {executing === "switch"
                       ? t("common.loading", "加载中...")
-                      : t("codex.switch", "切换")}
+                      : zh ? '仅切换' : 'Switch only'}
                   </button>
                 )}
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => void handleExecute(mode !== "instance")}
-                  disabled={configBusy || picker.blocked}
+                  disabled={configBusy || picker.blocked || (showSwitchImpact && !selectedInstance)}
                 >
                   {mode !== "instance" && <Play size={15} />}
                   {executing !== null
                     ? t("common.loading", "加载中...")
                     : mode === "account"
-                      ? t("codex.launchPreview.switchAndStart")
+                      ? cliIntent ? t("common.cliQuickLaunch") : selectedInstance?.running
+                        ? zh ? '切换并重启' : 'Switch and restart'
+                        : t("codex.launchPreview.switchAndStart")
                       : mode === "apiService"
                         ? t("codex.localAccess.activateAction", "启动 API 服务")
                         : t("codex.launchPreview.startInstance")}

@@ -18,6 +18,7 @@ import { CodexOverviewTabsHeader } from "../components/CodexOverviewTabsHeader";
 import { CodexInstancesContent } from "./CodexInstancesPage";
 import { CodexLaunchPreviewModal } from "../components/codex/CodexLaunchPreviewModal";
 import { AccountFormReadDialog } from "../components/AccountFormReadDialog";
+import { consumeCodexDestination } from '../components/layout/relayNavigation';
 import { CodexSessionManager } from "../components/codex/CodexSessionManager";
 import { CodexCliLaunchDialog } from "../components/codex/CodexCliLaunchDialog";
 import { CodexWakeupContent } from "../components/codex/CodexWakeupContent";
@@ -96,6 +97,7 @@ export function CodexAccountsView(props: CodexAccountsViewProps) {
     handleResumeBatchImport,
     handleSyncImportedToApiServiceChange,
     handleViewExternalImportAccounts,
+    launchPreviewCliIntent,
     launchPreviewInstanceId,
     launchPreviewInstanceLabel,
     launchPreviewInstanceOptions,
@@ -149,12 +151,18 @@ export function CodexAccountsView(props: CodexAccountsViewProps) {
   }, [activeTab, pageRegistry, setActiveTab]);
   useEffect(() => {
     const openPage = (event: Event) => {
+      consumeCodexDestination();
       const id = (event as CustomEvent).detail;
       if (pageRegistry.some(page => page.id === id)) setActiveTab(id);
     };
     window.addEventListener('codex:open-builtin-page', openPage);
+    const pending = consumeCodexDestination();
+    if (pending && pageRegistry.some(page => page.id === pending)) setActiveTab(pending);
     return () => window.removeEventListener('codex:open-builtin-page', openPage);
   }, [pageRegistry, setActiveTab]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('cockpit:codex-tab', { detail: activeTab }));
+  }, [activeTab]);
   /** 启动预览里的 OAuth 绑定信息（仅 API Key 账号展示）。 */
   const launchPreviewOAuthBindingAccount =
     activeLaunchPreviewAccount && isCodexApiKeyAccount(activeLaunchPreviewAccount)
@@ -993,6 +1001,8 @@ export function CodexAccountsView(props: CodexAccountsViewProps) {
       {activeLaunchPreviewAccount && (
         <CodexLaunchPreviewModal
           account={activeLaunchPreviewAccount}
+          maskAccountText={maskAccountText}
+          cliIntent={launchPreviewCliIntent}
           accountLabel={maskAccountText(
             buildCodexAccountPresentation(activeLaunchPreviewAccount, t)
               .displayName ||

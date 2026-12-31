@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
-import { OrbitMotion, OrbitScene } from '../layout/OrbitScene';
-import { ChevronLeft, ChevronRight, Activity, CheckCircle2, FileInput, Globe2, Network, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { Search } from 'lucide-react';
+import { ChevronRight, Activity, CheckCircle2, FileInput, Globe2, Network, Pencil, Plus, Trash2, UserRound, X, Search } from 'lucide-react';
+import { matchingSites, maskedSuffix, mergeRelay, type MergeChoice } from './relayWorkspace';
+import { selectCodexDestination, selectProviderDestination } from '../layout/relayNavigation';
 import { updateApiKeyFunVault, type ApiKeyFunVaultData } from '../../services/apiKeyFunVault';
 import { checkApiRelay, parseRelayToml, relayError, type RelayCheck } from '../../services/apiRelay';
 import {
@@ -29,7 +29,11 @@ interface Props {
 }
 
 export function ApiRelayPicker({ vault, relay, options }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tx = (zh:string, en:string) => i18n.language.startsWith('zh') ? zh : en;
+  const [choice, setChoice] = useState<MergeChoice>();
+  const [existingId, setExistingId] = useState('');
+  const [dirty, setDirty] = useState(false);
   const ui = (key: string) => t('apiKeyFun.relayUI.' + key);
   const dialog = useRef<HTMLDialogElement>(null);
   const [editor, setEditor] = useState<Mode | null>(null);
@@ -41,13 +45,24 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
   const editing = editor === 'edit';
   const locked = editing && relay && vault?.keys.some(key => belongsToRelay(key, relay.id));
   const custom = relay && relay.id !== BUILTIN_RELAY_ID;
+  const duplicates = editing ? [] : matchingSites(vault?.relays ?? [], draft.baseUrl);
+  const target = duplicates.find(item => item.id === existingId) ?? duplicates[0];
+  const merging = !!target && (choice === 'key' || choice === 'update');
   const open = (mode: Mode | null) => {
+    setChoice(undefined);
+    setExistingId('');
+    setDirty(false);
     setError('');
     setCheck(undefined);
     setText('');
     setDraft(makeDraft(mode === 'edit' ? relay : undefined));
     setEditor(mode);
   };
+  async function dismiss() {
+    if (!busy && (!dirty || await ask(tx('放弃未保存的更改？', 'Discard unsaved changes?'), {
+      kind:'warning', okLabel:tx('放弃','Discard'), cancelLabel:tx('继续编辑','Keep editing'),
+    }))) open(null);
+  }
   useEffect(() => {
     if (editor && !dialog.current?.open) dialog.current?.showModal();
     if (!editor) dialog.current?.close();
@@ -60,6 +75,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
       await operation();
     } catch (cause) {
       setError(diagnostic ? relayError(cause, t)
+        : String(cause).includes('duplicate_key') ? tx('此站点已有这把密钥。', 'This key already exists at the relay.')
         : String(cause).includes('relay_has_saved_keys') ? t('apiKeyFun.relays.endpointsLocked')
         : t('apiKeyFun.keyManager.vaultWriteFailed'));
     } finally {
@@ -84,6 +100,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
         keys: data.keys.filter(key => !belongsToRelay(key, relay.id)),
       };
     });
+    open(null);
   });
 
   function parse(input: string) {
@@ -92,6 +109,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
       setDraft({ ...makeDraft(), name: result.name, baseUrl: result.baseUrl, apiKey: result.apiKey ?? '',
         model: result.codex.model ?? '', codex: result.codex });
       setText('');
+      setDirty(true);
       setEditor('review');
     }, true);
   }
@@ -133,13 +151,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
           }
           return { ...data, relays: data.relays.map(item => item.id === next.id ? next : item) };
         }
-        const now = Date.now();
-        const keys = key ? [{
-          id: crypto.randomUUID(), key, relayId: next.id,
-          name: key.length > 10 ? key.slice(0, 5) + '••••' + key.slice(-4) : '••••',
-          createdAt: now, lastUsedAt: now,
-        }, ...data.keys] : data.keys;
-        return { ...data, keys, relays: [...data.relays, next], activeRelayId: next.id };
+        return mergeRelay(data, next, key, target ? choice : undefined, target?.id);
       });
       open(null);
     });
@@ -154,6 +166,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
         placeholder={placeholder} disabled={busy || (url && locked)}
         required={key === 'name' || key === 'baseUrl'} autoComplete="off" spellCheck={false}
         onChange={e => {
+          if (key === 'baseUrl') { setChoice(undefined); setExistingId(''); }
           setCheck(undefined);
           setError('');
           setDraft({ ...draft, [key]: e.target.value,
@@ -164,70 +177,69 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
 
   const [query, setQuery] = useState('');
   const stations = options.filter(site => (site.name + ' ' + site.baseUrl).toLowerCase().includes(query.trim().toLowerCase()));
-  const channel = options.findIndex(entry => entry.id === relay?.id);
-  const step = (by: number) => selectRelay(options[(channel + by + options.length) % options.length].id);
+  useEffect(() => {
+    setQuery('');
+    requestAnimationFrame(() => document.querySelector('.relay-stops [aria-pressed=true]')?.scrollIntoView({block:'nearest'}));
+  }, [relay?.id]);
 
-  return <section className="apikey-fun-relay-panel">
-    <aside className="flight-stations">
-      <div className="flight-banner orbit-stage">
-        <OrbitScene variant={Math.max(0, channel)}/>
-        <OrbitMotion/>
-        <h1>{ui('title')} <small>{options.length}</small></h1>
+  function goToAccounts(providers = false) {
+    if (providers && relay) selectProviderDestination(relay.baseUrl);
+    else selectCodexDestination('overview');
+    window.dispatchEvent(new CustomEvent('app-request-navigate', {detail:'codex'}));
+  }
+
+  return <>
+    <aside className="relay-stations relay-surface">
+      <div className="relay-row-head">
+        <h2>{tx('中转站', 'Relays')}</h2>
+        <span className="relay-counter">{String(options.length).padStart(2,'0')}</span>
+        <button className="apikey-fun-icon-button" title={ui('import')} aria-label={ui('import')}
+          disabled={!vault || busy} onClick={() => open('import')}><FileInput size={17}/></button>
+        <button className="apikey-fun-icon-button" title={t('apiKeyFun.relays.add')} aria-label={t('apiKeyFun.relays.add')}
+          disabled={!vault || busy} onClick={() => open('add')}><Plus size={18}/></button>
       </div>
-      {options.length > 0 && <label className="relay-search">
+      {(options.length > 3 || query) && <label className="relay-search">
         <Search size={15}/>
         <input type="search" aria-label={ui('findSite')} placeholder={ui('findSite')} value={query}
           onChange={event => setQuery(event.target.value)}/>
       </label>}
-      <div className="flight-stops">
-        {stations.map(site => <button type="button" key={site.id} title={site.baseUrl}
-          aria-pressed={site.id === relay?.id} disabled={!vault || busy}
-          onClick={() => selectRelay(site.id)}>
-          <i aria-hidden="true"/>
-          <span><b>{site.name}</b><small>{site.baseUrl.replace(/^https?:\/\//i, '')}</small></span>
-          {site.id === relay?.id && <ChevronRight size={17}/>}
-        </button>)}
+      <div className="relay-stops">
+        {stations.map((site, index) => {
+          const active = site.id === relay?.id;
+          const Icon = index % 2 ? Network : Globe2;
+          return <div key={site.id} className="relay-stop" data-tone={index % 3}>
+            <button type="button" title={site.baseUrl} aria-pressed={active} disabled={!vault || busy}
+              onClick={() => selectRelay(site.id)}>
+              <Icon size={18}/>
+              <span><b>{site.name}</b><small>{site.baseUrl.replace(/^https?:\/\//i, '')}</small></span>
+              {active && !custom && <ChevronRight size={15}/>}
+            </button>
+            {active && custom && <button className="apikey-fun-icon-button" disabled={busy}
+              title={t('apiKeyFun.relays.edit')} aria-label={t('apiKeyFun.relays.edit')}
+              onClick={() => open('edit')}><Pencil size={15}/></button>}
+          </div>;
+        })}
         {!stations.length && query && <p>{ui('noMatch')}</p>}
       </div>
-      <div className="flight-add">
-        <button className="btn btn-primary" disabled={!vault || busy} onClick={() => open('add')}>
-          <Plus size={16} />{t('apiKeyFun.relays.add')}
-        </button>
-        <button className="btn btn-secondary" disabled={!vault || busy} onClick={() => open('import')}>
-          <FileInput size={16} />{ui('import')}
-        </button>
-      </div>
       {error && !editor && <p className="apikey-fun-message error" role="alert">{error}</p>}
+      <button className="btn btn-secondary" onClick={() => goToAccounts()}>
+        <UserRound size={16}/>{tx('使用官方账号','Official accounts')}
+      </button>
     </aside>
-    {relay ? <div className="flight-site">
-      <div className="flight-site-title" key={relay.id}>
-        <Globe2 size={24}/>
-        <h1>{relay.name}</h1>
-        <code title={relay.baseUrl}>{relay.baseUrl}</code>
+    {!relay && vault && <div className="relay-welcome relay-surface">
+      <Network size={34}/><h2>{ui('welcome')}</h2><p>{ui('welcomeHint')}</p>
+      <div className="relay-heading">
+        <button className="btn btn-primary" onClick={() => open('import')}><FileInput size={16}/>{ui('import')}</button>
+        <button className="btn btn-secondary" onClick={() => open('add')}><Plus size={16}/>{t('apiKeyFun.relays.add')}</button>
       </div>
-      {options.length > 1 && <div className="orbit-stepper">
-        <button disabled={!vault || busy} title={ui('previousRelay')} onClick={() => step(-1)}><ChevronLeft size={17}/></button>
-        <span aria-live="polite">{String(channel + 1).padStart(2,'0')} / {String(options.length).padStart(2,'0')}</span>
-        <button disabled={!vault || busy} title={ui('nextRelay')} onClick={() => step(1)}><ChevronRight size={17}/></button>
-      </div>}
-      {custom && <div className="relay-tools">
-        <button className="apikey-fun-icon-button" disabled={busy} title={t('apiKeyFun.relays.edit')}
-          onClick={() => open('edit')}><Pencil size={16} /></button>
-        <button className="apikey-fun-icon-button clear-btn" disabled={busy} title={t('apiKeyFun.relays.delete')}
-          onClick={removeRelay}><Trash2 size={16} /></button>
-      </div>}
-    </div> : vault && <div className="relay-welcome orbit-stage">
-      <OrbitScene /><OrbitMotion />
-      <Network size={34} /><h2>{ui('welcome')}</h2><p>{ui('welcomeHint')}</p>
-      <button className="btn" onClick={() => open('import')}><FileInput size={16} />{ui('paste')}</button>
     </div>}
-    <dialog ref={dialog} className="relay-dialog" aria-labelledby="relay-dialog-title"
-      onCancel={e => { e.preventDefault(); if (!busy) open(null); }}>
-      {editor && <form onSubmit={submit}>
+    <dialog ref={dialog} className="relay-dialog relay-drawer" aria-labelledby="relay-dialog-title"
+      onCancel={e => { e.preventDefault(); void dismiss(); }}>
+      {editor && <form onSubmit={submit} onChange={() => setDirty(true)}>
         <header className="relay-heading">
           <h2 id="relay-dialog-title">{editor === 'import' ? ui('import') : editor === 'review' ? ui('review')
             : t(editing ? 'apiKeyFun.relays.edit' : 'apiKeyFun.relays.add')}</h2>
-          <button type="button" className="apikey-fun-icon-button" disabled={busy} onClick={() => open(null)}
+          <button type="button" className="apikey-fun-icon-button" disabled={busy} onClick={() => void dismiss()}
             aria-label={t('common.cancel')}><X size={18} /></button>
         </header>
         {editor === 'import' ? <>
@@ -253,6 +265,22 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
           </div>
           {field('baseUrl', t('apiKeyFun.relays.openaiUrl'), 'https://example.com/v1')}
           {!editing && field('apiKey', ui('optionalKey'), 'sk-…')}
+          {editor === 'review' && draft.apiKey && <p>{t('apiKeyFun.apiKeyLabel')} · {maskedSuffix(draft.apiKey)}</p>}
+          {target && <div className="relay-merge">
+            <b>{tx('已有相同接口', 'Endpoint already exists')} · {target.name}</b>
+            {duplicates.length > 1 && <select aria-label={t('apiKeyFun.relays.current')} value={target.id}
+              onChange={e => { setExistingId(e.target.value); setChoice(undefined); }}>
+              {duplicates.map(site => <option value={site.id} key={site.id}>{site.name}</option>)}
+            </select>}
+            <select required aria-label={tx('重复站点处理方式','Duplicate relay action')} value={choice ?? ''}
+              onChange={e => setChoice(e.target.value as MergeChoice)}>
+              <option value="" disabled>{tx('请选择如何保存', 'Choose how to save')}</option>
+              <option value="key">{tx('仅新增密钥', 'Add key only')}</option>
+              <option value="update">{tx('更新名称与 Codex 配置，保留旧密钥', 'Update name and Codex config, keep existing keys')}</option>
+              <option value="create">{tx('另建中转站', 'Create separate relay')}</option>
+            </select>
+            {choice === 'update' && <p>{tx('将影响此站点下的所有密钥。保留现有额度与其他客户端接口。', 'Affects all keys at this site. Keeps existing usage and other client endpoints.')}</p>}
+          </div>}
           {draft.codex && <div className="relay-meta">
             <span>{draft.codex.wireApi ?? 'responses'}</span>
             {draft.codex.reviewModel && <span>{ui('reviewModel')} · {draft.codex.reviewModel}</span>}
@@ -260,7 +288,7 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
             {draft.codex.catalogUrl && <code>{draft.codex.catalogUrl}</code>}
           </div>}
           {draft.baseUrl.startsWith('http://') && <p>{ui('http')}</p>}
-          <details open={editing || undefined}>
+          {!merging && <details open={editing || undefined}>
             <summary>{ui('advanced')}</summary>
             <div className="apikey-fun-relay-fields">
               {field('anthropicBaseUrl', t('apiKeyFun.relays.anthropicUrl'))}
@@ -275,7 +303,15 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
               </label>
             </div>
             {locked && <p>{t('apiKeyFun.relays.endpointsLocked')}</p>}
-          </details>
+          </details>}
+          {editing && <div className="relay-heading">
+            <button type="button" className="btn" disabled={busy || dirty} onClick={() => { open(null); goToAccounts(true); }}>
+              {tx('查看模型供应商', 'View model provider')}
+            </button>
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={removeRelay}>
+              <Trash2 size={15}/>{t('apiKeyFun.relays.delete')}
+            </button>
+          </div>}
         </>}
         {check && <div className="relay-result ok" role="status"><CheckCircle2 size={15} />
           HTTP {check.status} · {check.latencyMs} ms · {t('apiKeyFun.models.count', { count: check.models.length })}
@@ -290,14 +326,14 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
               setCheck(await checkApiRelay(candidate, draft.apiKey.trim()));
             }, true)}><Activity size={15} />{ui('test')}</button>}
           <button className="btn" type="button" disabled={busy}
-            onClick={() => open(editor === 'review' ? 'import' : null)}>
+            onClick={() => editor === 'review' ? open('import') : void dismiss()}>
             {editor === 'review' ? ui('again') : t('common.cancel')}
           </button>
-          <button className="btn btn-primary" type="submit" disabled={busy || (editor === 'import' && !text.trim())}>
-            {busy ? t('common.loading') : editor === 'import' ? ui('parse') : editing ? t('common.save') : ui('save')}
+          <button className="btn btn-primary" type="submit" disabled={busy || (editor === 'import' && !text.trim()) || (!!target && (!choice || (choice === 'key' && !draft.apiKey.trim())))}>
+            {busy ? t('common.loading') : editor === 'import' ? ui('parse') : editing ? t('common.save') : tx('保存并查看', 'Save and view')}
           </button>
         </footer>
       </form>}
     </dialog>
-  </section>;
+  </>;
 }

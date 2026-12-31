@@ -95,6 +95,8 @@ import { useCodexRelayBalanceDisabled } from '../hooks/useCodexRelayBalanceDisab
 import { canShowCodexProviderBalance, isDeepSeekAccount, isMoonshotBalanceUrl } from '../utils/codexDeepSeekAccess';
 import { ModelProviderUsagePanel } from '../components/model-provider/ModelProviderUsagePanel';
 import './DashboardPage.css';
+import { BindingHero } from '../components/BindingHero';
+import { DashboardCodexSwitch } from '../components/DashboardCodexSwitch';
 import { DashboardSky, OrbitClock, OrbitMotion } from '../components/layout/OrbitScene';
 import { RobotIcon } from '../components/icons/RobotIcon';
 import { CodexIcon } from '../components/icons/CodexIcon';
@@ -113,7 +115,8 @@ import { getPlatformLabel, renderPlatformIcon } from '../utils/platformMeta';
 import { useAntigravityRuntimeTarget } from '../hooks/useAntigravityRuntimeTarget';
 import { ManualHelpIconButton } from '../components/ManualHelpIconButton';
 import { AnnouncementCenter } from '../components/AnnouncementCenter';
-import { isPrivacyModeEnabledByDefault, maskSensitiveValue } from '../utils/privacy';
+import { usePrivacyMode } from '../hooks/usePrivacyMode';
+import { maskSensitiveValue } from '../utils/privacy';
 import { DisplayGroup, getDisplayGroups } from '../services/groupService';
 import {
   buildAntigravityAccountPresentation,
@@ -276,13 +279,12 @@ export function DashboardPage({
     apiRelayEntryOrder,
     setHiddenEntry,
   } = usePlatformLayoutStore();
-  const [relayStats, setRelayStats] = useState<{ count: number; keys: number; active?: string }>();
+  const [relayStats, setRelayStats] = useState<{ count: number; keys: number }>();
   const [platformQuery, setPlatformQuery] = useState('');
   const [withAccounts, setWithAccounts] = useState<boolean>();
   useEffect(() => subscribeApiKeyFunVault(vault => setRelayStats(vault && {
     count: vault.relays.length + Number(hasLegacyRelay(vault.keys)),
     keys: vault.keys.length,
-    active: vault.relays.find(site => site.id === vault.activeRelayId)?.name ?? (vault.activeRelayId ? undefined : vault.relays[0]?.name),
   })), []);
   const remoteHiddenPlatformIds = useRemoteConfigStore((state) => state.hiddenPlatformIds);
   const hiddenEntrySet = useMemo(() => new Set(hiddenEntryIds), [hiddenEntryIds]);
@@ -317,9 +319,7 @@ export function DashboardPage({
     return result;
   }, [apiRelayDashboardVisible, apiRelayEntryOrder, visibleEntryOrder]);
   const [launchAgAccount, setLaunchAgAccount] = React.useState<Account | null>(null);
-  const [privacyModeEnabled, setPrivacyModeEnabled] = React.useState<boolean>(() =>
-    isPrivacyModeEnabledByDefault()
-  );
+  const privacyModeEnabled = usePrivacyMode();
   const maskAccountText = React.useCallback(
     (value?: string | null) => maskSensitiveValue(value, privacyModeEnabled),
     [privacyModeEnabled],
@@ -328,28 +328,6 @@ export function DashboardPage({
   const navigateToPlatform = useCallback((platformId: PlatformId) => {
     onNavigate(PLATFORM_PAGE_MAP[platformId]);
   }, [onNavigate]);
-
-  React.useEffect(() => {
-    const syncPrivacyMode = () => {
-      setPrivacyModeEnabled(isPrivacyModeEnabledByDefault());
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        syncPrivacyMode();
-      }
-    };
-
-    window.addEventListener('focus', syncPrivacyMode);
-    window.addEventListener('storage', syncPrivacyMode);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      window.removeEventListener('focus', syncPrivacyMode);
-      window.removeEventListener('storage', syncPrivacyMode);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []);
-
 
   // Antigravity Data
   const {
@@ -367,11 +345,11 @@ export function DashboardPage({
     [agAccounts, agQuotaResetTick],
   );
 
+  const [switchTarget, setSwitchTarget] = React.useState<CodexAccount | null>(null);
   // Codex Data
   const {
     accounts: codexAccounts,
     currentAccount: codexCurrent,
-    switchAccount: switchCodexAccount,
     fetchAccounts: fetchCodexAccounts,
     fetchCurrentAccount: fetchCodexCurrent
   } = useCodexAccountStore();
@@ -2327,7 +2305,7 @@ export function DashboardPage({
         t('dashboard.noData', '暂无数据'),
       );
 
-      const displayName = resolveCodexAccountDisplayName(account, t("common.apiKeyAccount"));
+      const displayName = maskAccountText(resolveCodexAccountDisplayName(account, t("common.apiKeyAccount")));
       return (
         <div className="account-mini-card codex-api-mini-card">
           <div className="account-mini-header">
@@ -2340,7 +2318,7 @@ export function DashboardPage({
           </div>
 
           <div className="dashboard-api-meta">
-            {account.api_provider_name && account.api_provider_name !== displayName && (
+            {account.api_provider_name && maskAccountText(account.api_provider_name) !== displayName && (
               <span>{maskAccountText(account.api_provider_name)}</span>
             )}
             {!!account.api_model_catalog?.length && <span>{t('apiKeyFun.models.count', { count: account.api_model_catalog.length })}</span>}
@@ -2409,7 +2387,7 @@ export function DashboardPage({
           <div className="account-mini-actions icon-only-row">
             <button
               className="btn btn-secondary btn-sm"
-              onClick={() => switchCodexAccount(account.id)}
+              onClick={() => setSwitchTarget(account)}
             >
               <Play size={14} />{t('dashboard.switch')}
             </button>
@@ -2434,7 +2412,7 @@ export function DashboardPage({
       sublineText: wakeupLabel,
       showMetrics: showCodexBalance(account),
       onRefresh: showCodexBalance(account) ? () => handleRefreshCodex(account.id) : undefined,
-      onSwitch: () => switchCodexAccount(account.id),
+      onSwitch: () => setSwitchTarget(account),
       isRefreshing: refreshing.has(account.id),
       isSwitching: false,
       maxMetrics: 4,
@@ -2939,7 +2917,7 @@ export function DashboardPage({
                   <span className="half-label"><Users size={14}/> {t('nav.accountDesk')}</span>
                   <div className="flight-switch-list">
                     {codexAccounts.filter(account => account.id !== codexCurrentAccount?.id).map(account =>
-                      <button key={account.id} onClick={() => switchCodexAccount(account.id)} disabled={refreshing.has(account.id)}>
+                      <button key={account.id} onClick={() => setSwitchTarget(account)} disabled={refreshing.has(account.id)}>
                         <CodexIcon size={16}/>
                         <span>{maskAccountText(resolveCodexAccountDisplayName(account,t('common.apiKeyAccount')))}</span>
                         <Play size={13}/>
@@ -3779,6 +3757,8 @@ export function DashboardPage({
         </div>
       </div>
 
+      {switchTarget && <DashboardCodexSwitch target={switchTarget} current={codexCurrentAccount}
+        mask={maskAccountText} onDismiss={() => setSwitchTarget(null)} />}
       {grokActionMessage && (
         <div className={`action-message ${grokActionMessage.tone}`} role="alert">
           <span className="action-message-text">{grokActionMessage.text}</span>
@@ -3794,38 +3774,26 @@ export function DashboardPage({
       )}
 
       {!showAllAccounts && <>
-        <section className="flight-overview">
-          <div className="dashboard-stage orbit-stage">
-            <DashboardSky />
-            <OrbitClock />
-            {apiRelayDashboardVisible && <button className="flight-route" onClick={() => onNavigate('api-relay')}>
-              <Network size={18}/>
-              <span>{relayStats?.active ?? t('nav.apiRelay')}</span>
-              <small>{relayStats?.count ?? '–'} {t('nav.apiRelay')} · {t('dashboard.keyCount', {count:relayStats?.keys ?? 0})}</small>
+        <section className="overview-strip">
+          {visibleEntryOrder.some(entry => resolveEntryPlatformIds(entry, platformGroups).includes('codex'))
+            && !remoteHiddenPlatformSet.has('codex')
+            ? <BindingHero dashboard />
+            : <div className="dashboard-stage orbit-stage"><DashboardSky/><OrbitClock/><OrbitMotion/></div>}
+          <div className="overview-metrics">
+            {apiRelayDashboardVisible && <button type="button" onClick={() => onNavigate('api-relay')}>
+              <Network size={17}/><span>{t('nav.apiRelay')}</span>
+              <strong>{relayStats?.count ?? '–'}</strong>
+              <small>{t('dashboard.keyCount', { count: relayStats?.keys ?? 0 })}</small>
               <ArrowUpRight size={16}/>
             </button>}
-            <OrbitMotion />
-          </div>
-          <div className="flight-meters">
-            <button onClick={() => setShowAllAccounts(true)} title={t('dashboard.viewAllAccounts')}>
-              <span><Users size={17}/>{t('dashboard.totalAccounts')}</span>
-              <strong>{stats.total}</strong>
-              <div className="flight-fan" aria-hidden="true">
-                {[0,1,2].map(i => <i key={i}><Users size={22}/></i>)}
-              </div>
-              <ArrowUpRight/>
+            <button type="button" onClick={() => setShowAllAccounts(true)} title={t('dashboard.viewAllAccounts')}>
+              <Users size={17}/><span>{t('dashboard.totalAccounts')}</span><strong>{stats.total}</strong>
+              <ArrowUpRight size={16}/>
             </button>
-            <button onClick={onOpenPlatformLayout} title={t('platformLayout.title')}>
-              <span><LayoutGrid size={17}/>{t('dashboard.activePlatforms')}</span>
-              <strong>{activeCount}<small> / {visibleEntryOrder.length}</small></strong>
-              <div className="flight-radial" aria-hidden="true">
-                <svg viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="42" pathLength="100"/>
-                  <circle cx="50" cy="50" r="42" pathLength="100" strokeDasharray={100 * activeCount / Math.max(1,visibleEntryOrder.length) + ' 100'} />
-                </svg>
-                <LayoutGrid size={21}/>
-              </div>
-              <ArrowUpRight/>
+            <button type="button" onClick={onOpenPlatformLayout} title={t('platformLayout.title')}>
+              <LayoutGrid size={17}/><span>{t('dashboard.activePlatforms')}</span>
+              <strong>{activeCount}</strong><small>/ {visibleEntryOrder.length}</small>
+              <ArrowUpRight size={16}/>
             </button>
           </div>
         </section>

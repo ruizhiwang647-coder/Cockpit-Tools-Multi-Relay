@@ -1,21 +1,22 @@
-/* Night rail. Keep the user's optional theme packs independent. */
+/* Brand colours only affect the default palette. */
 html:is([data-theme-color=default],:not([data-theme-color])) {
-  --primary: #6543cf; --primary-hover: #5130b4; --primary-light: #eee9ff;
-  --bg-primary: #f5f5fb; --bg-tertiary: #f2f2f9; --bg-hover: #7870bc12;
-  --text-primary: #1d1c32; --text-secondary: #56556e; --text-muted: #706f88;
-  --border: #e4e3ef; --border-light: #eeedf6; --border-hover: #b5a6f1;
-  --action: #6645d5; --action-ink: white; --accent: #7a5ae7;
-  --gradient-primary: linear-gradient(120deg, #6043d5, #9764f3);
-  --shadow-sm: 0 2px 4px #28175304, 0 6px 20px -10px #28175310;
-  --shadow-md: 0 9px 25px -12px #39268440;
-  --radius-sm: 9px; --radius-md: 11px; --radius-lg: 18px; --radius-xl: 22px;
+  --primary: #096c5d; --primary-hover: #05564c; --primary-light: #dff5ee;
+  --bg-primary: #f1f4f7; --bg-tertiary: #f2f6f8; --bg-hover: #146e6510;
+  --text-primary: #122435; --text-secondary: #415367; --text-muted: #607185;
+  --border: #dbe3e9; --border-light: #e7edf1; --border-hover: #8bbeb6;
+  --action: #096c5d; --action-ink: white; --accent: #117b70;
+  --gradient-primary: linear-gradient(115deg, #095f56, #10796b);
+  --shadow-sm: 0 1px 2px #12344705, 0 6px 14px -10px #18394c1f;
+  --shadow-md: 0 10px 25px -12px #17394c36;
+  --radius-sm: 8px; --radius-md: 11px; --radius-lg: 15px; --radius-xl: 18px;
 }
 html[data-theme=dark]:is([data-theme-color=default],:not([data-theme-color])) {
-  --primary: #c0aeff; --primary-hover: #d9ceff; --primary-light: #382e5b;
-  --bg-primary: #11111e; --bg-secondary: #1d1d30; --bg-tertiary: #28273f;
-  --bg-hover: #ac93ff1e; --text-primary: #f5f4ff; --text-secondary: #c1bed8; --text-muted: #a09ebb;
-  --action: #baabff; --action-ink: #201933; --accent: #ac96ff;
-  --border: #34334d; --border-light: #2d2d46; --border-hover: #745cb8;
+  --primary: #84e8d0; --primary-hover: #a3ffe3; --primary-light: #183e40;
+  --bg-primary: #0d1824; --bg-secondary: #142332; --bg-tertiary: #1c2e3f;
+  --bg-hover: #86e8ce1a; --text-primary: #f2f8fc; --text-secondary: #bfced9; --text-muted: #9dafc1;
+  --action: #92f4da; --action-ink: #0e3232; --accent: #7fdac8;
+  --gradient-primary: linear-gradient(115deg,#136457,#0c7667);
+  --border: #2a3c4c; --border-light: #243648; --border-hover: #4c8c83;
 }
 html .side-nav.side-nav-classic {
   background: radial-gradient(ellipse 165% 32% at -14% 100%,#43306580,transparent),
@@ -51,7 +52,7 @@ html .side-nav.side-nav-classic .nav-item.quick-jump-trigger:hover { background:
 html .app-container .main-wrapper .btn.btn-primary:not(:disabled),
 .dashboard-page .dashboard-top-actions .header-action-btn:first-child {
   background: var(--action); border-color: transparent; color: var(--action-ink);
-  box-shadow: 0 4px 10px -3px #5536b64a, inset 0 1px 0 #ffffff29;
+  box-shadow: 0 4px 10px -3px color-mix(in srgb,var(--primary) 24%,transparent), inset 0 1px 0 #ffffff29;
 }
 html .dashboard-page .header-action-btn { border-radius: 10px; }
 html .dashboard-page .page-tabs-label, .apikey-fun-page .relay-heading h1 { font-weight: 750; letter-spacing: -.04em; }
@@ -149,7 +150,7 @@ html .dashboard-page .page-tabs-label, .apikey-fun-page .relay-heading h1 { font
 .apikey-fun-page .relay-model-row:has([aria-pressed=true]) { border-color:color-mix(in srgb,var(--primary) 45%,var(--border)); }
 .orbit-glyph {
   display:grid; place-items:center; width:26px; height:26px; border-radius:8px;
-  font:700 14px/1 var(--font-sans); background:#eee8ff; color:#7041cf; flex:none;
+  font:700 14px/1 var(--font-sans); background:var(--primary-light); color:var(--primary); flex:none;
 }
 .orbit-glyph[data-tone="3"] { background:#e2efff; color:#2561c7; }
 .orbit-glyph[data-tone="1"] { background:#ddf7f5; color:#16736c; }

@@ -47,15 +47,15 @@
   .app-container :is(.btn, .header-action-btn, .filter-tab, .card-footer-action, .apikey-fun-key-item-actions button, .apikey-fun-icon-button) {
     transition: translate .2s, scale .18s, background-color .22s, color .22s, box-shadow .22s, border-color .22s;
   }
-  .app-container :is(.btn, .header-action-btn, .apikey-fun-key-item-actions button,.apikey-fun-icon-button):enabled:hover { translate:0 -2px; }
+  .app-container :is(.btn, .header-action-btn, .apikey-fun-key-item-actions button,.apikey-fun-icon-button):enabled:hover { translate:0 -1px; }
   .app-container :is(.btn,.header-action-btn,.card-footer-action,.apikey-fun-icon-button,.orbit-stepper button,.relay-model-default,.single-select-dropdown-trigger):enabled:active {
     scale:.96; transition-duration:65ms;
   }
   .app-container .btn-primary:enabled:hover {
-    background-image:linear-gradient(100deg,transparent 30%,#ffffff40,transparent 70%) !important;
-    background-size:220% 100% !important;
+    background-image:linear-gradient(100deg,transparent 30%,#ffffff40,transparent 70%);
+    background-size:220% 100%;
     animation:deck-scan .85s ease-out;
-    box-shadow:0 6px 17px -3px #6b41e757 !important;
+    box-shadow:0 6px 17px -3px color-mix(in srgb,var(--primary) 30%,transparent);
   }
   .app-container .btn-primary:has(.loading-spinner) {
     background-image:repeating-linear-gradient(115deg,#ffffff1c 0 8px,transparent 8px 19px);
@@ -71,7 +71,7 @@
     background-image:radial-gradient(ellipse 180px 105px at var(--light-x,50%) var(--light-y,50%),color-mix(in srgb,var(--primary) 10%,transparent),transparent);
     border-color:var(--border-hover);
   }
-  .app-container :is(.account-mini-card,.stat-card,.codex-provider-card):hover { translate:0 -3px; box-shadow:var(--shadow-md); }
+  .app-container :is(.account-mini-card,.stat-card,.codex-provider-card):hover { translate:0 -1px; box-shadow:var(--shadow-md); }
   .app-container .codex-provider-card:hover .card-top::after { animation:deck-sweep 1.3s linear infinite; }
   .dashboard-page .empty-slot-text::before { animation:deck-drift 3s ease-in-out infinite alternate; }
   .app-container .dashboard-summary strong, .app-container .apikey-fun-panel-head .relay-result,

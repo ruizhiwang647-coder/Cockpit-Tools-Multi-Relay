@@ -2,16 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { ask, save } from '@tauri-apps/plugin-dialog';
 import { useCodexAccountStore } from '../stores/useCodexAccountStore';
+import { sameSwitchTarget } from '../components/codex/accountWorkflow';
 import { matchesRelayKey, relayKeyCatalog } from '../utils/relayKeySelection';
 import { useTranslation } from 'react-i18next';
 import {
-  Activity, Boxes, Check, CircleAlert, Loader2, Plus, Search, Settings2, Star,
+  ArrowRight, Check, CircleAlert, Loader2, Plus, Search, Settings2,
+  ArrowLeftRight, Image, ImageOff, CircleHelp, Route, FlaskConical, Ellipsis, RefreshCw,
   BookmarkPlus,
   CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
-  Play,
   Trash2,
   Copy,
   Pencil,
@@ -46,6 +47,16 @@ import {
 } from '../services/apiKeyFunVault';
 import { checkApiRelay, relayError, type RelayCheck } from '../services/apiRelay';
 import { hasLegacyRelay, belongsToRelay, BUILTIN_RELAY_ID, type ApiRelayProfile } from '../utils/apiRelayProfiles';
+import { BindingHero } from '../components/BindingHero';
+import { consumeRelayDestination, selectProviderDestination } from '../components/layout/relayNavigation';
+import { usePrivacyMode } from '../hooks/usePrivacyMode';
+import { maskSensitiveValue } from '../utils/privacy';
+import { boundAccountId, relayVision, maskedSuffix, safeAlias } from '../components/apiKeyFun/relayWorkspace';
+import { listInstancesForLaunchConfirmation } from '../services/codexInstanceService';
+import { resolveCodexProviderAccessMode, supportsProviderPicker } from '../utils/codexDeepSeekAccess';
+import { resolveCodexAccountDisplayName } from '../utils/codexAccountDisplayName';
+import { testCodexModelProviderChatBatch } from '../services/codexModelProviderService';
+import type { InstanceProfile } from '../types/instance';
 import './ApiKeyFunPage.css';
 
 const legacyRelay: ApiRelayProfile = {
@@ -121,11 +132,28 @@ function isClaudeModelId(value: string): boolean {
 
 export function ApiKeyFunPage() {
   const [vault, setVault] = useState<ApiKeyFunVaultData>();
+  const [navigationError, setNavigationError] = useState(false);
+  const [navigation, setNavigation] = useState<{ relayId:string; keyId?:string }>();
+  const { t } = useTranslation();
   useEffect(() => subscribeApiKeyFunVault(setVault), []);
+  useEffect(() => {
+    const navigate = () => {
+      const next = consumeRelayDestination();
+      if (!next) return;
+      setNavigationError(false);
+      void updateApiKeyFunVault(data => {
+        if (next.relayId !== BUILTIN_RELAY_ID && !data.relays.some(item => item.id === next.relayId)) throw new Error('missing');
+        if (next.keyId && !data.keys.some(k => k.id === next.keyId && belongsToRelay(k, next.relayId))) throw new Error('missing');
+        return data.activeRelayId === next.relayId ? data : { ...data, activeRelayId: next.relayId };
+      }).then(() => setNavigation(next), () => setNavigationError(true));
+    };
+    navigate();
+    window.addEventListener('cockpit-relay-navigate', navigate);
+    return () => window.removeEventListener('cockpit-relay-navigate', navigate);
+  }, []);
   useEffect(() => {
     const store = useCodexAccountStore.getState();
     void store.fetchAccounts();
-    void store.fetchCurrentAccount();
   }, []);
 
   const options = vault ? [...vault.relays, ...(hasLegacyRelay(vault.keys) ? [legacyRelay] : [])] : [];
@@ -134,48 +162,70 @@ export function ApiKeyFunPage() {
 
   return (
     <div className="apikey-fun-page">
+      <BindingHero />
+      {navigationError && <p role="alert" className="relay-navigation-error">{t('apiKeyFun.keyManager.vaultLoadFailed')}</p>}
       <ApiRelayPicker vault={vault} relay={relay} options={options} />
       {(relay || !vault) && <ApiKeyFunRelayPage
         key={relay?.id ?? 'loading'}
         relay={relay ?? legacyRelay}
         loadingVault={!vault}
         managedKeys={managedKeys}
+        navigation={navigation?.relayId === relay?.id ? navigation : undefined}
       />}
     </div>
   );
 }
 
-function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
+function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
+  navigation?: { relayId:string; keyId?:string };
   relay: ApiRelayProfile;
   managedKeys: ManagedApiKey[];
   loadingVault: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const text = (zh: string, en: string) => i18n.language.toLowerCase().startsWith('zh') ? zh : en;
   const ui = (key: string) => t('apiKeyFun.relayUI.' + key);
+  const privacy = usePrivacyMode();
+  const keyLabel = (item:ManagedApiKey) => {
+    const alias = safeAlias(item.name, item.key);
+    return alias === 'API' ? alias : maskSensitiveValue(alias, privacy);
+  };
+  const fullKeyLabel = (item:ManagedApiKey) => keyLabel(item) + ' ' + maskedSuffix(item.key);
   const builtin = relay.id === BUILTIN_RELAY_ID;
   const { baseUrl: providerBaseUrl, anthropicBaseUrl: claudeBaseUrl, usageType } = relay;
   const [apiKey, setApiKey] = useState('');
   const keyInput = useRef<HTMLInputElement>(null);
   const [keyQuery, setKeyQuery] = useState('');
-  const ticketRow = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const row = ticketRow.current;
-    const active = row?.querySelector<HTMLElement>('.apikey-fun-key-item.active');
-    if (row && active && row.scrollWidth > row.clientWidth) {
-      const delta = active.getBoundingClientRect().left - row.getBoundingClientRect().left;
-      if (delta < 0 || delta + active.offsetWidth > row.clientWidth) row.scrollLeft += delta - 2;
-    }
-  }, [managedKeys, keyQuery]);
+  const inputDialog = useRef<HTMLDialogElement>(null);
+  const visionDialog = useRef<HTMLDialogElement>(null);
+  const previousKeyId = useRef<string | undefined>(undefined);
+  const lastVerified = useRef('');
+  const management = useRef<HTMLDialogElement>(null);
+  const confirmation = useRef<HTMLDialogElement>(null);
+  const removal = useRef<HTMLDialogElement>(null);
+  const [selectedItem, setSelectedItem] = useState<string>();
+  const [instances, setInstances] = useState<InstanceProfile[]>([]);
+  const [instance, setInstance] = useState<InstanceProfile>();
+  const [targetId, setTargetId] = useState('');
+  const [step, setStep] = useState<'checking' | 'launch' | 'verify'>();
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [usageAt, setUsageAt] = useState('');
+  const [testing, setTesting] = useState('');
+  const [inference, setInference] = useState<Record<string, {success: boolean; duration?: number | null; at: string}>>({});
+  const testRequest = useRef(0);
+  const selectedKey = managedKeys.find(item => item.id === selectedItem);
+  const [keyEditor, setKeyEditor] = useState(false);
   const [savingModel, setSavingModel] = useState(false);
   const [modelFeedback, setModelFeedback] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [usage, setUsage] = useState<ModelProviderUsageSummary | null>(null);
   const [usageError, setUsageError] = useState<string | null>(null);
   const [queryingUsage, setQueryingUsage] = useState(false);
-  const [check, setCheck] = useState<RelayCheck & { savedId?: string }>();
+  const [check, setCheck] = useState<RelayCheck & { savedId?: string; at:string }>();
   const [probe, setProbe] = useState(0);
   const [filter, setFilter] = useState('');
   const [apiKeyModels, setApiKeyModels] = useState<string[]>([]);
+  const [authError, setAuthError] = useState(false);
   const [modelsError, setModelsError] = useState<string | null>(null);
   const [queryingModels, setQueryingModels] = useState(false);
   const [saveFlash, setSaveFlash] = useState(false);
@@ -206,9 +256,37 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const [pendingDeleteKey, setPendingDeleteKey] = useState<ManagedApiKey | null>(null);
   const [deletingKey, setDeletingKey] = useState(false);
   const deletingKeyRef = useRef(false);
+  useEffect(() => {
+    if (pendingDeleteKey && !removal.current?.open) removal.current?.showModal();
+    if (!pendingDeleteKey) removal.current?.close();
+  }, [pendingDeleteKey]);
+  useEffect(() => {
+    if (selectedKey && !management.current?.open) management.current?.showModal();
+    if (!selectedKey) management.current?.close();
+  }, [selectedKey]);
+  useEffect(() => {
+    if (keyEditor && !inputDialog.current?.open) inputDialog.current?.showModal();
+    if (!keyEditor) inputDialog.current?.close();
+  }, [keyEditor]);
+  const [readingProfile, setReadingProfile] = useState(false);
+  const readProfile = useCallback(async () => {
+    setReadingProfile(true);
+    try {
+      const [rows] = await Promise.all([
+        listInstancesForLaunchConfirmation(),
+        useCodexAccountStore.getState().fetchCurrentAccount({throwOnError:true}),
+      ]);
+      setInstances(rows);
+      setInstance(rows.find(row => row.isDefault || row.id === '__default__'));
+    } catch { setInstance(undefined); }
+    finally { setReadingProfile(false); }
+  }, []);
+  useEffect(() => {
+    void readProfile();
+    return () => { ++testRequest.current; };
+  }, [readProfile]);
   const deleteError = useModalErrorState();
 
-  const maskedApiKey = useMemo(() => maskKey(apiKey), [apiKey]);
   const currentKey = apiKey.trim();
   const currentSavedKey = useMemo(
     () => managedKeys.find((item) => item.key === currentKey),
@@ -226,12 +304,34 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const [switchError, setSwitchError] = useState('');
   const matches = currentSavedKey
     ? accounts.filter(account => matchesRelayKey(account, providerBaseUrl, currentKey)) : [];
-  const inUse = matchesRelayKey(currentAccount, providerBaseUrl, currentKey);
+  const verifiedId = boundAccountId(instance, currentAccount);
+  const chosenAccount = matches.length === 1 ? matches[0] : matches.find(a => a.id === targetId);
+  const inUse = !!verifiedId && matchesRelayKey(currentAccount, providerBaseUrl, currentKey)
+    && (!chosenAccount || chosenAccount.id === verifiedId);
+  const displayAccount = chosenAccount ?? (inUse ? currentAccount ?? undefined : undefined);
+  const modelPreference = apiKeyFunModelCatalog.find(model => model.toLowerCase() === defaultModel.toLowerCase());
+  const appliesModel = !!modelPreference && supportsProviderPicker(chosenAccount)
+    && resolveCodexProviderAccessMode(chosenAccount) === 'gateway';
+  const updateModel = appliesModel && modelPreference !== chosenAccount?.api_startup_model;
+  const modelListed = !updateModel || chosenAccount?.api_model_catalog?.some(m => m.toLowerCase() === modelPreference?.toLowerCase());
+  const needsModelUpdate = !!(updateModel && modelListed);
+  const profileName = (id: string) => {
+    const account = accounts.find(item => item.id === id) ?? (currentAccount?.id === id ? currentAccount : null);
+    if (!account) return text('待核对', 'Unconfirmed');
+    const name = resolveCodexAccountDisplayName(account);
+    return maskSensitiveValue(account.openai_api_key && name.includes(account.openai_api_key) ? 'API' : name,
+      privacy);
+  };
+  const source = verifiedId ? profileName(verifiedId) : text('绑定待确认','Unconfirmed');
+  const partialModel = !!chosenAccount && !!defaultModel && (!appliesModel || !modelListed);
+  const gateway = resolveCodexProviderAccessMode(displayAccount) === 'gateway';
+  const preferredVision = relayVision(displayAccount, defaultModel, gateway);
+  const chooseTarget = matches.length > 1 && !chosenAccount;
   const missingDefault = Boolean(check && defaultModel && !apiKeyFunModelCatalog.some(
     model => model.toLowerCase() === defaultModel.toLowerCase(),
   ));
   const visibleKeys = managedKeys.filter(item =>
-    item.name.toLowerCase().includes(keyQuery.trim().toLowerCase()),
+    item.name.toLowerCase().includes(keyQuery.trim().toLowerCase()) || maskKey(item.key).endsWith(keyQuery.trim()),
   );
   const configuredModels = useMemo(
     () => relayKeyCatalog(apiKeyFunModelCatalog, defaultModel,
@@ -251,27 +351,106 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const canPrefillCurrentKey =
     Boolean(currentSavedKey) && !queryingModels && configuredModels.length > 0;
 
-  async function activateKey() {
-    if (!canPrefillCurrentKey || matches.length !== 1 || inUse || switching) return;
+  async function verifyBinding(id: string) {
+    const store = useCodexAccountStore.getState();
+    setStep('verify');
+    await store.fetchCurrentAccount({ throwOnError: true });
+    const instances = await listInstancesForLaunchConfirmation();
+    const profile = instances.find(row => row.isDefault || row.id === '__default__');
+    setInstance(profile);
+    setInstances(instances);
+    const actual = useCodexAccountStore.getState().currentAccount;
+    if (boundAccountId(profile, actual) !== id || !matchesRelayKey(actual, providerBaseUrl, currentKey)) {
+      throw new Error('switch_unconfirmed');
+    }
+    if (needsModelUpdate && actual?.api_startup_model?.toLowerCase() !== modelPreference?.toLowerCase()) {
+      throw new Error('model_unconfirmed');
+    }
+    if (!profile?.running) {
+      setSwitchError(text('绑定已核对，Codex 尚未运行。请检查实例启动状态。','Binding verified. Codex is not running. Check the instance.'));
+    }
+    setNeedsVerification(false);
+    window.dispatchEvent(new Event('cockpit-binding-verified'));
+  }
+
+  async function activateKey(recheckOnly = false) {
+    if (!chosenAccount || switching || (!recheckOnly && (!canPrefillCurrentKey || missingDefault || savingModel))) return;
     setSwitching(true);
     setSwitchError('');
+    let changed = recheckOnly;
     try {
-      if (!await ask(t('apiKeyFun.switchConfirm', { name: currentSavedKey?.name, relay: relay.name }), {
-        title: t('apiKeyFun.switchToCodex'), kind: 'warning',
-      })) return;
       const store = useCodexAccountStore.getState();
-      await store.fetchAccounts({ throwOnError: true });
-      const fresh = useCodexAccountStore.getState().accounts.filter(a => matchesRelayKey(a, providerBaseUrl, currentKey));
-      if (fresh.length !== 1 || fresh[0].id !== matches[0].id) throw new Error('account_changed');
-      await store.switchAccount(fresh[0].id, { launchAfterSwitch: true });
-      await store.fetchCurrentAccount({ throwOnError: true });
-      if (!matchesRelayKey(useCodexAccountStore.getState().currentAccount, providerBaseUrl, currentKey)) {
-        throw new Error('switch_unconfirmed');
+      if (!recheckOnly) {
+        lastVerified.current = source + ' · ' + new Date().toLocaleTimeString();
+        setStep('checking');
+        const [rows] = await Promise.all([listInstancesForLaunchConfirmation(), store.fetchAccounts({ throwOnError: true })]);
+        const latest = rows.find(row => row.isDefault || row.id === '__default__');
+        if (!sameSwitchTarget(instance, latest)) {
+          setInstance(latest);
+          throw new Error('instance_changed');
+        }
+        const fresh = useCodexAccountStore.getState().accounts.find(a => a.id === chosenAccount.id);
+        if (!fresh || !matchesRelayKey(fresh, providerBaseUrl, currentKey)) throw new Error('account_changed');
+        if (needsModelUpdate && modelPreference) {
+          if (!supportsProviderPicker(fresh) || resolveCodexProviderAccessMode(fresh) !== 'gateway'
+              || !fresh.api_model_catalog?.some(m => m.toLowerCase() === modelPreference.toLowerCase())) {
+            throw new Error('catalog_changed');
+          }
+          // Leave the access mode, image accounts and user-curated model catalog untouched.
+          changed = true;
+          const result = await store.updateAccountInstanceAccess(fresh.id, null, modelPreference);
+          if (!matchesRelayKey(result, providerBaseUrl, currentKey)
+              || result.api_startup_model?.toLowerCase() !== modelPreference.toLowerCase()) {
+            throw new Error('model_unconfirmed');
+          }
+        }
+        setStep('launch');
+        changed = true;
+        await store.switchAccount(fresh.id, { launchAfterSwitch: true });
       }
-    } catch {
-      setSwitchError(t('apiKeyFun.switchFailed'));
+      await verifyBinding(chosenAccount.id);
+    } catch (reason) {
+      setNeedsVerification(changed);
+      if (changed) setInstance(undefined);
+      setSwitchError(changed ? text('绑定待确认，请重新核对。', 'Binding unconfirmed. Check again.') : String(reason).includes('instance_changed')
+        ? text('实例状态已变化，请重新确认。','The instance changed. Review it again.') : t('apiKeyFun.switchFailed'));
     } finally {
+      setStep(undefined);
       setSwitching(false);
+      confirmation.current?.close();
+    }
+  }
+
+  async function testInference(model: string) {
+    if (!currentSavedKey || !canPrefillCurrentKey || !configuredModels.includes(model) || testing) return;
+    const ticket = ++testRequest.current;
+    const prompt = 'Reply with OK.';
+    const approved = await ask(text(
+      '向 ' + relay.name + ' 的 ' + model + ' 发送一条测试请求，可能产生费用。仅发送 “' + prompt + '”，不包含已有对话或图片。',
+      'Send one potentially billable request to ' + model + ' at ' + relay.name + '? Only “' + prompt + '” will be sent, without conversations or images.',
+    ), { title: text('测试推理', 'Test inference'), kind: 'warning' }).catch(() => false);
+    if (!approved || ticket !== testRequest.current) return;
+    setTesting(model);
+    try {
+      const wire = relay.codex?.wireApi;
+      const target = {
+        providerId: relay.id, providerName: relay.name, baseUrl: providerBaseUrl,
+        apiKeyId: currentSavedKey.id, apiKey: currentKey, modelCatalog: [model],
+        wireApi: displayAccount?.api_wire_api ?? (wire === 'chat_completions' || wire === 'anthropic' ? wire : 'responses') as 'chat_completions' | 'anthropic' | 'responses',
+        authScheme: displayAccount?.api_auth_scheme ?? undefined,
+      };
+      const result = await testCodexModelProviderChatBatch({ targets: [target], model, prompt, runId: crypto.randomUUID() });
+      const record = result.records.find(entry => entry.providerId === relay.id && entry.modelId === model);
+      if (!record) throw new Error('model_unconfirmed');
+      if (ticket === testRequest.current) setInference(values => ({
+        ...values, [model]: { success: record.success, duration: record.durationMs, at: new Date().toLocaleTimeString() },
+      }));
+    } catch {
+      if (ticket === testRequest.current) setInference(values => ({
+        ...values, [model]: { success: false, at: new Date().toLocaleTimeString() },
+      }));
+    } finally {
+      if (ticket === testRequest.current) setTesting('');
     }
   }
 
@@ -382,6 +561,13 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   useEffect(() => {
     const key = apiKey.trim();
     setCheck(undefined);
+    setUsageAt('');
+    setAuthError(false);
+    ++testRequest.current;
+    setTesting('');
+    setInference({});
+    setTargetId('');
+    setNeedsVerification(false);
     setSwitchError('');
     setFilter('');
     setModelFeedback('');
@@ -441,16 +627,22 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
           )));
         })
         .finally(() => {
-          if (!cancelled) setQueryingUsage(false);
+          if (!cancelled) {
+            setQueryingUsage(false);
+            setUsageAt(new Date().toLocaleTimeString());
+          }
         });
       void checkApiRelay({ baseUrl: providerBaseUrl, codex: { catalogUrl, actorHeader } }, key)
         .then(result => {
           if (cancelled) return;
-          setCheck({ ...result, savedId });
+          setCheck({ ...result, savedId, at: new Date().toLocaleTimeString() });
           setApiKeyModels(result.models);
         })
         .catch(error => {
-          if (!cancelled) setModelsError(relayError(error, t));
+          if (!cancelled) {
+            setAuthError(/^http_(401|403)$/.test(String(error)));
+            setModelsError(relayError(error, t));
+          }
         })
         .finally(() => {
           if (!cancelled) setQueryingModels(false);
@@ -464,13 +656,13 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   }, [apiKey, savedId, probe, changeSavedKeys, matchesCurrentRelayKey, providerBaseUrl, catalogUrl, actorHeader, t, usageType]);
 
   async function saveDefaultModel(model: string) {
-    if (builtin || savingModel || !currentSavedKey || !configuredModels.includes(model)) return;
+    if (savingModel || !currentSavedKey || !configuredModels.includes(model)) return;
     setSavingModel(true);
     setModelFeedback('');
     try {
       await updateApiKeyFunVault(data => {
         const current = data.relays.find(item => item.id === relay.id);
-        if (!current || current.baseUrl !== relay.baseUrl) throw new Error('relay_changed');
+        if (!builtin && (!current || current.baseUrl !== relay.baseUrl)) throw new Error('relay_changed');
         const target = data.keys.find(item => item.id === currentSavedKey.id && matchesCurrentRelayKey(item, currentKey));
         if (!target) throw new Error('key_changed');
         return { ...data, keys: data.keys.map(item => item === target ? { ...item, defaultModel: model } : item) };
@@ -484,12 +676,24 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   }
 
   function startKeyInput() {
+    if (!keyEditor) previousKeyId.current = currentSavedKey?.id;
     setShowApiKey(false);
     setApiKey('');
     setProbe(0);
     setKeyQuery('');
     setUsageError(null);
-    keyInput.current?.focus();
+    setKeyEditor(true);
+    window.requestAnimationFrame(() => keyInput.current?.focus());
+  }
+
+  async function cancelInput() {
+    if (currentKey && !currentSavedKey && !await ask(text('放弃未保存的密钥？','Discard the unsaved key?'), {
+      kind:'warning', okLabel:text('放弃','Discard'), cancelLabel:text('继续编辑','Keep editing'),
+    })) return;
+    setApiKey(managedKeys.find(item => item.id === previousKeyId.current)?.key || '');
+    setProbe(0);
+    setShowApiKey(false);
+    setKeyEditor(false);
   }
 
   // 保存密钥
@@ -499,6 +703,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       setUsageError(t('apiKeyFun.error.missingApiKey', '请输入 API Key。'));
       return;
     }
+    if (!/^[!-~]+$/.test(key)) { setUsageError(t('apiKeyFun.relayUI.key')); return; }
     const now = Date.now();
     const nextStatus = usageValidityTone(usage);
     const nextRemaining = usage ? usagePrimaryValue(usage) : undefined;
@@ -533,6 +738,8 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     if (!saved) return;
     setUsageError(null);
     setKeyQuery('');
+    setShowApiKey(false);
+    setKeyEditor(false);
     setSaveFlash(true);
   }, [apiKey, builtin, changeSavedKeys, matchesCurrentRelayKey, relay.id, t, usage]);
 
@@ -557,6 +764,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       });
       return;
     }
+    setSelectedItem(undefined);
     const page = getApiKeyFunPrefillPage(target);
     const targetName = target === 'codex'
       ? 'Codex'
@@ -568,7 +776,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       dispatchApiKeyFunPrefillEvent({
         target,
         apiKey: key,
-        apiKeyName: item.name || buildManagedKeyName(key),
+        apiKeyName: safeAlias(item.name, key) === 'API' ? 'API ' + maskedSuffix(key) : item.name,
         providerName: relay.name,
         baseUrl: target === 'codex' || target === 'grok' ? providerBaseUrl : claudeBaseUrl,
         sourceTag: builtin ? APIKEY_FUN_SOURCE_TAG : undefined,
@@ -586,6 +794,7 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   }, [configuredModels, currentSavedKey, builtin, claudeBaseUrl, providerBaseUrl, relay.name, setManagedKeyAction, t]);
 
   const handleOpenKeyConfig = useCallback(async (item: ManagedApiKey, knownModels?: string[]) => {
+    setSelectedItem(undefined);
     const request = ++configRequest.current;
     if (knownModels) {
       if (!knownModels.length) return;
@@ -617,12 +826,25 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
     setFilter('');
     setProbe(0);
     setShowApiKey(false);
+    setKeyEditor(false);
     setApiKey(item.key);
     setUsageError(null);
     void changeSavedKeys((items) => items.map((nextItem) => (
       nextItem.id === item.id ? { ...nextItem, lastUsedAt: Date.now() } : nextItem
     )));
   }, [changeSavedKeys]);
+
+  const lastNavigation = useRef<typeof navigation>(undefined);
+  useEffect(() => {
+    if (!navigation || navigation === lastNavigation.current) return;
+    lastNavigation.current = navigation;
+    const key = managedKeys.find(item => item.id === navigation.keyId);
+    if (!key) return;
+    setKeyQuery('');
+    handleUseManagedKey(key);
+    window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
+      '.relay-key.active .relay-key-select')?.focus());
+  }, [navigation, managedKeys, handleUseManagedKey]);
 
   const closeDeleteKeyDialog = () => {
     if (deletingKeyRef.current) return;
@@ -645,7 +867,9 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       );
       if (saved) {
         setPendingDeleteKey(null);
-        setApiKey((current) => current.trim() === pendingDeleteKey.key ? '' : current);
+        setSelectedItem(undefined);
+        const alternate = managedKeys.find(item => item.id !== targetId);
+        setApiKey((current) => current.trim() === pendingDeleteKey.key ? alternate?.key ?? '' : current);
       }
     } finally {
       deletingKeyRef.current = false;
@@ -657,18 +881,18 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
   const handleStartRename = useCallback((item: ManagedApiKey, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingId(item.id);
-    setEditNameValue(item.name);
+    setEditNameValue(safeAlias(item.name, item.key));
   }, []);
 
   const handleSaveRename = useCallback(async (id: string, e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmed = editNameValue.trim();
-    if (!trimmed) return;
+    if (!trimmed || !selectedKey || safeAlias(trimmed, selectedKey.key) !== trimmed) return;
     const saved = await changeSavedKeys((items) => items.map((item) => (
-      item.id === id && item.name !== trimmed ? { ...item, name: trimmed } : item
+      item.id === id && item.name !== trimmed && safeAlias(trimmed, item.key) === trimmed ? { ...item, name: trimmed } : item
     )));
     if (saved) setEditingId(current => current === id ? null : current);
-  }, [changeSavedKeys, editNameValue]);
+  }, [changeSavedKeys, editNameValue, selectedKey]);
 
   const handleCancelRename = useCallback(() => {
     setEditingId(null);
@@ -700,24 +924,77 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
       });
   }, []);
 
-  return (
-    <>
+  const actionText = needsVerification ? text('重新核对', 'Check again')
+    : authError ? text('更换密钥', 'Replace key')
+    : modelsError ? text('重试连接', 'Retry connection')
+    : !currentSavedKey ? t('apiKeyFun.addKey')
+    : missingDefault ? text('请选择新模型', 'Choose another model')
+    : !matches.length && !inUse ? t('apiKeyFun.keyManager.addToCodex')
+    : chooseTarget ? text('选择匹配账号', 'Select account')
+    : !instance ? text('核对默认实例', 'Check default instance')
+    : inUse && !needsModelUpdate ? text('已绑定', 'Bound')
+    : inUse ? instance.running ? text('应用模型并重启', 'Apply and restart') : text('应用模型并启动', 'Apply and start')
+    : instance.running ? text('切换并重启 Codex', 'Switch and restart Codex') : t('apiKeyFun.switchToCodex');
 
-      <div className="apikey-fun-dashboard-grid">
-        <aside className="apikey-fun-sidebar-col">
-          <section className="apikey-fun-dashboard-panel apikey-fun-manager-panel">
-            <div className="apikey-fun-panel-head">
-              <h2><KeyRound size={17} />{t('apiKeyFun.keyManager.title')}</h2>
-              {!loadingVault && <button type="button" className="btn" onClick={startKeyInput}
-                disabled={Boolean(currentKey && !currentSavedKey)}>
-                <Plus size={15} />{t('apiKeyFun.addKey')}
-              </button>}
-            </div>
-            {(managedKeys.length > 4 || keyQuery) && <label className="relay-search">
-              <Search size={15} />
-              <input type="search" value={keyQuery} placeholder={t('apiKeyFun.findKey')}
-                aria-label={t('apiKeyFun.findKey')} onChange={e => setKeyQuery(e.target.value)} />
-            </label>}
+  const noChange = inUse && !needsModelUpdate && !chooseTarget;
+  const disabled = switching || readingProfile || loadingVault || savingModel || (needsVerification
+    ? !chosenAccount
+    : !!currentSavedKey && !modelsError && (!canPrefillCurrentKey || missingDefault ||
+      (!!instance && noChange) || (!matches.length && !canAddCurrentKeyToCodex)));
+  const visionName = (model: string) => {
+    const state = relayVision(displayAccount, model, gateway);
+    return state.kind === 'route' ? text('图片转交 ', 'Route to ') + state.route
+      : state.kind === 'disabled' ? text('不支持图片', 'No images')
+      : state.kind === 'enabled' ? text('已配置识图', 'Vision configured')
+      : text('图片未验证', 'Unverified');
+  };
+  const actionHint = needsVerification ? text('绑定待确认 · 上次读取 ', 'Unconfirmed · Last read ') + lastVerified.current
+    : modelsError ? text('连接失败 · 未更改绑定', 'Connection failed · Binding unchanged')
+    : !currentSavedKey ? t('apiKeyFun.keyManager.empty')
+    : missingDefault ? t('apiKeyFun.missingDefault')
+    : chooseTarget ? text('请选择要绑定的账号','Select the account to bind')
+    : noChange ? t('apiKeyFun.inUse')
+    : matches.length ? text('待应用 · Codex 默认实例','Pending · Default instance')
+    : text('已选密钥 · 尚未关联账号','Selected · No linked account');
+  const targetLabel = [relay.name, currentSavedKey && fullKeyLabel(currentSavedKey), defaultModel || chosenAccount?.api_startup_model]
+    .filter(Boolean).join('  /  ');
+
+  function doPrimaryAction() {
+    if (disabled) return;
+    if (needsVerification) { void activateKey(true); return; }
+    if (authError || !currentSavedKey) { startKeyInput(); return; }
+    if (modelsError) { setProbe(n => n + 1); return; }
+    if (!matches.length) { handlePrefillTarget('codex', currentSavedKey); return; }
+    if (chooseTarget) { document.getElementById('relay-account-match')?.focus(); return; }
+    if (!instance) { void readProfile(); return; }
+    confirmation.current?.showModal();
+  }
+
+  function viewProvider() {
+    visionDialog.current?.close();
+    setSelectedItem(undefined);
+    selectProviderDestination(providerBaseUrl);
+    window.dispatchEvent(new CustomEvent('app-request-navigate', { detail: 'codex' }));
+  }
+
+  const testButton = <button type="button" className="btn btn-secondary" title={ui('testHint')}
+    disabled={queryingModels || !currentKey || switching || needsVerification}
+    onClick={() => setProbe(n => n + 1)}>
+    <RefreshCw size={15}/>{ui('test')}
+  </button>;
+
+  return <>
+    <section className="relay-workspace relay-surface" aria-label={relay.name}>
+      <div className="relay-row-head">
+        <h2 title={providerBaseUrl}>{loadingVault ? ui('title') : relay.name}</h2>
+        {queryingModels ? <span className="relay-catalog waiting" role="status"><Loader2 className="loading-spinner" size={14}/>{ui('testing')}</span>
+          : check ? <span className="relay-catalog" role="status" title={'HTTP ' + check.status + ' · ' + check.at + ' · ' + ui('testHint')}>
+            {text('目录可读','Catalog read')} · {check.latencyMs} ms <time>{check.at}</time>
+          </span> : null}
+        {!!managedKeys.length && testButton}
+        {!loadingVault && <button className="apikey-fun-icon-button" type="button" title={t('apiKeyFun.addKey')}
+          aria-label={t('apiKeyFun.addKey')} onClick={startKeyInput}><Plus size={18}/></button>}
+      </div>
             {builtin && isTauri() && !vaultLoadFailed && !vaultNeedsRecovery && (
               <div>
                 <button type="button" className="btn btn-secondary btn-sm"
@@ -746,139 +1023,157 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
             {vaultExportFailed && <p role="alert">{t('apiKeyFun.keyManager.legacyExportFailed')}</p>}
             {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
             {vaultLoading && <p role="status">{t('common.loading')}</p>}
-            {managedKeys.length === 0 ? !vaultLoading && !vaultLoadFailed && !vaultNeedsRecovery && (
-              <div className="apikey-fun-empty-keys">
-                <KeyRound size={16} />
-                <span>{t('apiKeyFun.keyManager.empty', '暂无保存的密钥。')}</span>
-              </div>
-            ) : (
-              <div className="apikey-fun-key-list" ref={ticketRow} onWheel={event => {
-                const row = event.currentTarget;
-                if (event.deltaY && !event.ctrlKey && !event.deltaX && row.scrollWidth > row.clientWidth) row.scrollLeft += event.deltaY;
-              }}>
-                {!visibleKeys.length && <p role="status">{ui('noMatch')}</p>}
-                {visibleKeys.map((item) => {
-                  const isEditing = editingId === item.id;
-                  const actionState = keyActionState[item.id];
-                  return (
-                    <div className={`apikey-fun-key-item ${item.key === currentKey ? 'active' : ''} ${isEditing ? 'editing' : ''}`} key={item.id}>
-                      {isEditing ? (
-                        <form className="apikey-fun-rename-form" onSubmit={(e) => handleSaveRename(item.id, e)}>
-                          <input
-                            ref={(el) => el?.focus()}
-                            className="apikey-fun-rename-input"
-                            value={editNameValue}
-                            placeholder={t('apiKeyFun.keyManager.renamePlaceholder', '输入新别名...')}
-                            onChange={(e) => setEditNameValue(e.target.value)}
-                            onBlur={() => handleSaveRename(item.id)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Escape') handleCancelRename();
-                            }}
-                          />
-                        </form>
-                      ) : (
-                        <button className="apikey-fun-key-select" disabled={switching} onClick={() => handleUseManagedKey(item)}
-                          aria-pressed={item.key === currentKey}>
-                          <span className="flight-chip" aria-hidden="true"><KeyRound size={17}/></span>
-                          <span className="apikey-fun-key-name-row">
-                            <span className="name-text">{item.name}</span>
-                            {item.key === currentKey && <span className="relay-selected-key"><Check size={13} />{t('apiKeyFun.selectedKey')}</span>}
-                            {matchesRelayKey(currentAccount, providerBaseUrl, item.key) && <span className="relay-selected-key">{t('apiKeyFun.inUse')}</span>}
-                          </span>
-                          <span className="apikey-fun-key-meta">
-                            {usageType && <small>
-                              {item.lastRemaining
-                                ? t('apiKeyFun.keyManager.lastRemaining', {
-                                    defaultValue: '上次余额 {{value}}',
-                                    value: item.lastRemaining,
-                                  })
-                                : t('apiKeyFun.keyManager.notQueried', '未查询')}
-                            </small>}
-                            <small>
-                              {t('apiKeyFun.keyManager.createdAt', {
-                                defaultValue: '添加于 {{time}}',
-                                time: formatManagedKeyTime(item.createdAt),
-                              })}
-                            </small>
-                            {actionState?.message && (
-                              <small className={`apikey-fun-key-action-state ${actionState.status}`}>
-                                {actionState.message}
-                              </small>
-                            )}
-                          </span>
-                        </button>
-                      )}
 
-                      <div className="apikey-fun-key-item-actions">
-                        <button type="button" className="apikey-fun-key-copy"
-                          title={t('apiKeyFun.keyManager.editAlias')} onClick={e => handleStartRename(item, e)}>
-                          <Pencil size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className="apikey-fun-key-copy"
-                          title={ui('config')}
-                          disabled={configModelsLoading || (currentSavedKey?.id === item.id && !canPrefillCurrentKey)}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleOpenKeyConfig(item, currentSavedKey?.id === item.id ? configuredModels : undefined);
-                          }}
-                        >
-                          <Settings2 size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className="apikey-fun-key-copy"
-                          onClick={(e) => handleCopyToClipboard(item.key, item.id, e)}
-                          title={t('apiKeyFun.copyKey', '复制密钥')}
-                        >
-                          {copiedId === item.id ? (
-                            <CheckCircle2 size={14} className="success-icon" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className="apikey-fun-key-delete"
-                          disabled={isEditing}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (pendingDeleteKey) return;
-                            deleteError.clear();
-                            setPendingDeleteKey(item);
-                          }}
-                          title={t('apiKeyFun.keyManager.deleteButton', '删除')}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </aside>
-        {!loadingVault && <main className="apikey-fun-main-col">
-          <section className="apikey-fun-dashboard-panel apikey-fun-config-panel">
-            <div className="apikey-fun-panel-head">
-              <h2><Activity size={17} />{ui('connection')}</h2>
-              {(queryingModels || check) && (
-                <div className={check ? 'relay-result ok' : 'relay-result'} role="status">
-                  {queryingModels ? <><Loader2 className="loading-spinner" size={14} />{ui('testing')}</>
-                    : check && <><CheckCircle2 size={14} />{ui('ok')} · HTTP {check.status} · {check.latencyMs} ms</>}
-                </div>
-              )}
-            </div>
+      {saveFlash && <p className="relay-note" role="status">{t('apiKeyFun.keyManager.saveFlash')}</p>}
+      {managedKeys.length === 0 ? !loadingVault && <div className="relay-empty">
+        <KeyRound size={25}/><p>{t('apiKeyFun.keyManager.empty')}</p>
+        <button className="btn btn-secondary" onClick={startKeyInput}><Plus size={16}/>{t('apiKeyFun.addKey')}</button>
+      </div> : <>
+        {(managedKeys.length >= 3 || keyQuery) && <label className="relay-search"><Search size={15}/>
+          <input type="search" value={keyQuery} placeholder={text('搜索别名或尾号','Search by alias or suffix')}
+            aria-label={t('apiKeyFun.findKey')} onChange={e => setKeyQuery(e.target.value)}/>
+        </label>}
+        <div className="relay-keys" data-list={managedKeys.length >= 3}>
+          {!visibleKeys.length && <p role="status">{ui('noMatch')}</p>}
+          {visibleKeys.map(item => {
+            const active = item.id === currentSavedKey?.id;
+            const bound = verifiedId && matchesRelayKey(currentAccount, providerBaseUrl, item.key);
+            return <div key={item.id} className={'relay-key' + (active ? ' active' : '')}>
+              <button type="button" className="relay-key-select" aria-pressed={active}
+                title={fullKeyLabel(item)} disabled={switching || savingModel}
+                onClick={() => handleUseManagedKey(item)}>
+                <KeyRound size={16}/><strong>{keyLabel(item)}</strong>
+                <code>{maskedSuffix(item.key)}</code>
+                {managedKeys.length >= 3 && <span>{item.defaultModel || relay.codex?.model || '—'}</span>}
+                {bound && <em>{text('已绑定','Bound')}</em>}
+                {active && <Check size={16} aria-label={t('apiKeyFun.selectedKey')}/>}
+              </button>
+              <button className="apikey-fun-icon-button" type="button" title={t('apiKeyFun.keyManager.title')}
+                aria-label={t('apiKeyFun.keyManager.title') + ' · ' + fullKeyLabel(item)}
+                onClick={() => {
+                  if (!active) handleUseManagedKey(item);
+                  handleCancelRename();
+                  setShowApiKey(false);
+                  setSelectedItem(item.id);
+                }}><Ellipsis size={17}/></button>
+            </div>;
+          })}
+        </div>
+        {modelsError && <div className="relay-notice" role="alert"><CircleAlert size={16}/>{modelsError}</div>}
+        {matches.length > 1 && <select id="relay-account-match" value={targetId} disabled={switching || needsVerification}
+          aria-label={text('选择匹配账号','Select account')} onChange={e => setTargetId(e.target.value)}>
+          <option value="">{text('选择匹配账号','Select account')}</option>
+          {matches.map((account, i) => {
+            const names = instances.filter(item => boundAccountId(item, account))
+              .map(item => item.isDefault ? text('默认实例','Default') : item.name);
+            return <option value={account.id} key={account.id}>
+              {i + 1} · {profileName(account.id)} · {maskedSuffix(currentKey)} · {names.join(', ') || text('未绑定','Unbound')}
+            </option>;
+          })}
+        </select>}
+        {missingDefault && <p className="relay-notice"><CircleAlert size={15}/>{t('apiKeyFun.missingDefault')} · {defaultModel}</p>}
+        {modelFeedback && <p className="relay-note" role="status">{modelFeedback}</p>}
+        <div className="relay-models-top">
+          <h3>{text('选择默认模型','Default model')}</h3>
+          <span className="relay-counter">{apiKeyFunModelCatalog.length}</span>
+          {apiKeyFunModelCatalog.length > 0 && <label className="relay-search">
+            <Search size={14}/><input value={filter} type="search" aria-label={ui('search')} placeholder={ui('search')}
+              onChange={e => setFilter(e.target.value)}/>
+          </label>}
+          <button className="relay-text-button" type="button" onClick={() => visionDialog.current?.showModal()}>
+            {text('图片处理说明','Image handling')}<CircleHelp size={15}/>
+          </button>
+        </div>
+        <div className="relay-models" key={currentSavedKey?.id}>
+          {queryingModels ? <div className="relay-empty waiting">{t('apiKeyFun.models.loadingDesc')}</div>
+            : !check ? <div className="relay-empty">{authError ? text('请更换密钥后重试。','Replace the key to retry.') : ui('pending')}</div>
+            : !filtered.length ? <div className="relay-empty">{filter ? ui('noMatch') : t('apiKeyFun.models.emptyFromKey')}</div>
+            : filtered.map(model => {
+              const selected = model.toLowerCase() === defaultModel.toLowerCase();
+              const vision = relayVision(displayAccount, model, gateway);
+              const Icon = vision.kind === 'route' ? Route : vision.kind === 'enabled' ? Image : ImageOff;
+              const result = inference[model];
+              const test = text('测试推理 · 可能计费','Test inference · May incur charges');
+              return <div className="relay-model" key={model}>
+                <button type="button" className="relay-model-select" aria-pressed={selected}
+                  title={model + ' · ' + visionName(model)} disabled={!canPrefillCurrentKey || savingModel || switching}
+                  onClick={() => { if (!selected) void saveDefaultModel(model); }}>
+                  <i aria-hidden="true"/><strong>{model}</strong>
+                  {selected && <em>{currentSavedKey?.defaultModel ? text('密钥默认','Key default') : text('站点默认','Site default')}</em>}
+                  <span title={visionName(model)}><Icon size={14}/>{visionName(model)}</span>
+                </button>
+                {result && <small role="status" data-ok={result.success}>
+                  {result.success ? text('推理通过','Passed') : text('推理失败','Failed')} · {result.at}
+                  {result.duration != null && ' · ' + result.duration + ' ms'}
+                </small>}
+                <button type="button" className="apikey-fun-icon-button" aria-label={test + ' · ' + model}
+                  title={test} onClick={() => void testInference(model)} disabled={!canPrefillCurrentKey || !!testing || switching}>
+                  {testing === model ? <Loader2 size={15} className="loading-spinner"/> : <FlaskConical size={15}/>}
+                </button>
+                <button type="button" className="apikey-fun-icon-button" title={ui('copy')} aria-label={ui('copy') + ' · ' + model}
+                  onClick={() => handleCopyToClipboard(model, 'model-' + model)}>
+                  {copiedId === 'model-' + model ? <Check size={15}/> : <Copy size={15}/>}
+                </button>
+              </div>;
+            })}
+        </div>
+      </>}
+    </section>
+    {!loadingVault && <footer className="relay-commit relay-surface">
+      <ArrowLeftRight size={19}/>
+      <div aria-live="polite">
+        <span title={actionHint}>{actionHint}</span>
+        <strong title={targetLabel}>{targetLabel}</strong>
+        {partialModel && !missingDefault && !!check && <span>{text('仅保存密钥偏好，启动模型由账号配置决定。','Key preference only. Account controls startup model.')}</span>}
+        {switchError && <span className="relay-error" role="alert">{switchError}</span>}
+      </div>
+      <button type="button" className="btn btn-primary" onClick={doPrimaryAction} disabled={disabled}>
+        {actionText}{switching ? <Loader2 size={16} className="loading-spinner"/> : noChange ? <Check size={16}/> : <ArrowRight size={16}/>}
+      </button>
+    </footer>}
+    <dialog className="relay-dialog" ref={confirmation} aria-labelledby="relay-confirm-title"
+      onCancel={event => { if (switching) event.preventDefault(); }}>
+      <div className="relay-detail">
+        <h2 id="relay-confirm-title">{text('确认更改 Codex 默认实例','Review default Codex instance')}</h2>
+        <p>{text('当前绑定','Current binding')} · {source}</p>
+        <strong>{targetLabel}</strong>
+        <p>{chosenAccount && profileName(chosenAccount.id)} · {providerBaseUrl}</p>
+        {needsModelUpdate && <p>{text('此账号的启动模型将改为 ', 'This account’s startup model will change to ')}{modelPreference}</p>}
+        {partialModel && <p>{text('仅保存密钥偏好，不更改此账号的启动模型。','Only the key preference is saved. The startup model remains unchanged.')}</p>}
+        {preferredVision.kind === 'route' && <p>{text('含图片的请求将转交至 ', 'Requests with images will go to ')}{preferredVision.route}</p>}
+        <p>{instance?.running ? text('将重启 Codex，请先保存工作。','Codex will restart. Save your work first.')
+          : text('将启动 Codex。','Codex will start.')}
+          {text('继续旧会话时，已有上下文可能会发送给此供应商。',' Continuing an existing conversation may share its context with this provider.')}</p>
+        {step && <p role="status">{step === 'checking' ? text('正在检查账号和实例…','Checking account and instance…')
+          : step === 'launch' ? text('正在切换并启动…','Switching and starting…') : text('正在核对绑定…','Verifying binding…')}</p>}
+        <footer>
+          <button autoFocus className="btn btn-secondary" disabled={switching} onClick={() => confirmation.current?.close()}>{t('common.cancel')}</button>
+          <button className="btn btn-primary" disabled={disabled || !chosenAccount} onClick={() => void activateKey()}>{actionText}</button>
+        </footer>
+      </div>
+    </dialog>
+    <dialog className="relay-dialog" ref={visionDialog} aria-labelledby="relay-vision-title">
+      <div className="relay-detail">
+        <h2 id="relay-vision-title">{text('图片处理说明','Image handling')}</h2>
+        <p>{text('目录可读只表示能获取模型列表。识图和转交信息来自匹配账号的配置，未用图片实测。',
+          'The catalog shows available models. Image support and routes reflect account settings. No image was sent to test vision.')}</p>
+        <p>{text('网关会将图片请求转交给标注的模型。推理测试仅发送文字，可能产生费用。','The gateway forwards images to the indicated model. Inference tests send text only and may incur charges.')}</p>
+        <footer>
+          <button className="btn btn-secondary" onClick={viewProvider}>{text('查看模型供应商','View model provider')}</button>
+          <button className="btn btn-primary" onClick={() => visionDialog.current?.close()}>{t('common.close')}</button>
+        </footer>
+      </div>
+    </dialog>
 
-            <div className="apikey-fun-form-grid apikey-fun-form-grid-single">
-              <div className="apikey-fun-field apikey-fun-field-wide">
-                <label htmlFor="relay-key-input">
-                  {currentSavedKey ? t('apiKeyFun.activeKey') : t('apiKeyFun.apiKeyLabel')}
-                  {currentSavedKey && <strong>{currentSavedKey.name}</strong>}
-                  {maskedApiKey && maskedApiKey !== currentSavedKey?.name && <code>{maskedApiKey}</code>}
-                </label>
+    <dialog className="relay-dialog relay-drawer" ref={inputDialog} aria-label={t('apiKeyFun.addKey')}
+      onCancel={event => { event.preventDefault(); void cancelInput(); }}>
+      {keyEditor && <div className="relay-detail">
+        <div className="relay-heading">
+          <h2>{t('apiKeyFun.addKey')} · {relay.name}</h2>
+          <button type="button" className="apikey-fun-icon-button" onClick={() => void cancelInput()}
+            aria-label={t('common.close')}><X size={18}/></button>
+        </div>
+        <p>{providerBaseUrl}</p><p>{ui('reviewHint')}</p>
                 <div className="apikey-fun-secret-input">
                   <input
                     aria-label={t('apiKeyFun.apiKeyLabel')}
@@ -922,40 +1217,108 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
                     {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-              </div>
-            </div>
 
-            <div className="apikey-fun-action-row apikey-fun-key-actions">
-              <div className="apikey-fun-primary-actions">
-                <button className="btn btn-primary" disabled={!currentKey || queryingModels}
-                  onClick={() => setProbe(n => n + 1)}>
-                  <Activity size={16} />{ui('test')}
-                </button>
-                <button className="btn btn-secondary apikey-fun-save-btn" disabled={!currentKey || Boolean(currentSavedKey)} onClick={handleSaveCurrentKey}>
-                  {currentSavedKey ? <CheckCircle2 size={16} /> : <BookmarkPlus size={16} />}
-                  <span>
-                    {currentSavedKey
-                      ? t('apiKeyFun.keyManager.savedButton', '已保存')
-                      : t('apiKeyFun.keyManager.saveButton', '保存密钥')}
-                  </span>
-                </button>
-                {saveFlash && (
-                  <span className="apikey-fun-save-flash">
-                    {t('apiKeyFun.keyManager.saveFlash', '刚刚保存')}
-                  </span>
-                )}
-              </div>
+        {modelsError && <p className="relay-error" role="alert">{modelsError}</p>}
+        {usageError && <p className="relay-error" role="alert">{usageError}</p>}
+        {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
+        {check && <p role="status">HTTP {check.status} · {check.latencyMs} ms · {t('apiKeyFun.models.count',{count:check.models.length})}</p>}
+        <footer>
+          {testButton}
+          <button className="btn btn-primary" type="button" disabled={!currentKey || queryingModels || authError}
+            onClick={() => void handleSaveCurrentKey()}>
+            <BookmarkPlus size={15}/>{currentSavedKey ? t('apiKeyFun.selectedKey') : t('apiKeyFun.keyManager.saveButton')}
+          </button>
+        </footer>
+      </div>}
+    </dialog>
+
+    <dialog className="relay-dialog relay-drawer" ref={management} aria-label={t('apiKeyFun.keyManager.title')}
+      onCancel={e => { e.preventDefault(); if (editingId) handleCancelRename(); else setSelectedItem(undefined); }}>
+      {selectedKey && <div className="relay-detail">
+        <div className="relay-heading">
+          <h2>{t('apiKeyFun.keyManager.title')}</h2>
+          <button aria-label={t('common.close')} className="apikey-fun-icon-button" onClick={() => setSelectedItem(undefined)}><X size={18}/></button>
+        </div>
+        {editingId ? <form className="relay-heading" onSubmit={e => void handleSaveRename(selectedKey.id, e)}>
+          <input autoFocus aria-label={t('apiKeyFun.keyManager.editAlias')} value={editNameValue}
+            onChange={e => setEditNameValue(e.target.value)}/>
+          <button className="btn btn-secondary" type="button" onClick={handleCancelRename}>{t('common.cancel')}</button>
+          <button className="btn btn-primary" type="submit" disabled={!editNameValue.trim() || safeAlias(editNameValue, selectedKey.key) !== editNameValue.trim()}>{t('common.save')}</button>
+        </form> : <div className="relay-heading">
+          <strong>{fullKeyLabel(selectedKey)}</strong>
+          <button className="btn btn-secondary" onClick={e => handleStartRename(selectedKey,e)}><Pencil size={14}/>{t('apiKeyFun.keyManager.editAlias')}</button>
+        </div>}
+        <div className="apikey-fun-secret-input">
+          <input aria-label={t('apiKeyFun.apiKeyLabel')} readOnly value={selectedKey.key} type={showApiKey ? 'text' : 'password'}/>
+          <button className="apikey-fun-icon-button" onClick={() => setShowApiKey(!showApiKey)}
+            title={t(showApiKey ? 'apiKeyFun.hideKey' : 'apiKeyFun.showKey')}>
+            {showApiKey ? <EyeOff size={16}/> : <Eye size={16}/>}
+          </button>
+          <button className="apikey-fun-icon-button" title={t('apiKeyFun.copyKey')}
+            onClick={e => handleCopyToClipboard(selectedKey.key, selectedKey.id, e)}>
+            {copiedId === selectedKey.id ? <CheckCircle2 size={16}/> : <Copy size={16}/>}
+          </button>
+        </div>
+        <p>{t('apiKeyFun.keyManager.createdAt', { time: formatManagedKeyTime(selectedKey.createdAt) })}</p>
+        <p>{providerBaseUrl}</p>
+        {check && <p>HTTP {check.status} · {check.latencyMs} ms · {check.at} · {t('apiKeyFun.models.count',{count:check.models.length})}</p>}
+        {modelsError && <p role="alert">{modelsError}</p>}
+        {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
+        {keyActionState[selectedKey.id]?.message && <p>{keyActionState[selectedKey.id].message}</p>}
+        <h3>{t('apiKeyFun.queryTitle')} · {usageType ? usageAt || '—' : text('未配置','Not configured')}</h3>
+        {!usage && selectedKey.lastRemaining && <p>{t('apiKeyFun.keyManager.lastRemaining',{value:selectedKey.lastRemaining})}</p>}
+        {usageError && <p role="status">{usageError}</p>}
+          {usageType && <div className="apikey-fun-usage-grid">
+            <div className={`apikey-fun-usage-card primary ${queryingUsage ? 'loading' : ''}`}>
+              <span>{t('apiKeyFun.usage.remaining', '剩余额度')}</span>
+              {queryingUsage ? (
+                <div className="apikey-fun-skeleton-text" />
+              ) : (
+                <strong>{usagePrimaryValue(usage)}</strong>
+              )}
             </div>
-            {modelsError && <div className="relay-result bad" role="alert"><CircleAlert size={15} />{modelsError}</div>}
-            {!modelsError && !check && !queryingModels && <div className="relay-result">{ui('testHint')}</div>}
-            {currentSavedKey && <div className="relay-binding" role="status">
-              <span>{switchError || t('apiKeyFun.' + (inUse ? 'inUse' : matches.length > 1 ? 'ambiguous' : 'selectionOnly'))}</span>
-              {!inUse && matches.length === 1 && <button type="button" className="btn btn-primary"
-                onClick={() => void activateKey()} disabled={!canPrefillCurrentKey || switching}>
-                {switching ? <Loader2 className="loading-spinner" size={15}/> : <Play size={15}/>}
-                {t('apiKeyFun.switchToCodex')}
-              </button>}
-            </div>}
+            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
+              <span>{t('apiKeyFun.usage.used', '已用额度')}</span>
+              {queryingUsage ? (
+                <div className="apikey-fun-skeleton-text" />
+              ) : (
+                <strong>{formatNumber(usage?.quotaUsed ?? usage?.totalCost, usage?.unit ?? '')}</strong>
+              )}
+            </div>
+            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
+              <span>{t('apiKeyFun.usage.todayRequests', '今日请求')}</span>
+              {queryingUsage ? (
+                <div className="apikey-fun-skeleton-text" />
+              ) : (
+                <strong>{formatNumber(usage?.todayRequests)}</strong>
+              )}
+            </div>
+            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
+              <span>{t('apiKeyFun.usage.todayTokens', '今日 Token')}</span>
+              {queryingUsage ? (
+                <div className="apikey-fun-skeleton-text" />
+              ) : (
+                <strong>{formatNumber(usage?.todayTotalTokens)}</strong>
+              )}
+            </div>
+            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
+              <span>{t('apiKeyFun.usage.totalRequests', '总请求')}</span>
+              {queryingUsage ? (
+                <div className="apikey-fun-skeleton-text" />
+              ) : (
+                <strong>{formatNumber(usage?.totalRequests)}</strong>
+              )}
+            </div>
+            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
+              <span>{t('apiKeyFun.usage.totalTokens', '总 Token')}</span>
+              {queryingUsage ? (
+                <div className="apikey-fun-skeleton-text" />
+              ) : (
+                <strong>{formatNumber(usage?.totalTotalTokens)}</strong>
+              )}
+            </div>
+          </div>}
+
             {currentSavedKey && <div className="relay-clients">
               <button className="btn btn-secondary" disabled={!canPrefillCurrentKey} onClick={() => void handleOpenKeyConfig(currentSavedKey, configuredModels)}>
                 <Settings2 size={15} />{ui('config')}
@@ -1026,138 +1389,32 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
               )}
             </div>}
 
-            {usageError && (
-              <div className="apikey-fun-message error">
-                {usageError}
-              </div>
-            )}
-          </section>
 
-          {/* 数值卡片展示 */}
-          {usageType && <div className="apikey-fun-usage-grid">
-            <div className={`apikey-fun-usage-card primary ${queryingUsage ? 'loading' : ''}`}>
-              <span>{t('apiKeyFun.usage.remaining', '剩余额度')}</span>
-              {queryingUsage ? (
-                <div className="apikey-fun-skeleton-text" />
-              ) : (
-                <strong>{usagePrimaryValue(usage)}</strong>
-              )}
-            </div>
-            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
-              <span>{t('apiKeyFun.usage.used', '已用额度')}</span>
-              {queryingUsage ? (
-                <div className="apikey-fun-skeleton-text" />
-              ) : (
-                <strong>{formatNumber(usage?.quotaUsed ?? usage?.totalCost, usage?.unit ?? '')}</strong>
-              )}
-            </div>
-            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
-              <span>{t('apiKeyFun.usage.todayRequests', '今日请求')}</span>
-              {queryingUsage ? (
-                <div className="apikey-fun-skeleton-text" />
-              ) : (
-                <strong>{formatNumber(usage?.todayRequests)}</strong>
-              )}
-            </div>
-            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
-              <span>{t('apiKeyFun.usage.todayTokens', '今日 Token')}</span>
-              {queryingUsage ? (
-                <div className="apikey-fun-skeleton-text" />
-              ) : (
-                <strong>{formatNumber(usage?.todayTotalTokens)}</strong>
-              )}
-            </div>
-            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
-              <span>{t('apiKeyFun.usage.totalRequests', '总请求')}</span>
-              {queryingUsage ? (
-                <div className="apikey-fun-skeleton-text" />
-              ) : (
-                <strong>{formatNumber(usage?.totalRequests)}</strong>
-              )}
-            </div>
-            <div className={`apikey-fun-usage-card ${queryingUsage ? 'loading' : ''}`}>
-              <span>{t('apiKeyFun.usage.totalTokens', '总 Token')}</span>
-              {queryingUsage ? (
-                <div className="apikey-fun-skeleton-text" />
-              ) : (
-                <strong>{formatNumber(usage?.totalTotalTokens)}</strong>
-              )}
-            </div>
-          </div>}
-
-          <section className="apikey-fun-dashboard-panel apikey-fun-models-panel">
-            <div className="apikey-fun-panel-head">
-              <h2><Boxes size={17} />{t('apiKeyFun.models.title')}</h2>
-              <div className="apikey-fun-model-count">
-                {queryingModels
-                  ? t('apiKeyFun.models.loading', '读取中')
-                  : t('apiKeyFun.models.count', {
-                      defaultValue: '{{count}} 个模型',
-                      count: apiKeyFunModelCatalog.length,
-                    })}
-              </div>
-              {apiKeyFunModelCatalog.length > 0 && <label className="relay-search">
-                <Search size={15} /><input type="search" value={filter} placeholder={ui('search')} aria-label={ui('search')}
-                  onChange={e => setFilter(e.target.value)} />
-              </label>}
-            </div>
-            {missingDefault && <p className="relay-default"><CircleAlert size={14} />
-              {t('apiKeyFun.missingDefault')} · <code>{defaultModel}</code>
-            </p>}
-            {modelFeedback && <p className="relay-model-feedback" role="status">{modelFeedback}</p>}
-            {queryingModels ? (
-              <div className="apikey-fun-model-empty">
-                {t('apiKeyFun.models.loadingDesc', '正在从当前 API Key 读取模型列表...')}
-              </div>
-            ) : !check ? (
-              <div className="apikey-fun-model-empty">{ui('pending')}</div>
-            ) : filter && !filtered.length ? (
-              <div className="apikey-fun-model-empty">{ui('noMatch')}</div>
-            ) : apiKeyFunModelCatalog.length === 0 ? (
-              <div className="apikey-fun-model-empty">
-                {currentKey
-                  ? t('apiKeyFun.models.emptyFromKey', '当前 API Key 未返回模型列表。')
-                  : t('apiKeyFun.models.empty', '输入 API Key 后读取可用模型。')}
-              </div>
-            ) : (
-              <div className="apikey-fun-model-list" key={currentSavedKey?.id}>
-                {filtered.map(model => {
-                  const selected = model.toLowerCase() === defaultModel.toLowerCase();
-                  return (
-                    <div className="relay-model-row" key={model}>
-                      <span className="orbit-glyph" aria-hidden="true" data-tone={model.toLowerCase().startsWith('qwen') ? 1 : model.toLowerCase().charCodeAt(0) % 5}>
-                        <svg viewBox="0 0 34 34">
-                          {Array.from({length: 6 + model.length % 5}, (_, i) =>
-                            <ellipse key={i} cx="17" cy="10.5" rx={3 + model.length % 3} ry="9" fill="none" stroke="currentColor"
-                              strokeWidth="1.7" transform={'rotate(' + i*360/(6 + model.length % 5) + ' 17 17)'}/>)}
-                        </svg>
-                      </span>
-                      <button className="apikey-fun-model-chip" title={ui('copy') + ' · ' + model}
-                        onClick={() => handleCopyToClipboard(model, 'model-' + model)}>
-                        <code>{model}</code>
-                        {copiedId === 'model-' + model ? <Check size={15} /> : <Copy size={14} />}
-                      </button>
-                      {!builtin && <button type="button" className="relay-model-default"
-                        title={selected ? ui('model') : t('apiKeyFun.makeDefault')}
-                        aria-label={(selected ? ui('model') : t('apiKeyFun.makeDefault')) + ' · ' + model}
-                        aria-pressed={selected} disabled={!currentSavedKey || savingModel || selected}
-                        onClick={() => void saveDefaultModel(model)}>
-                        <Star size={15} fill={selected ? 'currentColor' : 'none'} />
-                        {selected ? ui('model') : t('apiKeyFun.makeDefault')}
-                      </button>}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </main>}
-
-
-      </div>
+        <button className="btn btn-secondary" onClick={viewProvider}>{text('查看模型供应商','View model provider')}</button>
+        <footer>
+          <button className="btn btn-danger" onClick={() => { deleteError.clear(); setPendingDeleteKey(selectedKey); }}>
+            <Trash2 size={15}/>{t('apiKeyFun.keyManager.deleteButton')}
+          </button>
+        </footer>
+      </div>}
+    </dialog>
+    <dialog ref={removal} className="relay-dialog" aria-label={t('common.delete')}
+      onCancel={event => { event.preventDefault(); closeDeleteKeyDialog(); }}>
+      {pendingDeleteKey && <div className="relay-detail">
+        <h2>{t('common.delete')}</h2>
+        <p>{t('apiKeyFun.keyManager.deleteConfirm', { name:fullKeyLabel(pendingDeleteKey) })}</p>
+        <ModalErrorMessage message={deleteError.message} scrollKey={deleteError.scrollKey} position="bottom"/>
+        <footer>
+          <button autoFocus className="btn btn-secondary" disabled={deletingKey} onClick={closeDeleteKeyDialog}>{t('common.cancel')}</button>
+          <button className="btn btn-danger" disabled={deletingKey} onClick={() => void handleDeleteManagedKey()}>
+            {deletingKey ? t('common.processing') : t('common.delete')}
+          </button>
+        </footer>
+      </div>}
+    </dialog>
       {configKey && (
         <ApiKeyFunKeyConfigModal
-          keyName={configKey.name}
+          keyName={fullKeyLabel(configKey)}
           apiKey={configKey.key}
           customRelay={builtin ? undefined : { ...relay, codex: { ...relay.codex, model: configKey.defaultModel || relay.codex?.model } }}
           models={configModels}
@@ -1165,52 +1422,5 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault }: {
           onClose={() => setConfigKey(null)}
         />
       )}
-      {pendingDeleteKey && (
-        <div className="modal-overlay">
-          <div className="modal-content apikey-fun-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="apikey-fun-delete-title" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2 id="apikey-fun-delete-title">{t('common.delete', '删除')}</h2>
-              <button
-                type="button"
-                className="modal-close"
-                onClick={closeDeleteKeyDialog}
-                disabled={deletingKey}
-                aria-label={t('common.close', '关闭')}
-              >
-                <X />
-              </button>
-            </div>
-            <div className="modal-body">
-              <p>
-                {t(
-                  'apiKeyFun.keyManager.deleteConfirm',
-                  '确定删除已保存密钥“{{name}}”吗？此操作无法撤销。',
-                  { name: pendingDeleteKey.name },
-                )}
-              </p>
-              <ModalErrorMessage message={deleteError.message} scrollKey={deleteError.scrollKey} position="bottom" />
-            </div>
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={closeDeleteKeyDialog}
-                disabled={deletingKey}
-              >
-                {t('common.cancel', '取消')}
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => void handleDeleteManagedKey()}
-                disabled={deletingKey}
-              >
-                {deletingKey ? t('common.processing') : t('common.delete', '删除')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
+  </>;
 }

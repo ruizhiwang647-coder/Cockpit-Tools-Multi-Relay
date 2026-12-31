@@ -13,7 +13,7 @@ import './settings/Settings.css';
 import './settings/SettingsDesk.css';
 import { FindSetting } from './settings/FindSetting';
 import { ReleaseCard, openReleaseCenter } from '../components/MultiRelayUpdates';
-import { SlidersHorizontal, RadioTower, HardDrive, Orbit, Globe2, Github, Scale, Save, AlertCircle, RefreshCw, FileText, Download, X } from 'lucide-react';
+import { SlidersHorizontal, RadioTower, HardDrive, Orbit, Layers, Settings, Globe2, Github, Scale, Save, AlertCircle, RefreshCw, FileText, Download, X } from 'lucide-react';
 import type { MenuBarQuotaPlatform, useSettingsPageController } from "./SettingsPage";
 import { SettingsGeneralPanel } from "./SettingsGeneralPanel";
 
@@ -78,6 +78,14 @@ export function SettingsPageView(props: SettingsPageViewProps) {
     wsEnabled,
     wsPort,
   } = props;
+  const zh = props.language.startsWith('zh');
+  const tabs = [
+    { value: 'general', label: zh ? '外观与通用' : 'Appearance & general', icon: SlidersHorizontal },
+    { value: 'platforms', label: zh ? '平台与实例' : 'Platforms & instances', icon: Layers },
+    { value: 'network', label: t('settings.tabs.network'), icon: RadioTower },
+    { value: 'data', label: zh ? '数据与隐私' : 'Data & privacy', icon: HardDrive },
+    { value: 'about', label: zh ? '更新与关于' : 'Updates & about', icon: Orbit },
+  ] as const;
   const area = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     area.current?.closest('.main-wrapper')?.scrollTo({ top: 0 });
@@ -89,55 +97,25 @@ export function SettingsPageView(props: SettingsPageViewProps) {
   return (
     <main ref={area} className="main-content preferences-desk">
       <div className="page-tabs-row settings-page-tabs-row">
-        <div className="page-tabs-label"><Orbit size={24} />{t('settings.title')}</div>
+        <div className="page-tabs-label"><Settings size={24} />{t('settings.title')}</div>
         <div className="responsive-settings-navigation-select">
           <SingleSelectFilterDropdown
             value={activeTab}
-            options={[
-              { value: 'general', label: t('settings.tabs.general') },
-              { value: 'network', label: t('settings.tabs.network') },
-              { value: 'data', label: t('settings.tabs.data', '数据管理') },
-              { value: 'about', label: t('settings.tabs.about') },
-            ]}
+            options={tabs.map(({ value, label }) => ({ value, label }))}
             ariaLabel={t('settings.title')}
             onChange={(value) => setActiveTab(value as typeof activeTab)}
           />
         </div>
         <div className="page-tabs filter-tabs">
-          <button 
-            className={`filter-tab ${activeTab === 'general' ? 'active' : ''}`}
-            aria-pressed={activeTab === 'general'}
-            onClick={() => setActiveTab('general')}
-          >
-            <SlidersHorizontal size={18}/>
-            {t('settings.tabs.general')}
-          </button>
-          <button 
-            className={`filter-tab ${activeTab === 'network' ? 'active' : ''}`}
-            aria-pressed={activeTab === 'network'}
-            onClick={() => setActiveTab('network')}
-          >
-            <RadioTower size={18}/>
-            {t('settings.tabs.network')}
-          </button>
-          <button 
-            className={`filter-tab ${activeTab === 'data' ? 'active' : ''}`}
-            aria-pressed={activeTab === 'data'}
-            onClick={() => setActiveTab('data')}
-          >
-            <HardDrive size={18}/>
-            {t('settings.tabs.data', '数据管理')}
-          </button>
-          <button 
-            className={`filter-tab ${activeTab === 'about' ? 'active' : ''}`}
-            aria-pressed={activeTab === 'about'}
-            onClick={() => setActiveTab('about')}
-          >
-            <Orbit size={18}/>
-            {t('settings.tabs.about')}
-          </button>
+          {tabs.map(({ value, label, icon: Icon }) => (
+            <button key={value} type="button"
+              className={'filter-tab' + (activeTab === value ? ' active' : '')}
+              aria-pressed={activeTab === value} onClick={() => setActiveTab(value)}>
+              <Icon size={18} />{label}
+            </button>
+          ))}
         </div>
-        {activeTab === 'general' && <FindSetting />}
+        <FindSetting key={activeTab} />
         {!appUpdatesEnabled && activeTab !== 'about' &&
           <button type="button" className="preference-version" onClick={openReleaseCenter}>
             <Download size={16}/><span>{t('settings.about.checkUpdate')}</span><small>{appVersion}</small>
@@ -147,12 +125,12 @@ export function SettingsPageView(props: SettingsPageViewProps) {
       {/* 2. Content Area */}
       <div className="settings-container">
         <div className="settings-content" data-active={activeTab}>
-        {/* === General Tab === */}
-        {activeTab === 'general' && <SettingsGeneralPanel {...props} />}
+        {activeTab !== 'about' && <SettingsGeneralPanel {...props} />}
 
         {(dataVisited || activeTab === 'data') && (
           <div hidden={activeTab !== 'data'}>
             <SettingsStorageOverviewSection />
+            <SettingsAccountTransferSection directoryEntryOnly />
             <SettingsAccountTransferSection />
             <SettingsWebdavSyncSection />
           </div>
@@ -475,6 +453,7 @@ export function SettingsPageView(props: SettingsPageViewProps) {
 
               {!appUpdatesEnabled && <ReleaseCard />}
             </div>
+            <SettingsGeneralPanel {...props} />
             <SettingsDesktopCliSection />
 
             <div className="credits-list">

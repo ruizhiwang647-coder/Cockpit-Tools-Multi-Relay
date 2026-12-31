@@ -10,6 +10,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-31
+
+### Added
+
+- The relay workspace shows the verified default instance separately from the proposed key and model. It checks for changes before switching and reads the binding back afterwards. A separate verification action avoids another restart.
+- Catalog checks show available models and latency. Per-model inference tests require confirmation and may incur charges. Image support and routing labels reflect account configuration.
+- Preview Codex imports and choose how to handle an existing endpoint. Ctrl+K finds relays, key aliases and default models.
+- Compact Codex accounts show instance bindings, connection details and a switch preview. Session diagnostics cover one instance at a time. The copy preview shows the source, destination and skipped records.
+
+### Changed
+
+- Added task navigation, a signal ridge scene, light and dark palettes, motion feedback and compact density. Existing layouts, scene pause and reduced motion remain available.
+- Grouped settings by task with search within each section. Kept the application identifier and data paths unchanged.
+
 ## [1.5.22] - 2026-12-29
 
 ### Fixed

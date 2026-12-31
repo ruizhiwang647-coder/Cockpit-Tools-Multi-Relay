@@ -1,3 +1,10 @@
+import { useTranslation } from 'react-i18next';
+import { confirm as confirmDialog } from '@tauri-apps/plugin-dialog';
+import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
+import { useEscCloseTopmost } from '../../hooks/useEscClose';
+import { findCodexModelProviderAccountIds } from '../../services/codexModelProviderService';
+import { providerSaveScope } from './accountWorkflow';
+import './CodexWorkflows.css';
 import { OpenAIUsageKeyField, OpenAIUsageSettingsButton } from "./OpenAIUsageSettingsDialog";
 import { isOpenAIOfficialUsageUrl } from "../../utils/openaiOfficialUsage";
 import "./CodexModelProviderEditor.css";
@@ -20,6 +27,40 @@ type Props = Pick<ReturnType<typeof useCodexModelProviderManagerController>,
 export function CodexModelProviderEditor(props: Props) {
   const { accountEditor, setAccountEditor, accounts, providers, editorModelKeyId, selectEditorModelKey, selectAccountEditorProvider, maskAccountText, closeModal, currentEditingProvider, editingApiKey, existingApiKeySearchQuery, form, formError, handleDeleteApiKey, handleSaveApiKeyEdit, handleSaveProvider, handleSelectPresetEndpoint, handleSelectProviderPreset, handleSelectSponsorTemplate, maskApiKey, mutateForm, parseModelCatalogText, previewPaths, resolveEnableModePreferenceForWireApi, saving, selectedPreset, selectedPresetId, selectedSponsorTemplate, selectedSponsorTemplateId, setEditingApiKey, setExistingApiKeySearchQuery, showModal, sponsorProviderTemplates, t } = props;
   useModalScrollLock(showModal);
+  const { i18n } = useTranslation();
+  const zh = i18n.language.startsWith("zh");
+  const dialog = useRef<HTMLDivElement>(null);
+  const confirming = useRef(false);
+  const initial = useRef<{ form: typeof form; account: typeof accountEditor } | null>(null);
+  useModalFocusTrap(dialog, showModal);
+  useEffect(() => {
+    if (!showModal) initial.current = null;
+    else initial.current ??= { form, account: accountEditor };
+  }, [accountEditor, form, showModal]);
+  const requestClose = async () => {
+    if (saving || confirming.current) return;
+    const dirty = editingApiKey || (initial.current &&
+      JSON.stringify(initial.current) !== JSON.stringify({ form, account: accountEditor }));
+    if (dirty) {
+      confirming.current = true;
+      try {
+        if (!await confirmDialog(zh ? '放弃尚未保存的供应商修改？' : 'Discard unsaved provider changes?', {
+          kind: 'warning', okLabel: zh ? '放弃修改' : 'Discard changes',
+          cancelLabel: zh ? '继续编辑' : 'Keep editing',
+        })) return;
+      } finally {
+        confirming.current = false;
+      }
+    }
+    closeModal();
+  };
+  useEscCloseTopmost(showModal, () => void requestClose(), dialog);
+  const affectedIds = providerSaveScope(showModal && currentEditingProvider
+    ? findCodexModelProviderAccountIds([currentEditingProvider], accounts, providers) : [], accountEditor?.accountId);
+  const affectedNames = affectedIds.map(id => {
+    const entry = accounts.find(account => account.id === id);
+    return maskAccountText(entry?.account_name || entry?.email || id);
+  });
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
   const [apiKeyCopied, setApiKeyCopied] = useState(false);
   const copyError = useModalErrorState();
@@ -54,18 +95,19 @@ export function CodexModelProviderEditor(props: Props) {
   return showModal ? createPortal((
         <div className="modal-overlay">
           <div
-            className="modal codex-provider-modal"
+            className="modal codex-provider-modal codex-workflow-editor"
+            ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="provider-editor-title"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="modal-header">
-              <h2>
+              <h2 id="provider-editor-title">
                 {form.providerId
                   ? t("codex.modelProviders.editTitle", "编辑模型供应商")
                   : t("codex.modelProviders.createTitle", "新增模型供应商")}
               </h2>
               <button
                 className="modal-close"
-                onClick={closeModal}
+                onClick={() => void requestClose()}
                 aria-label={t("common.close", "关闭")}
                 disabled={saving}
               >
@@ -73,6 +115,11 @@ export function CodexModelProviderEditor(props: Props) {
               </button>
             </div>
             <div className="modal-body">
+              <div className="codex-provider-scope">
+                <strong>{effectiveWireApi} · {zh ? '模型目录' : 'Models'} {parseModelCatalogText(form.modelCatalogText).length}</strong>
+                <span>{zh ? '图片输入策略取决于模型配置，尚未验证可用性。'
+                  : 'Image input follows model settings. Capability is unverified.'}</span>
+              </div>
               {accountEditor && <section className="form-group">
                 <label>{maskAccountText(boundAccount?.account_name || boundAccount?.email || accountEditor.accountId)}</label>
                 <SingleSelectDropdown value={form.providerId ?? ""} options={providers.map(provider => ({ value: provider.id, label: provider.name }))}
@@ -514,6 +561,10 @@ export function CodexModelProviderEditor(props: Props) {
                       "当前模型不支持图片时，网关会改用该模型；留空时自动使用唯一视觉模型，否则省略图片并继续处理文本。",
                     )}
                   </p>
+                  {form.visionRoutingModel.trim() && <p role="status" className="codex-workflow-warning">
+                    {zh ? '转交时，图片和请求内容可能发送至 ' : 'Forwarded images and request content may be sent to '}
+                    <strong>{form.visionRoutingModel.trim()}</strong>
+                  </p>}
                 </div>
                     </>
                   )}
@@ -822,9 +873,15 @@ export function CodexModelProviderEditor(props: Props) {
             </div>
 
             <div className="modal-footer">
+              <div className="codex-save-impact" role="status">
+                <strong>{affectedNames.length
+                  ? (zh ? '保存将同步以下账号' : 'Accounts updated on save') + ' (' + affectedNames.length + ')'
+                  : zh ? '未发现需同步的账号' : 'No linked account updates detected'}</strong>
+                {affectedNames.length > 0 && <span>{affectedNames.join(zh ? '、' : ', ')}</span>}
+              </div>
               <button
                 className="btn btn-secondary"
-                onClick={closeModal}
+                onClick={() => void requestClose()}
                 disabled={saving}
               >
                 {t("common.cancel", "取消")}

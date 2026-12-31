@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { useCodexInstanceStore } from '../stores/useCodexInstanceStore';
+import { accountInstanceNames, connectionHost } from '../components/codex/accountWorkflow';
+import '../components/codex/CodexWorkflows.css';
 import { AccountEmblem } from '../components/codex/AccountEmblem';
 import '../styles/pages/accountDesk.css';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
@@ -448,6 +452,24 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
     },
   });
 
+  const { i18n } = useTranslation();
+  const zh = i18n.language.startsWith('zh');
+  const instances = useCodexInstanceStore(state => state.instances);
+  const refreshInstances = useCodexInstanceStore(state => state.refreshInstances);
+  const instanceError = useCodexInstanceStore(state => state.error);
+  useEffect(() => {
+    if (activeTab === 'overview') void refreshInstances();
+  }, [activeTab, refreshInstances]);
+  const linkedInstances = useMemo(() => accountInstanceNames(
+    instances, overviewCurrentAccountId, t('instances.defaultName'),
+  ), [instances, overviewCurrentAccountId, t]);
+  const previewLabel = (current: boolean) => current
+    ? zh ? '查看配置' : 'Review settings'
+    : zh ? '预览切换' : 'Preview switch';
+  const bindingLabel = (id: string) => !instanceError && linkedInstances.has(id)
+    ? t('overview.bound') + ' · ' + linkedInstances.get(id)!.map(name => name === t('instances.defaultName') ? name : maskAccountText(name)).join(' / ')
+    : t('codex.current', '当前');
+
   const renderCompactRows = (
       items: typeof filteredAccounts,
       groupKey?: string,
@@ -455,6 +477,20 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
       items.map((account) => {
         const presentation = resolvePresentation(account);
         const isCurrent = overviewCurrentAccountId === account.id;
+        const linked = !instanceError && linkedInstances.has(account.id);
+        const host = connectionHost(account.api_base_url);
+        const origin = isCodexApiKeyAccount(account)
+          ? account.api_provider_name || host || t('common.apiKeyAccount')
+          : resolveAccountMeta(account).accountContextText || 'ChatGPT';
+        const displaySafe = (value: string) => {
+          if (!value || /sk-[\w-]{12,}/i.test(value)
+            || (account.openai_api_key && value.includes(account.openai_api_key))) return '•••';
+          return maskAccountText(value);
+        };
+        const displayName = displaySafe(presentation.displayName);
+        const originLabel = displaySafe(origin);
+        const source = [originLabel === displayName ? (isCodexApiKeyAccount(account) ? 'API' : 'ChatGPT') : originLabel,
+          account.api_startup_model || account.plan_type].filter(Boolean).join(' · ');
         const isSelected = selected.has(account.id);
         const isApiKeyAccount = isCodexApiKeyAccount(account);
         const serverRevokedReauth = isCodexServerRevokedReauth(account);
@@ -492,17 +528,20 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               <div className="codex-compact-select">
                 <input
                   type="checkbox"
-                  aria-label={maskAccountText(presentation.displayName)}
+                  aria-label={displayName}
                   checked={isSelected}
                   onChange={() => handleToggleOverviewAccount(account.id)}
                 />
               </div>
-              <span
-                className="codex-compact-email"
-                title={maskAccountText(presentation.displayName)}
-              >
-                {maskAccountText(presentation.displayName)}
-              </span>
+              <div className="codex-compact-identity">
+                <span className="codex-compact-email" title={displayName}>
+                  {displayName}
+                </span>
+                <span className="codex-compact-source" title={source}>
+                  {source}
+                </span>
+                {(isCurrent || linked) && <span className="codex-compact-binding">{bindingLabel(account.id)}</span>}
+              </div>
               {!isApiKeyAccount &&
                 !refreshTokenReusedState &&
                 (account.requires_reauth || serverRevokedReauth) && (
@@ -516,7 +555,19 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               )}
               <CodexDeviceRestrictionBadge accountId={account.id} />
             </div>
-            <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} createdAt={account.created_at} formatDate={formatDate} />
+            <details className="codex-compact-connection">
+              <summary><ChevronRight size={14} />{zh ? '连接详情' : 'Connection details'}</summary>
+              <div>
+                <span>{originLabel}</span>
+                {host && host !== origin && <span>{displaySafe(host)}</span>}
+                {account.api_wire_api && <span>{account.api_wire_api}</span>}
+                {account.api_model_catalog?.length ? <span>{account.api_model_catalog.join(' · ')}</span> : null}
+                {!linked && <span>{instanceError || !instances.length
+                  ? zh ? '实例绑定未确认' : 'Instance binding unconfirmed'
+                  : t('instances.form.unbound', '未绑定账号')}</span>}
+                <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} createdAt={account.created_at} formatDate={formatDate} />
+              </div>
+            </details>
             <div className="codex-compact-quotas">
               {codexWorkbuddySourceId(account) ? renderWorkbuddyCredits(account, true) : isApiKeyAccount ? (
                 (!hideRelayQuota || apiKeyUsageMap[account.id]?.summary?.cockpit || shouldShowCodexApiKeyUsagePanel(account, hideRelayQuota)) &&
@@ -593,13 +644,14 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 className={`codex-compact-switch-btn ${!isCurrent ? "success" : ""}`}
                 onClick={() => handleSwitch(account.id)}
                 disabled={!!switching || Boolean(switchOrLaunchBlockedReason)}
-                title={switchOrLaunchBlockedReason || t("codex.switch", "切换")}
+                title={switchOrLaunchBlockedReason || previewLabel(isCurrent)}
               >
                 {switching === account.id ? (
                   <RefreshCw size={14} className="loading-spinner" />
                 ) : (
-                  <Play size={14} />
+                  <Eye size={14} />
                 )}
+                <span>{previewLabel(isCurrent)}</span>
               </button>
             </div>
           </div>
@@ -798,7 +850,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 </span>
               )}
               {isCurrent && (
-                <span className="current-tag">{t("codex.current", "当前")}</span>
+                <span className="current-tag" title={bindingLabel(account.id)}>{bindingLabel(account.id)}</span>
               )}
               <CodexDeviceRestrictionBadge accountId={account.id} />
               {hasQuotaError && (
@@ -1119,7 +1171,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     onClick={() => handleSwitch(account.id)}
                     disabled={!!switching || Boolean(switchOrLaunchBlockedReason)}
                     title={
-                      switchOrLaunchBlockedReason || t("codex.switch", "切换")
+                      switchOrLaunchBlockedReason || previewLabel(isCurrent)
                     }
                   >
                     {switching === account.id ? (
@@ -1127,7 +1179,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     ) : (
                       <Play size={14} />
                     )}
-                    <span>{t("codex.switch", "切换")}</span>
+                    <span>{previewLabel(isCurrent)}</span>
                   </button>
                   {!isPendingOAuthAccount &&
                     (!isApiKeyAccount ||
@@ -2017,8 +2069,8 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     </span>
                   )}
                   {isCurrent && (
-                    <span className="mini-tag current">
-                      {t("codex.current", "当前")}
+                    <span className="mini-tag current" title={bindingLabel(account.id)}>
+                      {bindingLabel(account.id)}
                     </span>
                   )}
                 </div>
@@ -2278,16 +2330,17 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                   )}
                 </button>
                 <button
-                  className={`action-btn ${!isCurrent ? "success" : ""}`}
+                  className={`action-btn codex-preview-action ${!isCurrent ? "success" : ""}`}
                   onClick={() => handleSwitch(account.id)}
                   disabled={!!switching || Boolean(switchOrLaunchBlockedReason)}
-                  title={switchOrLaunchBlockedReason || t("codex.switch", "切换")}
+                  title={switchOrLaunchBlockedReason || previewLabel(isCurrent)}
                 >
                   {switching === account.id ? (
                     <RefreshCw size={14} className="loading-spinner" />
                   ) : (
-                    <Play size={14} />
+                    <Eye size={14} />
                   )}
+                  <span>{previewLabel(isCurrent)}</span>
                 </button>
                 {!isPendingOAuthAccount &&
                   (!isApiKeyAccount ||

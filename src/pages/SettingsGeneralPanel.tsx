@@ -11,8 +11,7 @@ import { showUpstreamNews } from '../branding';
 import { AutoSwitchAccountScopeSelector } from '../components/AutoSwitchAccountScopeSelector';
 import { UI_SCALE_OPTION_STRINGS as UI_SCALE_OPTIONS } from '../utils/uiScale';
 import { setClaudeQuotaDisplayRemainingEnabled } from '../utils/claudeQuotaDisplayPreference';
-import { SettingsAccountTransferSection } from '../components/SettingsAccountTransferSection';
-import type { SideNavLayoutMode } from '../stores/useSideNavLayoutStore';
+import { WorkspaceAppearance } from './settings/WorkspaceAppearance';
 import './settings/Settings.css';
 import { Save, AlertCircle, RefreshCw } from 'lucide-react';
 import type { SettingsPageViewProps } from "./SettingsPageView";
@@ -37,7 +36,7 @@ import { useUiConfigStore } from "../stores/useUiConfigStore";
 
 export type SettingsGeneralPanelProps = SettingsPageViewProps;
 
-/** 渲染 SettingsPageView 的 activeTab === 'general' 业务面板。 */
+/** Keep each autosaved preference in the shared settings controller. */
 export function SettingsGeneralPanel(props: SettingsPageViewProps) {
   const {
     antigravityAccountGroups,
@@ -284,7 +283,6 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
     setQuotaAlertThresholdCustomMode,
     setReducedMotionEnabled,
     setRememberMainWindowState,
-    setSideNavLayoutMode,
     setStartupMinimized,
     setStartupPage,
     setTheme,
@@ -340,7 +338,6 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
     setZedQuotaAlertEnabled,
     setZedQuotaAlertThreshold,
     setZedQuotaAlertThresholdCustomMode,
-    sideNavLayoutMode,
     startupMinimized,
     startupPage,
     t,
@@ -493,33 +490,14 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               </button>
             </div>
           )}
-          <SettingsAccountTransferSection directoryEntryOnly />
-          <AppBackgroundSettings />
+          {props.activeTab === 'general' && <WorkspaceAppearance />}
           <fieldset
             className="settings-general-fieldset"
             disabled={!generalLoaded}
             aria-busy={!generalLoaded}
           >
-            <div className="group-title">{t('settings.general.commonTitle', '通用')}</div>
+            {props.activeTab === 'general' && <>
             <div className="settings-group">
-              <div className="settings-row">
-                <div className="row-label">
-                  <div className="row-title">{t('settings.general.language')}</div>
-                  <div className="row-desc">{t('settings.general.languageDesc')}</div>
-                </div>
-                <div className="row-control">
-                  <SettingsDropdown
-                    value={language}
-                    options={languageOptions.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    onChange={(nextValue) => setLanguage(normalizeLanguage(nextValue))}
-                    ariaLabel={t('settings.general.language')}
-                  />
-                </div>
-              </div>
-
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('settings.general.theme')}</div>
@@ -542,6 +520,23 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">
+                    {t('settings.general.themeColor', '主题色套件')}
+                  </div>
+                  <div className="row-desc">
+                    {t(
+                      'settings.general.themeColorDesc',
+                      '在浅色/深色之上叠加配色包（Nord、Tokyo Night 等）'
+                    )}
+                  </div>
+                </div>
+                <div className="row-control">
+                  <ThemeColorSetting value={themeColor} onChange={setThemeColor} />
+                </div>
+              </div>
+
+              <div className="settings-row">
+                <div className="row-label">
+                  <div className="row-title">
                     {t('settings.general.reducedMotion', '减少动画')}
                   </div>
                   <div className="row-desc">
@@ -555,47 +550,12 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   <label className="switch">
                     <input
                       type="checkbox"
+                      aria-label={t('settings.general.reducedMotion')}
                       checked={reducedMotionEnabled}
                       onChange={(event) => setReducedMotionEnabled(event.target.checked)}
                     />
                     <span className="slider"></span>
                   </label>
-                </div>
-              </div>
-
-              <div className="settings-row">
-                <div className="row-label">
-                  <div className="row-title">{t('settings.general.defaultTerminal', '默认终端')}</div>
-                  <div className="row-desc">{t('settings.general.defaultTerminalDesc', 'CLI 打开时使用的终端')}</div>
-                </div>
-                <div className="row-control">
-                  <SettingsDropdown
-                    value={defaultTerminal}
-                    options={terminalOptions.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    onChange={setDefaultTerminal}
-                    ariaLabel={t('settings.general.defaultTerminal', '默认终端')}
-                  />
-                </div>
-              </div>
-
-              <div className="settings-row">
-                <div className="row-label">
-                  <div className="row-title">{t('settings.general.sideNavLayout', '侧边栏布局')}</div>
-                  <div className="row-desc">{t('settings.general.sideNavLayoutDesc', '切换原始布局或经典布局')}</div>
-                </div>
-                <div className="row-control">
-                  <SettingsDropdown
-                    value={sideNavLayoutMode}
-                    options={[
-                      { value: 'original', label: t('settings.general.sideNavLayoutOriginal', '原始布局') },
-                      { value: 'classic', label: t('settings.general.sideNavLayoutClassic', '经典布局') },
-                    ]}
-                    onChange={(nextValue) => setSideNavLayoutMode(nextValue as SideNavLayoutMode)}
-                    ariaLabel={t('settings.general.sideNavLayout', '侧边栏布局')}
-                  />
                 </div>
               </div>
 
@@ -613,6 +573,46 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                     }))}
                     onChange={setUiScale}
                     ariaLabel={t('settings.general.uiScale')}
+                  />
+                </div>
+              </div>
+
+            </div>
+            <AppBackgroundSettings />
+            <div className="group-title">{t('settings.general.commonTitle', '通用')}</div>
+            <div className="settings-group">
+              <div className="settings-row">
+                <div className="row-label">
+                  <div className="row-title">{t('settings.general.language')}</div>
+                  <div className="row-desc">{t('settings.general.languageDesc')}</div>
+                </div>
+                <div className="row-control">
+                  <SettingsDropdown
+                    value={language}
+                    options={languageOptions.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    onChange={(nextValue) => setLanguage(normalizeLanguage(nextValue))}
+                    ariaLabel={t('settings.general.language')}
+                  />
+                </div>
+              </div>
+
+              <div className="settings-row">
+                <div className="row-label">
+                  <div className="row-title">{t('settings.general.defaultTerminal', '默认终端')}</div>
+                  <div className="row-desc">{t('settings.general.defaultTerminalDesc', 'CLI 打开时使用的终端')}</div>
+                </div>
+                <div className="row-control">
+                  <SettingsDropdown
+                    value={defaultTerminal}
+                    options={terminalOptions.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    onChange={setDefaultTerminal}
+                    ariaLabel={t('settings.general.defaultTerminal', '默认终端')}
                   />
                 </div>
               </div>
@@ -702,50 +702,6 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                     ]}
                     onChange={(nextValue) => setTimeDisplayMode(nextValue as 'switch' | 'refresh')}
                     ariaLabel={t('settings.general.timeDisplayMode', '时间显示')}
-                  />
-                </div>
-              </div>
-
-              <div className="settings-row">
-                <div className="row-label">
-                  <div className="row-title">{t('releaseHub.auto')}</div>
-                  <div className="row-desc">{t('releaseHub.autoDesc')}</div>
-                </div>
-                <div className="row-control">
-                  <SettingsDropdown
-                    value={autoCheck ? 'true' : 'false'}
-                    disabled={!autoCheckLoaded}
-                    options={[
-                      { value: 'false', label: t('releaseHub.autoOff') },
-                      { value: 'true', label: t('releaseHub.autoOn') },
-                    ]}
-                    onChange={(nextValue) => {
-                      autoCheckTouchedRef.current = true;
-                      setAutoCheck(nextValue === 'true');
-                    }}
-                    ariaLabel={t('releaseHub.auto')}
-                  />
-                </div>
-              </div>
-
-              <div className="settings-row">
-                <div className="row-label">
-                  <div className="row-title">{t('settings.general.updateReminder')}</div>
-                  <div className="row-desc">{t('releaseHub.remind')}</div>
-                </div>
-                <div className="row-control">
-                  <SettingsDropdown
-                    value={updateRemindersEnabled ? 'true' : 'false'}
-                    disabled={!updateRemindersLoaded}
-                    options={[
-                      { value: 'true', label: t('settings.general.updateReminderOn') },
-                      { value: 'false', label: t('settings.general.updateReminderOff') },
-                    ]}
-                    onChange={(nextValue) => {
-                      updateRemindersTouchedRef.current = true;
-                      setUpdateRemindersEnabled(nextValue === 'true');
-                    }}
-                    ariaLabel={t('settings.general.updateReminder')}
                   />
                 </div>
               </div>
@@ -1047,31 +1003,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                 </div>
               </div>
 
-              <div className="settings-row">
-                <div className="row-label">
-                  <div className="row-title">
-                    {t('settings.general.errorReporting')}
-                  </div>
-                  <div className="row-desc">
-                    {t('settings.general.errorReportingDesc')}
-                  </div>
-                </div>
-                <div className="row-control">
-                  <label className="switch">
-                    <input
-                      type="checkbox"
-                      checked={errorReportingEnabled}
-                      disabled={errorReportingSaving}
-                      onChange={(e) => void handleErrorReportingEnabledChange(e.target.checked)}
-                    />
-                    <span className="slider"></span>
-                  </label>
-                </div>
-              </div>
-
               <FloatingCardShowSetting />
-
-              <DataDirectorySetting />
 
               {showUpstreamNews && <div className="settings-row">
                 <div className="row-label">
@@ -1099,23 +1031,79 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
 
               <StartupPageSetting value={startupPage} onChange={setStartupPage} />
 
+            </div>
+            </>}
+            {props.activeTab === 'about' && <div className="settings-group">
               <div className="settings-row">
                 <div className="row-label">
-                  <div className="row-title">
-                    {t('settings.general.themeColor', '主题色套件')}
-                  </div>
-                  <div className="row-desc">
-                    {t(
-                      'settings.general.themeColorDesc',
-                      '在浅色/深色之上叠加配色包（Nord、Tokyo Night 等）'
-                    )}
-                  </div>
+                  <div className="row-title">{t('releaseHub.auto')}</div>
+                  <div className="row-desc">{t('releaseHub.autoDesc')}</div>
                 </div>
                 <div className="row-control">
-                  <ThemeColorSetting value={themeColor} onChange={setThemeColor} />
+                  <SettingsDropdown
+                    value={autoCheck ? 'true' : 'false'}
+                    disabled={!autoCheckLoaded}
+                    options={[
+                      { value: 'false', label: t('releaseHub.autoOff') },
+                      { value: 'true', label: t('releaseHub.autoOn') },
+                    ]}
+                    onChange={(nextValue) => {
+                      autoCheckTouchedRef.current = true;
+                      setAutoCheck(nextValue === 'true');
+                    }}
+                    ariaLabel={t('releaseHub.auto')}
+                  />
                 </div>
               </div>
 
+              <div className="settings-row">
+                <div className="row-label">
+                  <div className="row-title">{t('settings.general.updateReminder')}</div>
+                  <div className="row-desc">{t('releaseHub.remind')}</div>
+                </div>
+                <div className="row-control">
+                  <SettingsDropdown
+                    value={updateRemindersEnabled ? 'true' : 'false'}
+                    disabled={!updateRemindersLoaded}
+                    options={[
+                      { value: 'true', label: t('settings.general.updateReminderOn') },
+                      { value: 'false', label: t('settings.general.updateReminderOff') },
+                    ]}
+                    onChange={(nextValue) => {
+                      updateRemindersTouchedRef.current = true;
+                      setUpdateRemindersEnabled(nextValue === 'true');
+                    }}
+                    ariaLabel={t('settings.general.updateReminder')}
+                  />
+                </div>
+              </div>
+            </div>}
+            {props.activeTab === 'data' && <div className="settings-group">
+              <div className="settings-row">
+                <div className="row-label">
+                  <div className="row-title">
+                    {t('settings.general.errorReporting')}
+                  </div>
+                  <div className="row-desc">
+                    {t('settings.general.errorReportingDesc')}
+                  </div>
+                </div>
+                <div className="row-control">
+                  <label className="switch">
+                    <input
+                      type="checkbox"
+                      checked={errorReportingEnabled}
+                      disabled={errorReportingSaving}
+                      onChange={(e) => void handleErrorReportingEnabledChange(e.target.checked)}
+                    />
+                    <span className="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <DataDirectorySetting />
+            </div>}
+            {props.activeTab === 'network' && <div className="settings-group">
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">
@@ -1161,8 +1149,8 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   />
                 </div>
               </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
+            </div>}
+            {props.activeTab === 'platforms' && <div className="platform-settings-list">
               <PlatformSettingsSection platformId={'antigravity'} order={platformSettingsOrder.antigravity}>
                 <div className="group-title">{t('settings.general.antigravitySettingsTitle', 'Antigravity IDE 设置')}</div>
                 <div className="settings-group">
@@ -3751,7 +3739,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                   )}
                 </div>
               </PlatformSettingsSection>
-            </div>
+            </div>}
 
           </fieldset>
           </>

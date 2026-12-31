@@ -1,6 +1,9 @@
 import { openProxyManagement } from '../../utils/proxyManagementNavigation';
-import { PanelBottom, Settings, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2, Network } from 'lucide-react';
+import { PanelBottom, Settings, GaugeCircle, LayoutGrid, SlidersHorizontal, FileText, ChevronDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Globe2, Network, MessagesSquare, Clock3, Layers, Server, BookOpen, Users } from 'lucide-react';
 import { QuickNavigation } from './QuickNavigation';
+import { WorkbenchNavigation } from './WorkbenchNavigation';
+import { selectCodexDestination, type CodexDestination } from './relayNavigation';
+import { selectLayout, useWorkspaceLayout } from './workspaceLayout';
 import { useCockpitMotion } from './useCockpitMotion';
 import { appName, appUpdatesEnabled } from '../../branding';
 import { ReleaseButton } from '../MultiRelayUpdates';
@@ -180,12 +183,12 @@ export function SideNav({
   const hideClassicSwitchPrompt = useSideNavLayoutStore((state) => state.hideClassicSwitchPrompt);
   const setHideClassicSwitchPrompt = useSideNavLayoutStore((state) => state.setHideClassicSwitchPrompt);
   const isClassicLayout = sideNavLayoutMode === 'classic';
-  const [useDock, setUseDock] = useState(() => localStorage.getItem('cockpit.dock') !== 'off');
-  const dock = isClassicLayout && useDock;
+  const { layout, compact } = useWorkspaceLayout(sideNavLayoutMode);
+  const dock = layout === 'dock';
+  const classic = layout === 'classic';
   const switchDock = () => {
     setShowMore(false);
-    localStorage.setItem('cockpit.dock', dock ? 'off' : 'on');
-    setUseDock(!dock);
+    selectLayout(dock ? 'classic' : 'dock', setSideNavLayoutMode);
   };
   const isClassicCollapsed = isClassicLayout && classicCollapsed;
   const showClassicLabels = isClassicLayout && !classicCollapsed;
@@ -203,6 +206,7 @@ export function SideNav({
 
   const {
     orderedEntryIds,
+    disabledPlatformIds,
     hiddenEntryIds,
     sidebarEntryIds,
     platformGroups,
@@ -222,8 +226,8 @@ export function SideNav({
   );
   const isPlatformAvailable = useCallback(
     (platformId: PlatformId) =>
-      isMenuVisiblePlatform(platformId) && !remoteHiddenPlatformSet.has(platformId),
-    [remoteHiddenPlatformSet],
+      isMenuVisiblePlatform(platformId) && !remoteHiddenPlatformSet.has(platformId) && !disabledPlatformIds.includes(platformId),
+    [remoteHiddenPlatformSet, disabledPlatformIds],
   );
   const apiRelayEntryVisible = apiRelaySidebarVisible;
 
@@ -429,21 +433,48 @@ export function SideNav({
   const navigationEntries = [...sidebarMenuEntries, ...moreMenuEntries].filter((entry, index, entries) =>
     index === entries.findIndex(other => other.targetPlatformId === entry.targetPlatformId && other.label === entry.label),
   );
-  const destinations = [
-    { id: 'dashboard', label: t('nav.dashboard'), icon: <GaugeCircle />, open: () => setPage('dashboard') },
-    ...navigationEntries.map(entry => ({
-      id: entry.id,
-      label: entry.label,
-      icon: renderEntryIcon(entry, 17),
-      keywords: entry.kind === 'api-relay' ? 'relay api key' : entry.targetPlatformId ?? '',
-      open: () => navigateToEntry(entry),
-    })),
+  const openCodex = (tab: CodexDestination) => {
+    selectCodexDestination(tab);
+    setPage('codex');
+  };
+  const platforms = navigationEntries.flatMap(entry => entry.targetPlatformId ? [{
+    id: entry.id,
+    platform: entry.targetPlatformId,
+    pinned: sidebarMenuEntryIdSet.has(entry.id),
+    hidden: entry.hidden,
+    label: entry.label,
+    icon: renderEntryIcon(entry, 17),
+    keywords: entry.targetPlatformId + ' ' + getPlatformLabel(entry.targetPlatformId, t),
+    open: () => navigateToEntry(entry),
+  }] : []);
+  const codexAvailable = isPlatformAvailable('codex');
+  const codexTools = codexAvailable ? [
+    { id: 'instances', label: t('instances.title'), icon: <Layers />, open: () => openCodex('instances') },
+    { id: 'providers', label: t('codex.modelProviders.tab'), icon: <Server />, open: () => openCodex('providers') },
+    { id: 'wakeup', label: t('codex.wakeup.tab'), icon: <Clock3 />, open: () => openCodex('wakeup') },
+  ] : [];
+  const sharedTools = [
     { id: 'proxy', label: t('codex.proxy.management'), icon: <Globe2 />, open: () => openProxyManagement() },
     { id: '2fa', label: t('nav.2faManager'), icon: <ShieldCheck />, open: () => setPage('2fa') },
     { id: 'logs', label: t('nav.logs'), icon: <FileText />, open: onOpenLogViewer },
-    { id: 'settings', label: t('nav.settings'), icon: <Settings />, open: () => setPage('settings') },
     { id: 'layout', label: t('platformLayout.title'), icon: <SlidersHorizontal />, open: onOpenPlatformLayout },
   ];
+  const onOpenRelay = apiRelayEntryVisible ? () => setPage('api-relay') : undefined;
+  const destinations = [
+    { id: 'dashboard', label: t('nav.dashboard'), icon: <GaugeCircle />, open: () => setPage('dashboard') },
+    ...(onOpenRelay ? [{ id: 'api-relay', label: t('nav.apiRelay'), icon: <Network />, keywords: 'relay api key', open: onOpenRelay }] : []),
+    ...(codexAvailable ? [
+      { id: 'codex-overview', label: t('nav.accounts'), icon: <Users />, keywords: 'accounts', open: () => openCodex('overview') },
+      { id: 'codex-sessions', label: t('codex.sessionManager.title'), icon: <MessagesSquare />, keywords: 'sessions', open: () => openCodex('sessions') },
+      ...codexTools,
+    ].map(item => ({ ...item, note: 'Codex' })) : []),
+    ...platforms,
+    ...sharedTools,
+    { id: 'settings', label: t('nav.settings'), icon: <Settings />, open: () => setPage('settings') },
+    { id: 'manual', label: t('nav.manual'), icon: <BookOpen />, open: () => setPage('manual') },
+  ];
+  const quickNavigation = <QuickNavigation expanded={layout === 'rail' || dock || showClassicLabels}
+    destinations={destinations} onOpenRelay={onOpenRelay} />;
   const isMoreActive = !!currentEntryId && !sidebarMenuEntryIdSet.has(currentEntryId);
   const shouldLockActiveOnMore = showMore;
 
@@ -455,7 +486,7 @@ export function SideNav({
       || updateActionState === 'ready'
     );
   const recalculateClassicAdaptiveScale = useCallback(() => {
-    if (dock || !isClassicLayout || typeof window === 'undefined') {
+    if (!classic || typeof window === 'undefined') {
       setClassicAdaptiveScale((prev) => (prev === 1 ? prev : 1));
       setClassicNavNeedsScroll((prev) => (prev ? false : prev));
       return;
@@ -567,10 +598,10 @@ export function SideNav({
     }
 
     updateScrollNeed();
-  }, [classicAdaptiveScale, isClassicLayout, dock]);
+  }, [classicAdaptiveScale, classic]);
 
   useLayoutEffect(() => {
-    if (!isClassicLayout || typeof window === 'undefined') {
+    if (!classic || typeof window === 'undefined') {
       return;
     }
     recalculateClassicAdaptiveScale();
@@ -581,13 +612,13 @@ export function SideNav({
   }, [
     classicCollapsed,
     classicScaleContentKey,
-    isClassicLayout,
+    classic,
     recalculateClassicAdaptiveScale,
     shouldShowUpdateActionEntry,
   ]);
 
   useEffect(() => {
-    if (!isClassicLayout || typeof window === 'undefined') {
+    if (!classic || typeof window === 'undefined') {
       return;
     }
     const onResize = () => {
@@ -628,7 +659,7 @@ export function SideNav({
       resizeObserver?.disconnect();
       mutationObserver?.disconnect();
     };
-  }, [isClassicLayout, recalculateClassicAdaptiveScale]);
+  }, [classic, recalculateClassicAdaptiveScale]);
 
   const classicMainIconSize = Math.max(14, Math.round(18 * classicAdaptiveScale));
   const classicBrandLogoIconSize = Math.max(14, Math.round(20 * classicAdaptiveScale));
@@ -645,7 +676,7 @@ export function SideNav({
 
   const handleClassicLayoutEntryClick = useCallback(() => {
     if (hideClassicSwitchPrompt) {
-      setSideNavLayoutMode('classic');
+      selectLayout('classic', setSideNavLayoutMode);
       return;
     }
     classicSwitchDontAskAgainRef.current = false;
@@ -683,7 +714,7 @@ export function SideNav({
             if (classicSwitchDontAskAgainRef.current) {
               setHideClassicSwitchPrompt(true);
             }
-            setSideNavLayoutMode('classic');
+            selectLayout('classic', setSideNavLayoutMode);
           },
         },
       ],
@@ -691,7 +722,7 @@ export function SideNav({
   }, [hideClassicSwitchPrompt, setHideClassicSwitchPrompt, setSideNavLayoutMode, showModal, t]);
 
   useLayoutEffect(() => {
-    if (!isClassicLayout || typeof window === 'undefined') {
+    if (!classic || typeof window === 'undefined') {
       setClassicHandleTop(null);
       return;
     }
@@ -721,7 +752,7 @@ export function SideNav({
       window.removeEventListener('resize', updateClassicHandleTop);
       resizeObserver?.disconnect();
     };
-  }, [dock, isClassicLayout, isClassicCollapsed, shouldShowUpdateActionEntry]);
+  }, [classic, isClassicCollapsed, shouldShowUpdateActionEntry]);
 
   const handleLogoClick = useCallback(() => {
     if (hasBreakoutSession) {
@@ -921,6 +952,23 @@ export function SideNav({
     </div>
   ) : null;
 
+  const updates = <>
+    {!appUpdatesEnabled && <ReleaseButton />}
+    {shouldShowUpdateActionEntry && <button type="button" title={updateEntryTitle} aria-label={updateEntryTitle}
+      disabled={updateActionState === 'installing'} onClick={onUpdateActionClick}>
+      {updateActionState === 'downloading' ? clampedUpdateProgress + '%' : updateEntryText}
+    </button>}
+  </>;
+
+  if (layout === 'rail') {
+    return <nav className="flight-shell side-nav workbench-shell" ref={sideNavRef} data-compact={compact}>
+      <WorkbenchNavigation page={page} setPage={setPage} platforms={platforms} currentPlatform={currentPlatformId}
+        codexTools={codexTools} sharedTools={sharedTools} openCodex={openCodex} onOpenRelay={onOpenRelay}
+        onOpenPlatformLayout={onOpenPlatformLayout} onLogoClick={onEasterEggTriggerClick}
+        quickNavigation={quickNavigation} updates={updates} />
+    </nav>;
+  }
+
   if (dock) {
     return <nav className="flight-shell side-nav" ref={sideNavRef}>
       <div className="flight-bar">
@@ -935,12 +983,9 @@ export function SideNav({
           </svg>
           <strong>Cockpit Tools</strong><small>Multi-Relay</small>
         </button>
-        <QuickNavigation expanded destinations={destinations}/>
+        {quickNavigation}
         <div className="flight-tools">
-          {!appUpdatesEnabled && <ReleaseButton />}
-          {shouldShowUpdateActionEntry && <button title={updateEntryTitle} disabled={updateActionState === 'installing'} onClick={onUpdateActionClick}>
-            {updateActionState === 'downloading' ? clampedUpdateProgress + '%' : <ChevronDown size={17}/>}
-          </button>}
+          {updates}
           <button title={t('codex.proxy.management')} onClick={() => openProxyManagement()}><Globe2/></button>
           <button title={t('nav.2faManager')} aria-current={page === '2fa' ? 'page' : undefined} onClick={() => setPage('2fa')}><ShieldCheck/></button>
           <button title={t('nav.logs')} onClick={onOpenLogViewer}><FileText/></button>
@@ -1066,7 +1111,7 @@ export function SideNav({
         className={`nav-items${isClassicLayout && !classicNavNeedsScroll ? ' nav-items-no-scroll' : ''}`}
         ref={navItemsRef}
       >
-        <QuickNavigation expanded={showClassicLabels} destinations={destinations} />
+        {quickNavigation}
         <button
           className={`nav-item ${page === 'dashboard' && !shouldLockActiveOnMore ? 'active' : ''}`}
           aria-current={page === 'dashboard' ? 'page' : undefined}

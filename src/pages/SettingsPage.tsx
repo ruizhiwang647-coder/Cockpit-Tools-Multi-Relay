@@ -473,7 +473,7 @@ export function useSettingsPageController() {
   const isLinux = usePlatformRuntimeSupport('linux-only');
   const sideNavLayoutMode = useSideNavLayoutStore((state) => state.mode);
   const setSideNavLayoutMode = useSideNavLayoutStore((state) => state.setMode);
-  const [activeTab, setActiveTab] = useState<'general' | 'network' | 'data' | 'about'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'platforms' | 'network' | 'data' | 'about'>('general');
   const [availableTerminals, setAvailableTerminals] = useState<string[]>(['system']);
 
   useEffect(() => {
@@ -956,7 +956,7 @@ export function useSettingsPageController() {
       }
     };
 
-    if (activeTab === 'general') {
+    if (activeTab === 'platforms') {
       void loadAutoSwitchScopeData();
     }
 
@@ -1113,6 +1113,19 @@ export function useSettingsPageController() {
     changeLanguage(language);
     applyTheme(theme);
   }, [generalLoaded, language, theme]);
+
+  useEffect(() => {
+    if (!generalLoaded) return;
+    const changeTheme = (event: Event) => {
+      const value = (event as CustomEvent<string>).detail;
+      if (value === 'light' || value === 'dark') {
+        event.preventDefault();
+        setTheme(value);
+      }
+    };
+    window.addEventListener('workbench:theme', changeTheme);
+    return () => window.removeEventListener('workbench:theme', changeTheme);
+  }, [generalLoaded]);
 
   useEffect(() => {
     if (generalLoaded) {

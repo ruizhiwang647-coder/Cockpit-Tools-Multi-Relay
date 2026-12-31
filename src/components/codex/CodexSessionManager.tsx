@@ -4,10 +4,14 @@ import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 import { confirm as confirmDialog, open as openFileDialog, save as saveFileDialog } from '@tauri-apps/plugin-dialog';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { Check, ChevronDown, ChevronRight, Copy, Download, Eye, FileText, Folder, FolderOpen, Minimize2, RefreshCw, RotateCcw, Search, Trash2, Upload, Wrench, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Copy, Download, Eye, FileText, Folder, FolderOpen, Minimize2, RefreshCw, RotateCcw, ScanSearch, Search, Trash2, Upload, Wrench, X } from 'lucide-react';
 import { ModalErrorMessage, useModalErrorState } from '../ModalErrorMessage';
 import { SingleSelectDropdown, type SingleSelectOption } from '../SingleSelectDropdown';
-import { useEscClose } from '../../hooks/useEscClose';
+import { useEscClose, useEscCloseTopmost } from '../../hooks/useEscClose';
+import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
+import { CodexSessionFinder } from './CodexSessionFinder';
+import { describeSessionCopy } from './sessionDiagnostics';
+import './CodexWorkflows.css';
 import type {
   CodexSessionImportPreview,
   CodexSessionImportPreviewItem,
@@ -267,6 +271,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
   const [showSyncTargetModal, setShowSyncTargetModal] = useState(false);
+  const [showFinder, setShowFinder] = useState(false);
+  const [showMaintenance, setShowMaintenance] = useState(false);
+  const targetDialog = useRef<HTMLDivElement>(null);
+  useModalFocusTrap(targetDialog, showSyncTargetModal);
   const [syncTargetInstanceId, setSyncTargetInstanceId] = useState('');
   const [showRestoreModal, setShowRestoreModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -349,7 +357,8 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
     set: setSessionLocationError,
   } = useModalErrorState();
   const hasInitializedExpandedGroupsRef = useRef(false);
-  const loadSessionsPromiseRef = useRef<Promise<void> | null>(null);
+  const pendingLoad = useRef<{ query: string; task: Promise<void> } | null>(null);
+  const loadSequence = useRef(0);
   const copyResetTimerRef = useRef<number | null>(null);
   const tokenStatsVersionRef = useRef(0);
   const transferTaskIdRef = useRef<string | null>(null);
@@ -549,12 +558,24 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
     () => orderedInstances.find((instance) => instance.id === syncTargetInstanceId) ?? null,
     [orderedInstances, syncTargetInstanceId],
   );
-  const syncTargetExistingCount = useMemo(() => {
-    if (!syncTargetInstance) return 0;
-    return selectedSessions.filter((session) =>
-      session.locations.some((location) => location.instanceId === syncTargetInstance.id),
-    ).length;
-  }, [selectedSessions, syncTargetInstance]);
+  const copyPreview = useMemo(
+    () => describeSessionCopy(selectedSessions, syncTargetInstanceId),
+    [selectedSessions, syncTargetInstanceId],
+  );
+  const syncTargetExistingCount = copyPreview.existing;
+  const sourceNames = Array.from(copyPreview.sources, ([id, name]) =>
+    importTargetOptions.find(option => option.value === id)?.label || name);
+  const targetName = importTargetOptions.find(option => option.value === syncTargetInstanceId)?.label;
+  const canCopy = !loading && !syncingToInstance && Boolean(syncTargetInstance) && copyPreview.pending > 0 && !copyPreview.unavailable &&
+    selectedSessions.length === selectedIds.length;
+  const compareWith = (id: string) => {
+    setMissingFrom(id);
+    setSelectedIds([]);
+    if (id) {
+      const first = matchingSessions.find(row => !row.locations.some(location => location.instanceId === id));
+      if (first) setExpandedGroups(prev => prev.includes(first.cwd) ? prev : [...prev, first.cwd]);
+    }
+  };
   const allSessionsSelected = allSessionIds.length > 0 && allSessionIds.every((id) => selectedIdSet.has(id));
   const allTrashSelected =
     trashedSessions.length > 0 &&
@@ -596,9 +617,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
   );
 
   const loadSessions = useCallback(async () => {
-    if (loadSessionsPromiseRef.current) {
-      return await loadSessionsPromiseRef.current;
+    if (pendingLoad.current?.query === appliedTitleSearch) {
+      return await pendingLoad.current.task;
     }
+    const sequence = ++loadSequence.current;
 
     const task = (async () => {
       setLoading(true);
@@ -606,6 +628,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
         const nextSessions = await listSessionsAcrossInstances({
           titleQuery: appliedTitleSearch || null,
         });
+        if (sequence !== loadSequence.current) return;
         const nextGroups = buildGroups(nextSessions);
         const hasInitializedExpandedGroups = hasInitializedExpandedGroupsRef.current;
         tokenStatsVersionRef.current += 1;
@@ -625,19 +648,17 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
         });
         hasInitializedExpandedGroupsRef.current = true;
       } catch (error) {
-        setMessage({ text: String(error), tone: 'error' });
+        if (sequence === loadSequence.current) setMessage({ text: String(error), tone: 'error' });
       } finally {
-        setLoading(false);
+        if (sequence === loadSequence.current) setLoading(false);
       }
     })();
 
-    loadSessionsPromiseRef.current = task;
+    pendingLoad.current = { query: appliedTitleSearch, task };
     try {
       await task;
     } finally {
-      if (loadSessionsPromiseRef.current === task) {
-        loadSessionsPromiseRef.current = null;
-      }
+      if (pendingLoad.current?.task === task) pendingLoad.current = null;
     }
   }, [appliedTitleSearch, listSessionsAcrossInstances]);
 
@@ -845,8 +866,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
     setSyncTargetModalError(null);
     try {
       const latestInstances = await refreshInstances();
+      const instanceError = useCodexInstanceStore.getState().error;
+      if (instanceError) throw new Error(instanceError);
       const targetCandidates = sortInstancesForDisplay(
-        latestInstances.length > 0 ? latestInstances : instances,
+        latestInstances,
         instanceSortField,
         instanceSortDirection,
       );
@@ -864,10 +887,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
   };
 
   const handleCloseSyncTargetModal = () => {
-    setShowSyncTargetModal(false);
+    if (!syncingToInstance) setShowSyncTargetModal(false);
   };
 
-  useEscClose(showSyncTargetModal, handleCloseSyncTargetModal);
+  useEscCloseTopmost(showSyncTargetModal, handleCloseSyncTargetModal, targetDialog);
 
   const handleCloseRestoreModal = () => {
     if (restoring || purgingTrash) return;
@@ -937,10 +960,11 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
       return;
     }
 
+    if (!canCopy) return;
     setSyncingToInstance(true);
     setSyncTargetModalError(null);
     try {
-      const summary = await syncSessionsToInstance(selectedIds, syncTargetInstanceId);
+      const summary = await syncSessionsToInstance(copyPreview.ids, syncTargetInstanceId);
       setMessage({ text: summary.message });
       setShowSyncTargetModal(false);
       setSyncTargetInstanceId('');
@@ -1687,7 +1711,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
   );
 
   return (
-    <section className="codex-session-manager">
+    <section className="codex-session-manager codex-workflow">
       {sessionView === 'usage' ? (
         <CodexSessionUsagePanel
           onBack={() => setSessionView('list')}
@@ -1696,25 +1720,51 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
       ) : null}
       {sessionView === 'list' ? (
       <>
+      <div className="session-workflow-title">
+        <strong>{isZh ? '会话列表' : 'Sessions'} · {visibleSessions.length}</strong>
+        <button type="button" className="btn btn-secondary" aria-expanded={showFinder}
+          aria-controls="codex-session-finder" onClick={() => setShowFinder(!showFinder)}>
+          <ScanSearch size={16} />{isZh ? '找不到会话？' : 'Missing sessions?'}
+        </button>
+      </div>
+      {showFinder && <CodexSessionFinder
+        choices={importTargetOptions}
+        targetId={comparisonTarget?.id ?? orderedInstances.find(item => item.isDefault)?.id ?? orderedInstances[0]?.id ?? ''}
+        matched={matchingSessions.length}
+        counts={locationCounts}
+        filtered={Boolean(titleSearchInput || appliedTitleSearch || comparisonTarget || sessionKindFilter !== 'all')}
+        busy={loading || syncing || syncingToInstance || repairingVisibility || exporting || importing || deleting}
+        onClear={() => { handleClearSearch(); setSessionKindFilter('all'); compareWith(''); }}
+        onCompare={id => {
+          compareWith(id);
+          setShowFinder(false);
+          requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.codex-workflow .codex-history-diff [aria-pressed=true]')?.focus());
+        }}
+        onTools={() => {
+          setShowMaintenance(true);
+          setShowFinder(false);
+          requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.session-maintenance-tools button:not(:disabled)')?.focus());
+        }}
+      />}
       <CodexSessionUsageSummary onOpenDetail={() => setSessionView('usage')} />
       {instanceCount > 1 && <section className="codex-history-diff" aria-label={t('codex.sessionManager.compare')}>
         <strong>{t('codex.sessionManager.compare')}</strong>
         <span>{t(orderedInstances.find(instance => instance.isDefault)?.autoSyncThreads
           ? 'codex.sessionManager.shared' : 'codex.sessionManager.isolated')}</span>
         <div>
-          <button type="button" aria-pressed={!comparisonTarget} onClick={() => setMissingFrom('')}>
+          <button type="button" aria-pressed={!comparisonTarget} onClick={() => compareWith('')}>
             {t('codex.sessionManager.allMatches', { count: matchingSessions.length })}
           </button>
           {orderedInstances.map(instance => {
             const count = matchingSessions.length - (locationCounts.get(instance.id) ?? 0);
             const name = instance.isDefault ? t('instances.defaultName') : instance.name;
             return <button type="button" key={instance.id} aria-pressed={comparisonTarget?.id === instance.id}
-              onClick={() => setMissingFrom(instance.id)}>
+              onClick={() => compareWith(instance.id)}>
               {t('codex.sessionManager.missingAt', { name, count })}
             </button>;
           })}
         </div>
-        {comparisonTarget && <span>{t('codex.sessionManager.copyHint')}</span>}
+        {comparisonTarget && <span role="status">{t('codex.sessionManager.copyHint')}</span>}
       </section>}
       <div className="codex-session-manager__header">
         <div className="codex-session-manager__search">
@@ -1752,7 +1802,12 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
         </div>
         <div className="codex-session-manager__actions">
           <div className="codex-session-manager__action-group is-maintenance">
-            <ResponsiveDisclosure>
+            <button type="button" className="btn btn-secondary codex-session-manager__action-button"
+              aria-expanded={showMaintenance} onClick={() => setShowMaintenance(!showMaintenance)}>
+              <Wrench size={15} />{isZh ? '维护工具' : 'Maintenance'}
+              <ChevronDown className="session-maintenance-caret" size={14} />
+            </button>
+            {showMaintenance && <div className="session-maintenance-tools">
               <button
                 className="btn btn-secondary codex-session-manager__action-button"
                 type="button"
@@ -1803,7 +1858,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                 <Trash2 size={14} />
                 {t('codex.sessionManager.actions.trash', '废纸篓')}
               </button>
-            </ResponsiveDisclosure>
+            </div>}
             <button
               className="btn btn-secondary codex-session-manager__action-button"
               type="button"
@@ -1815,7 +1870,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
             </button>
           </div>
           {allSessionIds.length > 0 && (
-            <div className="codex-session-manager__action-group is-selection">
+            <div className={'codex-session-manager__action-group is-selection' + (selectedIds.length ? ' has-checked' : '')}>
               <button
                 className="btn btn-secondary codex-session-manager__action-button"
                 type="button"
@@ -1842,9 +1897,9 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                   </span>
                 </span>
               </button>
-              <ResponsiveDisclosure>
+              {selectedIds.length > 0 && <>
                 <button
-                  className="btn btn-secondary codex-session-manager__action-button"
+                  className="btn btn-primary codex-session-manager__action-button"
                   type="button"
                   onClick={() => void handleOpenSyncTargetModal()}
                   disabled={syncing || syncingToInstance || repairingVisibility || deleting || loading || exporting || selectedIds.length === 0}
@@ -1855,6 +1910,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                     ({selectedIds.length})
                   </span>
                 </button>
+                <ResponsiveDisclosure>
                 <button
                   className="btn btn-secondary codex-session-manager__action-button"
                   type="button"
@@ -1879,7 +1935,8 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                     ({selectedIds.length})
                   </span>
                 </button>
-              </ResponsiveDisclosure>
+                </ResponsiveDisclosure>
+              </>}
             </div>
           )}
         </div>
@@ -2076,9 +2133,11 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
 
       {showSyncTargetModal ? (
         <div className="modal-overlay">
-          <div className="modal codex-session-target-modal" onClick={(event) => event.stopPropagation()}>
+          <div ref={targetDialog} role="dialog" tabIndex={-1} aria-modal="true"
+            aria-labelledby="session-copy-title" aria-describedby="session-copy-risk"
+            className="modal codex-session-target-modal" onClick={(event) => event.stopPropagation()}>
             <div className="modal-header">
-              <h2>{t('codex.sessionManager.targetModal.title', '复制到实例')}</h2>
+              <h2 id="session-copy-title">{t('codex.sessionManager.targetModal.title', '复制到实例')}</h2>
               <button
                 className="modal-close"
                 type="button"
@@ -2091,6 +2150,12 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
             </div>
             <div className="modal-body">
               <ModalErrorMessage message={syncTargetModalError} scrollKey={syncTargetModalErrorScrollKey} />
+              <div className="codex-copy-preview" role="status">
+                <span>{isZh ? '来源实例' : 'Source instances'}</span>
+                <strong>{sourceNames.join(isZh ? '、' : ', ') || '—'}</strong>
+                <span>{t('codex.sessionManager.targetModal.targetInstance', '目标实例')}</span>
+                <strong>{targetName || '—'}</strong>
+              </div>
               <p className="codex-session-target-modal__hint">
                 {t(
                   'codex.sessionManager.targetModal.hint',
@@ -2127,7 +2192,17 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                     })}
                   </span>
                 ) : null}
+                {syncTargetInstance && <strong>{isZh
+                  ? '待复制 ' + copyPreview.pending + ' 条，跳过同 ID 的记录'
+                  : 'To copy: ' + copyPreview.pending + '. Matching IDs are skipped.'}</strong>}
               </div>
+              {!!copyPreview.unavailable && <p role="alert">{isZh
+                ? '部分来源已不可用，请刷新会话后重试。'
+                : 'Some sources are unavailable. Refresh sessions and try again.'}</p>}
+              <p className="codex-workflow-warning" id="session-copy-risk">
+                {isZh ? '复制仅在本机进行。继续旧对话时，目标实例的供应商可能收到之前的对话内容。'
+                  : 'Copying stays local. If you resume a conversation, its history may be sent to the target instance’s provider.'}
+              </p>
             </div>
             <div className="modal-footer">
               <button
@@ -2142,10 +2217,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                 className="btn btn-primary"
                 type="button"
                 onClick={() => void handleSyncSelectedToInstance()}
-                disabled={syncingToInstance || !syncTargetInstanceId || selectedIds.length === 0}
+                disabled={!canCopy}
               >
                 <Copy size={14} className={syncingToInstance ? 'icon-spin' : undefined} />
-                {t('codex.sessionManager.targetModal.confirm', '复制会话')}
+                {t('codex.sessionManager.targetModal.confirm', '复制会话')} {syncTargetInstance && '(' + copyPreview.pending + ')'}
               </button>
             </div>
           </div>

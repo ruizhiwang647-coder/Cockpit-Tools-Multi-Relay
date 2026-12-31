@@ -639,24 +639,8 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
       [launchPreviewCardKey],
     );
 
-   useEffect(() => {
-     if (!launchPreviewAccount && !localAccessLaunchPreviewOpen) return;
-      if (!launchPreviewCardKey) return;
-      const nextInstanceId = readCodexLaunchPreviewLastInstanceId(
-        launchPreviewCardKey,
-        availableLaunchPreviewInstanceIds,
-        DEFAULT_CODEX_INSTANCE_ID,
-      );
-      setLaunchPreviewInstanceId((current) =>
-        current === nextInstanceId ? current : nextInstanceId,
-      );
-    }, [
-      availableLaunchPreviewInstanceIds,
-      launchPreviewAccount,
-      launchPreviewCardKey,
-      localAccessLaunchPreviewOpen,
-    ]);
-
+    // Restore the preference only when the user opens a preview. A later
+    // instance refresh must never retarget an open preview to the default.
     useEffect(() => {
       if (!launchPreviewAccount && launchPreviewCliIntent) {
         setLaunchPreviewCliIntent(false);
@@ -3346,6 +3330,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
     handleSwitch,
     handleTokenImport,
     handleLaunchPreviewInstanceChange,
+    launchPreviewCliIntent,
     launchPreviewInstanceId,
     launchPreviewInstanceLabel,
     launchPreviewInstanceOptions,

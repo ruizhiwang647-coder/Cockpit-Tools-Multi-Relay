@@ -11,6 +11,7 @@
 @import './styles/flight.css';
 @import './styles/relayDesk.css';
 @import './styles/providerDesk.css';
+@import './styles/workbench.css';
 
 .quota-alert-modal-content {
   display: flex;

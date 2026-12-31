@@ -1,0 +1,99 @@
+/* A single strip keeps route verification and the three shortcuts together. */
+.dashboard-page .overview-strip {
+  container-type:inline-size; min-width:0; border-radius:18px;
+  background:var(--bg-card); border:1px solid var(--border); box-shadow:var(--shadow-sm);
+}
+.overview-strip > :is(.binding-hero.binding-overview,.dashboard-stage.orbit-stage) {
+  border-radius:17px 17px 0 0; box-shadow:none;
+}
+.overview-strip .overview-metrics {
+  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+  gap:8px; padding:6px;
+}
+.overview-metrics button {
+  display:flex; align-items:center; text-align:start; gap:10px; position:relative; min-width:0;
+  border:none; border-radius:11px; background:none; cursor:pointer;
+  color:var(--text-secondary); font:550 13px/1.35 var(--font-sans); padding:10px 16px;
+}
+.overview-metrics button + button::before {
+  content:''; position:absolute; height:55%; inset-inline-start:-5px; width:1px; background:var(--border);
+}
+.overview-metrics button span,.overview-metrics button small {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.overview-metrics button small {font-size:12px;color:var(--text-muted)}
+.overview-metrics button strong {font-size:19px; color:var(--text-primary);font-variant-numeric:tabular-nums}
+.overview-metrics button svg {flex:none;color:var(--primary)}
+.overview-metrics button svg:last-child {margin-inline-start:auto; color:var(--text-muted)}
+.overview-metrics button:is(:hover,:focus-visible) {background:var(--primary-light);color:var(--primary)}
+.overview-metrics button:is(:hover,:focus-visible) svg:last-child {color:var(--primary)}
+.dashboard-page .flight-workbench {gap:16px}
+.dashboard-page .flight-platforms, .flight-workbench .cards-section .main-card {border-radius:16px; padding-block-end:4px}
+.flight-platforms .stats-row .stat-card {border-radius:12px; padding:12px 7px; min-height:76px}
+.flight-accounts .flight-switch-list button {border-radius:10px}
+.dashboard-page .main-card .header-title h3 {font-size:16px}
+.dashboard-page .flight-platforms .filter-tabs {border-radius:10px}
+.dashboard-page .main-card .account-mini-card {border-radius:12px}
+.dashboard-page .main-card .card-footer-action {border-radius:10px}
+.dashboard-page .flight-platforms .search-box input:focus {box-shadow:0 0 0 2px var(--primary-light)}
+.overview-switch {
+  border:1px solid var(--border); color:var(--text-primary); background:var(--bg-card);
+  width:min(480px,calc(100vw - 48px)); padding:24px; border-radius:20px;
+  box-shadow:0 25px 70px #091b2e38; margin:auto; font:14px/1.6 var(--font-sans);
+}
+.overview-switch::backdrop {background:#07192970; backdrop-filter:blur(5px)}
+.overview-switch :is(h2,p,footer) {display:flex;align-items:center;gap:10px;margin:0}
+.overview-switch h2 {font-size:18px}
+.overview-switch h2 svg,.switch-path > svg,.overview-switch p[data-phase=verified] {color:var(--primary)}
+.overview-switch p {color:var(--text-secondary);font-size:13px; min-height:42px}
+.overview-switch p svg {flex:none}
+.overview-switch p[data-phase=unknown] {color:var(--text-primary)}
+.overview-switch footer {justify-content:flex-end;margin-top:22px}
+.switch-path {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:20px 0 14px}
+.switch-path div {background:var(--bg-tertiary);border-radius:11px;padding:12px;overflow-wrap:anywhere}
+.switch-path small {display:block; font-size:12px; margin-bottom:3px; color:var(--text-secondary)}
+.switch-path div:last-child {background:var(--primary-light);color:var(--primary)}
+@container(max-width:740px) {
+  .overview-metrics button {gap:6px; padding:8px}
+  .overview-metrics button small {display:none}
+}
+@container(max-width:560px) {
+  .overview-metrics button {justify-content:center; padding-inline:0}
+  .overview-metrics button svg:last-child {display:none}
+}
+@media(max-height:720px) {
+  .overview-strip .overview-metrics {padding-block:3px}
+  .overview-metrics button {padding-block:6px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-reduced-motion=true]) .overview-switch[open] {animation:overview-reveal .24s cubic-bezier(.21,.85,.3,1) both}
+  html:not([data-reduced-motion=true]) .overview-switch .switch-path > svg {animation:overview-arrow .52s .1s both}
+  html:not([data-reduced-motion=true]) .overview-switch p[data-phase=verified] svg {animation:deck-stamp .36s both}
+  html:not([data-reduced-motion=true]) .overview-metrics button {transition:background .18s,color .18s}
+  html:not([data-reduced-motion=true]) .overview-metrics button svg {transition:transform .25s cubic-bezier(.2,.8,.28,1.25),color .16s}
+  html:not([data-reduced-motion=true]) .overview-metrics button:is(:hover,:focus-visible) svg:last-child {transform:translate(2px,-2px)}
+  html:not([data-reduced-motion=true]) .overview-metrics button:active svg:first-child {transform:scale(.86)}
+  html:not([data-reduced-motion=true]) .overview-metrics button strong {animation:overview-reveal .32s backwards}
+  html:not([data-reduced-motion=true]) .overview-metrics button:nth-child(2) strong {animation-delay:.055s}
+  html:not([data-reduced-motion=true]) .overview-metrics button:nth-child(3) strong {animation-delay:.11s}
+}
+@keyframes overview-reveal {from {opacity:0;transform:translateY(7px) scale(.985)}}
+@keyframes overview-arrow {from {opacity:0;transform:translateX(-8px)}}
+
+/* Preserve custom platform tabs, including plugin entries and the overflow menu. */
+@media(min-width:1200px) {
+  .workbench-shell ~ .main-wrapper .codex-accounts-page:has(> .codex-page-navigation) {
+    position:relative;
+  }
+  .workbench-shell ~ .main-wrapper .codex-accounts-page:has(> .codex-page-navigation) > .page-top-strip {
+    position:absolute; inset-inline-start:0; top:0; width:155px; min-height:43px; padding:0;
+  }
+  .workbench-shell ~ .main-wrapper .codex-page-navigation {
+    padding-inline-start:165px; min-height:43px;
+  }
+}
+@media(max-width:900px) {
+  .workbench-shell ~ .main-wrapper .codex-page-navigation {
+    display:flex; flex-wrap:nowrap; gap:6px;
+  }
+  .workbench-shell ~ .main-wrapper .codex-page-navigation > .page-tabs {flex:1; justify-content:safe center}
+  .workbench-shell ~ .main-wrapper .codex-page-navigation > .page-tabs-leading {max-width:120px}
+}

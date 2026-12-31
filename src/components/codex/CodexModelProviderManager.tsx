@@ -1,3 +1,4 @@
+import { consumeProviderDestination } from '../layout/relayNavigation';
 import { useDurableUiSetting } from '../../hooks/useDurableUiSetting';
 import { previewDurableUiSetting } from '../../utils/durableUiSettings';
 import { resolveOpenAIUsageConfig, isOpenAIOfficialUsageUrl, resolveAccountUsageBaseUrl } from "../../utils/openaiOfficialUsage";
@@ -548,7 +549,7 @@ export function useCodexModelProviderManagerController({
   onBindOAuth,
   onReauthorizeOAuth,
 }: CodexModelProviderManagerProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const relayBalanceDisabled = useCodexRelayBalanceDisabled();
   const updateAccountInstanceAccess = useCodexAccountStore(
     (state) => state.updateAccountInstanceAccess,
@@ -594,9 +595,7 @@ export function useCodexModelProviderManagerController({
   const [recheckInstanceOnFocus, setRecheckInstanceOnFocus] = useState(false);
   const [localAccessState, setLocalAccessState] =
     useState<CodexLocalAccessState | null>(null);
-  const [lastEnabledProviderId, setLastEnabledProviderId] = useState<
-    string | null
-  >(null);
+  const [relayEndpoint, setRelayEndpoint] = useState<string | null>(null);
   const [previewPaths, setPreviewPaths] = useState<ProviderPreviewPaths>(
     DEFAULT_PROVIDER_PREVIEW_PATHS,
   );
@@ -738,9 +737,24 @@ export function useCodexModelProviderManagerController({
     return map;
   }, [providerCustomSortOrder]);
 
+  useEffect(() => {
+    if (!active) return;
+    const focusProvider = () => {
+      const request = consumeProviderDestination();
+      if (!request) return;
+      setSearchQuery("");
+      setProviderNameFilter([]);
+      setRelayEndpoint(normalizeCodexModelProviderBaseUrl(request));
+    };
+    window.addEventListener('cockpit:provider-focus', focusProvider);
+    focusProvider();
+    return () => window.removeEventListener('cockpit:provider-focus', focusProvider);
+  }, [active, setSearchQuery]);
+
   const filteredProviders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     let result = providers.filter((provider) => {
+      if (relayEndpoint && normalizeCodexModelProviderBaseUrl(provider.baseUrl) !== relayEndpoint) return false;
       const haystack = [
         provider.name,
         provider.baseUrl,
@@ -784,6 +798,7 @@ export function useCodexModelProviderManagerController({
     return result;
   }, [
     providers,
+    relayEndpoint,
     providerNameFilter,
     providerCustomSortOrderIndex,
     providerSortBy,
@@ -1194,18 +1209,13 @@ export function useCodexModelProviderManagerController({
 
   const resolveInstanceById = useCallback(
     (instanceId: string): InstanceProfile | null =>
-      displayInstances.find((item) => item.id === instanceId) ??
-      displayInstances.find((item) => item.id === DEFAULT_INSTANCE_ID) ??
-      null,
+      displayInstances.find((item) => item.id === instanceId) ?? null,
     [displayInstances],
   );
 
   const getProviderInstanceId = useCallback(
-    (provider: CodexModelProvider): string => {
-      const selected = provider.boundInstanceId ?? DEFAULT_INSTANCE_ID;
-      return resolveInstanceById(selected)?.id ?? DEFAULT_INSTANCE_ID;
-    },
-    [resolveInstanceById],
+    (provider: CodexModelProvider): string => provider.boundInstanceId || DEFAULT_INSTANCE_ID,
+    [],
   );
 
   const getSelectedProviderApiKey = useCallback(
@@ -1763,7 +1773,6 @@ export function useCodexModelProviderManagerController({
     onAccountEditorClose?.();
   }, [saving, onAccountEditorClose]);
 
-  useEscClose(showModal, closeModal);
 
   const mutateForm = useCallback((patch: Partial<ProviderFormState>) => {
     setFormError(null);
@@ -2669,7 +2678,6 @@ export function useCodexModelProviderManagerController({
   const handleProviderInstanceChange = useCallback(
     async (provider: CodexModelProvider, instanceId: string) => {
       setNotice(null);
-      setLastEnabledProviderId(null);
       setProviders((previous) =>
         previous.map((item) =>
           item.id === provider.id
@@ -2931,10 +2939,8 @@ export function useCodexModelProviderManagerController({
       provider: CodexModelProvider,
       targetInstance: InstanceProfile | null,
     ): boolean => {
-      const targetInstanceId = targetInstance?.id ?? DEFAULT_INSTANCE_ID;
-      if (lastEnabledProviderId === `${targetInstanceId}:${provider.id}`) {
-        return true;
-      }
+      if (!targetInstance) return false;
+      const targetInstanceId = targetInstance.id;
       const usesProvider = (account?: CodexAccount | null) => account?.auth_mode === "apikey" &&
         findCodexModelProviderForAccount(providers, account)?.id === provider.id;
       const selectedBindAccountId = targetInstance?.bindAccountId ?? null;
@@ -2979,7 +2985,6 @@ export function useCodexModelProviderManagerController({
     [
       accounts,
       currentAccount,
-      lastEnabledProviderId,
       localAccessState,
       providers,
     ],
@@ -3033,6 +3038,17 @@ export function useCodexModelProviderManagerController({
           isCodexApiKeyAccount(account) && account.openai_api_key?.trim() === apiKey.apiKey.trim() &&
           findCodexModelProviderForAccount(providers, account)?.id === provider.id,
         );
+        const zh = i18n.language.startsWith("zh");
+        const accountName = linkedAccount && maskAccountText(linkedAccount.account_name || linkedAccount.email || linkedAccount.id);
+        const confirmed = await confirmDialog(
+          zh
+            ? (accountName ? '将更新 ' + accountName + ' 的供应商配置和 OAuth 绑定。' : '将添加此密钥对应的 Codex 账号。') +
+              '随后预览 ' + instanceName + ' 的启动设置。取消预览会保留账号变更。'
+            : (accountName ? 'Update the provider settings and OAuth binding for ' + accountName + '? ' : 'Add the Codex account for this key? ') +
+              'Next, review launch settings for ' + instanceName + '. Cancelling the preview keeps the account changes.',
+          { title: provider.name, okLabel: zh ? '保存并预览' : 'Save and preview', cancelLabel: t("common.cancel"), kind: 'warning' },
+        );
+        if (!confirmed) return;
         const effective = resolveCodexModelProviderForAccount(provider, apiKey.apiKey, linkedAccount);
         const presetId = resolveCodexApiProviderPresetId(provider.baseUrl);
         const isOpenAIOfficial = presetId === "openai_official";
@@ -3090,6 +3106,8 @@ export function useCodexModelProviderManagerController({
     [
       accounts,
       enablingProviderId,
+      i18n.language,
+      maskAccountText,
       fetchAccounts,
       parseServiceError,
       providers,
@@ -3146,7 +3164,6 @@ export function useCodexModelProviderManagerController({
         await reloadCurrentAccount();
         await reloadLocalAccessState();
         await reloadCodexInstances();
-        setLastEnabledProviderId(`${preview.instanceId}:${preview.provider.id}`);
         if (deferred) return { projectStateDeferred: true };
         setProviderLaunchPreview(null);
         if (launchAfterSwitch) {
@@ -3510,7 +3527,8 @@ export function useCodexModelProviderManagerController({
   const providerLaunchDialog = providerLaunchPreview && providerLaunchAccount ? (
     <CodexLaunchPreviewModal
       account={providerLaunchAccount}
-      accountLabel={providerLaunchAccountLabel}
+      accountLabel={maskAccountText(providerLaunchAccountLabel)}
+      maskAccountText={maskAccountText}
       summary={resolveLaunchPreviewSummary?.(providerLaunchAccount)}
       actions={resolveLaunchPreviewActions?.(providerLaunchAccount)}
       oauthBinding={providerLaunchOAuthBinding}
@@ -3545,6 +3563,7 @@ export function useCodexModelProviderManagerController({
   ) : null;
   return {
     accounts,
+    relayEndpoint, setRelayEndpoint,
     accountEditor, setAccountEditor, editorModelKeyId, selectEditorModelKey, selectAccountEditorProvider,
     batchTestCancelling,
     batchTestDeleting,
