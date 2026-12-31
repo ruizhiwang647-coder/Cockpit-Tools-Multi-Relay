@@ -16,6 +16,8 @@ Use the cloud icon or Settings → About → Check for updates to read release n
 
 ## Choosing a key and model
 
+Use the **…** menu on the current relay or key to view its actions. Right-click and **Shift+F10** also work. Use **Ctrl+K** and **Ctrl+1** through **Ctrl+4** in the search box to switch between all results, actions, platforms and relays.
+
 Open Relays to check the default instance, then choose a relay and key. Two keys appear side by side. A search box appears for three or more keys. The footer shows the proposed destination. Browsing or cancelling leaves the account unchanged. **Ctrl+K** finds a relay, key alias or default model.
 
 1. Test the connection to see the catalog and latency. A catalog response does not establish that inference works. The flask icon lets you confirm and run a potentially billable test for one model.

@@ -1,9 +1,9 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
 import {
   Check, ChevronDown, CircleHelp, Clock3, LayoutDashboard, Layers, MessagesSquare, Moon, Network,
-  Pin, Settings, SlidersHorizontal, Sun, Users, Wrench,
+  Pin, Settings, SlidersHorizontal, Sun, Users, Wrench, Search, ChevronRight,
 } from 'lucide-react';
 import { appName } from '../../branding';
 import { isAccountPlatform, type PlatformId } from '../../types/platform';
@@ -16,6 +16,7 @@ import { defaultGeneralSaveCoordinator } from '../../pages/settings/generalSaveC
 import { containsWithScrollbar } from '../../utils/scrollbarContainment';
 import type { Destination } from './QuickNavigation';
 import type { CodexDestination } from './relayNavigation';
+import { matchNavigation } from './navigationSearch';
 import './WorkbenchNavigation.css';
 
 type PlatformItem = Destination & { platform: PlatformId; pinned: boolean; hidden: boolean };
@@ -39,7 +40,7 @@ interface MenuProps {
   name: string;
   label: string;
   trigger: ReactNode;
-  items: (Destination & { selected?: boolean; pinned?: boolean })[];
+  items: (Destination & { selected?: boolean; pinned?: boolean; section?: string })[];
   active?: boolean;
   description?: string;
   manage?: Destination;
@@ -49,14 +50,24 @@ interface MenuProps {
 function WorkbenchMenu({ name, label, trigger, items, active, description, manage }: MenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const { i18n } = useTranslation();
+  const zh = i18n.language.startsWith('zh');
+  const [filter, setFilter] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const matches = matchNavigation(items, filter);
+  const prompt = name === 'platforms' ? (zh ? '搜索平台' : 'Search platforms') : (zh ? '搜索工具' : 'Search tools');
   const wrapper = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setFilter('');
+      return;
+    }
     const root = panel.current;
     const first = root?.querySelector<HTMLButtonElement>('button[aria-current]') ?? root?.querySelector('button');
-    first?.focus({ preventScroll: true });
+    if (name === 'platforms') search.current?.focus({ preventScroll: true });
+    else first?.focus({ preventScroll: true });
     first?.scrollIntoView({ block: 'nearest' });
     const dismiss = (event: Event) => {
       if (!containsWithScrollbar(wrapper.current, event.target as Node)) setOpen(false);
@@ -67,7 +78,7 @@ function WorkbenchMenu({ name, label, trigger, items, active, description, manag
       document.removeEventListener('pointerdown', dismiss);
       document.removeEventListener('focusin', dismiss);
     };
-  }, [open]);
+  }, [open, name]);
 
   function close() {
     setOpen(false);
@@ -88,11 +99,22 @@ function WorkbenchMenu({ name, label, trigger, items, active, description, manag
       event.preventDefault();
       event.stopPropagation();
       close();
+    } else if (open && event.target === search.current && event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat && matches.length) choose(matches[0]);
+    } else if (open && event.target === search.current && ['Home', 'End'].includes(event.key) && filter) {
+      return;
+    } else if (open && event.target !== search.current && event.key.length === 1
+      && !event.ctrlKey && !event.altKey && !event.metaKey && event.key !== ' ') {
+      event.preventDefault();
+      search.current?.focus();
+      setFilter(value => value + event.key);
     } else if (open && panel.current && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
       const options = Array.from(panel.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
       const index = options.indexOf(document.activeElement as HTMLButtonElement);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
+        : index < 0 ? event.key === 'ArrowDown' ? 0 : options.length - 1
         : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
       options[next]?.focus();
     }
@@ -103,13 +125,26 @@ function WorkbenchMenu({ name, label, trigger, items, active, description, manag
       {trigger}
     </button>
     {open && <div id={menuId} ref={panel} className="workbench-popover" role="group" aria-label={label}>
-      {description && <p>{description}</p>}
+      <label className="workbench-filter">
+        <Search size={15} />
+        <input ref={search} type="search" aria-label={prompt} placeholder={prompt} autoComplete="off"
+          value={filter} onChange={event => {
+            setFilter(event.target.value);
+            panel.current?.querySelector('.workbench-choices')?.scrollTo(0, 0);
+          }} />
+        <small aria-live="polite">{matches.length}</small>
+      </label>
+      {description && !filter && <p>{description}</p>}
       <div className="workbench-choices">
-        {items.map(item => <button type="button" key={item.id} aria-current={item.selected ? 'page' : undefined}
-          onClick={() => choose(item)}>
-          {item.icon}<span>{item.label}</span>{item.note && <small>{item.note}</small>}
-          {item.selected ? <Check /> : item.pinned && <Pin />}
-        </button>)}
+        {!matches.length && <p role="status">{zh ? '没有匹配项，试试其他关键词' : 'No match. Try a different keyword.'}</p>}
+        {matches.map((item, i) => <Fragment key={item.id}>
+          {item.section && matches[i - 1]?.section !== item.section &&
+            <div className="workbench-section">{item.section}</div>}
+          <button type="button" aria-current={item.selected ? 'page' : undefined} onClick={() => choose(item)}>
+            {item.icon}<span>{item.label}</span>{item.note && <small>{item.note}</small>}
+            {item.selected ? <Check /> : item.pinned && <Pin />}
+          </button>
+        </Fragment>)}
       </div>
       {manage && <button type="button" className="workbench-manage" onClick={() => choose(manage)}>
         {manage.icon}<span>{manage.label}</span>
@@ -203,14 +238,18 @@ export function WorkbenchNavigation({
     ...item,
     note: item.hidden ? t('platformLayout.hiddenBadge') : undefined,
     selected: item.id === current?.id,
+    section: item.pinned ? (zh ? '常用平台' : 'Pinned') : (zh ? '更多平台' : 'More platforms'),
   }));
-  const tools = [
+  const contextTools = [
     ...(codex ? codexTools.map(item => ({ ...item, selected: page === 'codex' && codexTab === item.id }))
       : antigravity ? [
         { id: 'instances', icon: <Layers />, label: t('nav.instances'), selected: page === 'instances', open: () => setPage('instances') },
         { id: 'wakeup', icon: <Clock3 />, label: t('nav.wakeup'), selected: page === 'wakeup', open: () => setPage('wakeup') },
       ] : []),
-    ...sharedTools.map(item => ({ ...item, selected: page === (item.id === 'proxy' ? 'proxy-management' : item.id) })),
+  ];
+  const tools = [
+    ...contextTools.map(item => ({ ...item, section: platformLabel })),
+    ...sharedTools.map(item => ({ ...item, section: zh ? '通用工具' : 'General tools', selected: page === (item.id === 'proxy' ? 'proxy-management' : item.id) })),
   ];
   const tasks = [
     { id: 'dashboard', label: zh ? '概览' : 'Home', icon: <LayoutDashboard />, current: page === 'dashboard', open: () => setPage('dashboard') },
@@ -238,7 +277,7 @@ export function WorkbenchNavigation({
       </button>)}
       <WorkbenchMenu name="tools" label={toolsLabel} items={tools}
         active={tools.some(item => item.selected) || (page === 'codex' && !['overview', 'sessions'].includes(codexTab))}
-        trigger={<><Wrench /><span>{toolsLabel}</span></>} />
+        trigger={<><Wrench /><span>{toolsLabel}</span><ChevronRight className="menu-cue" aria-hidden /></>} />
       <div className="workbench-space" />
       <button type="button" aria-current={page === 'manual' ? 'page' : undefined}
         title={t('nav.manual')} onClick={() => setPage('manual')}>
@@ -254,7 +293,7 @@ export function WorkbenchNavigation({
         <strong>Cockpit Tools</strong><small>Multi-Relay</small>
       </button>
       <WorkbenchMenu name="platforms" label={t('nav.morePlatforms') + ' · ' + platformLabel}
-        trigger={<>{platform && renderPlatformIcon(platform, 17)}<span>{platformLabel}</span><ChevronDown size={14} /></>}
+        trigger={<>{platform && renderPlatformIcon(platform, 17)}<span>{platformLabel}</span><ChevronDown className="menu-cue" size={14} /></>}
         items={platformItems} manage={manage}
         description={!codex ? (zh ? '会话快捷入口仅适用于 Codex。其他功能请在各平台内查看。'
           : 'The Sessions shortcut is available for Codex. Check each platform for its own tools.') : undefined} />

@@ -440,6 +440,7 @@ export function SideNav({
   const platforms = navigationEntries.flatMap(entry => entry.targetPlatformId ? [{
     id: entry.id,
     platform: entry.targetPlatformId,
+    group: 'platforms' as const,
     pinned: sidebarMenuEntryIdSet.has(entry.id),
     hidden: entry.hidden,
     label: entry.label,
@@ -449,29 +450,29 @@ export function SideNav({
   }] : []);
   const codexAvailable = isPlatformAvailable('codex');
   const codexTools = codexAvailable ? [
-    { id: 'instances', label: t('instances.title'), icon: <Layers />, open: () => openCodex('instances') },
-    { id: 'providers', label: t('codex.modelProviders.tab'), icon: <Server />, open: () => openCodex('providers') },
-    { id: 'wakeup', label: t('codex.wakeup.tab'), icon: <Clock3 />, open: () => openCodex('wakeup') },
+    { id: 'instances', keywords: '应用多开 多开实例 默认实例 重启 instances', label: t('instances.title'), icon: <Layers />, open: () => openCodex('instances') },
+    { id: 'providers', keywords: '模型供应商 模型列表 目录 模型管理 API keys provider model', label: t('codex.modelProviders.tab'), icon: <Server />, open: () => openCodex('providers') },
+    { id: 'wakeup', keywords: '唤醒任务 定时 wakeup', label: t('codex.wakeup.tab'), icon: <Clock3 />, open: () => openCodex('wakeup') },
   ] : [];
   const sharedTools = [
-    { id: 'proxy', label: t('codex.proxy.management'), icon: <Globe2 />, open: () => openProxyManagement() },
-    { id: '2fa', label: t('nav.2faManager'), icon: <ShieldCheck />, open: () => setPage('2fa') },
-    { id: 'logs', label: t('nav.logs'), icon: <FileText />, open: onOpenLogViewer },
-    { id: 'layout', label: t('platformLayout.title'), icon: <SlidersHorizontal />, open: onOpenPlatformLayout },
+    { id: 'proxy', keywords: '代理管理 网络代理 节点 proxy', label: t('codex.proxy.management'), icon: <Globe2 />, open: () => openProxyManagement() },
+    { id: '2fa', keywords: '双重验证 两步验证 验证码 身份验证器 OTP 2FA MFA', label: t('nav.2faManager'), icon: <ShieldCheck />, open: () => setPage('2fa') },
+    { id: 'logs', keywords: '应用日志 运行日志 错误记录 日志查看器 logs', label: t('nav.logs'), icon: <FileText />, open: onOpenLogViewer },
+    { id: 'layout', keywords: '平台布局 显示平台 隐藏平台 钉选 layout', label: t('platformLayout.title'), icon: <SlidersHorizontal />, open: onOpenPlatformLayout },
   ];
   const onOpenRelay = apiRelayEntryVisible ? () => setPage('api-relay') : undefined;
   const destinations = [
     { id: 'dashboard', label: t('nav.dashboard'), icon: <GaugeCircle />, open: () => setPage('dashboard') },
-    ...(onOpenRelay ? [{ id: 'api-relay', label: t('nav.apiRelay'), icon: <Network />, keywords: 'relay api key', open: onOpenRelay }] : []),
+    ...(onOpenRelay ? [{ id: 'api-relay', group: 'relays' as const, label: t('nav.apiRelay'), icon: <Network />, keywords: 'relay api key 中转站 密钥配置 余额 额度 导入 测试连接', open: onOpenRelay }] : []),
     ...(codexAvailable ? [
       { id: 'codex-overview', label: t('nav.accounts'), icon: <Users />, keywords: 'accounts', open: () => openCodex('overview') },
-      { id: 'codex-sessions', label: t('codex.sessionManager.title'), icon: <MessagesSquare />, keywords: 'sessions', open: () => openCodex('sessions') },
+      { id: 'codex-sessions', keywords: '聊天记录 找不到会话 会话管理 历史记录 复制会话 sessions history', label: t('codex.sessionManager.title'), icon: <MessagesSquare />, open: () => openCodex('sessions') },
       ...codexTools,
     ].map(item => ({ ...item, note: 'Codex' })) : []),
     ...platforms,
     ...sharedTools,
-    { id: 'settings', label: t('nav.settings'), icon: <Settings />, open: () => setPage('settings') },
-    { id: 'manual', label: t('nav.manual'), icon: <BookOpen />, open: () => setPage('manual') },
+    { id: 'settings', keywords: '设置 偏好 外观 导航布局 更新 主题 settings theme update', label: t('nav.settings'), icon: <Settings />, open: () => setPage('settings') },
+    { id: 'manual', keywords: '文档 帮助 说明 教程 manual help', label: t('nav.manual'), icon: <BookOpen />, open: () => setPage('manual') },
   ];
   const quickNavigation = <QuickNavigation expanded={layout === 'rail' || dock || showClassicLabels}
     destinations={destinations} onOpenRelay={onOpenRelay} />;

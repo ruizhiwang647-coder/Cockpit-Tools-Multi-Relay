@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowRight, Check, CircleAlert, Loader2, Plus, Search, Settings2,
   ArrowLeftRight, Image, ImageOff, CircleHelp, Route, FlaskConical, Ellipsis, RefreshCw,
-  BookmarkPlus,
+  BookmarkPlus, Wallet, AppWindow,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -204,6 +204,8 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
   const confirmation = useRef<HTMLDialogElement>(null);
   const removal = useRef<HTMLDialogElement>(null);
   const [selectedItem, setSelectedItem] = useState<string>();
+  const [detailPane, setDetailPane] = useState<'details' | 'usage' | 'apps'>('details');
+  const keyTools = text('密钥详情、额度与应用接入', 'Key details, usage and integrations');
   const [instances, setInstances] = useState<InstanceProfile[]>([]);
   const [instance, setInstance] = useState<InstanceProfile>();
   const [targetId, setTargetId] = useState('');
@@ -1040,6 +1042,20 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
             const bound = verifiedId && matchesRelayKey(currentAccount, providerBaseUrl, item.key);
             return <div key={item.id} className={'relay-key' + (active ? ' active' : '')}>
               <button type="button" className="relay-key-select" aria-pressed={active}
+                onContextMenu={event => {
+                  event.preventDefault();
+                  const tools = event.currentTarget.nextElementSibling as HTMLButtonElement | null;
+                  tools?.focus();
+                  tools?.click();
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'F10' && event.shiftKey) {
+                    event.preventDefault();
+                    const tools = event.currentTarget.nextElementSibling as HTMLButtonElement | null;
+                    tools?.focus();
+                    tools?.click();
+                  }
+                }}
                 title={fullKeyLabel(item)} disabled={switching || savingModel}
                 onClick={() => handleUseManagedKey(item)}>
                 <KeyRound size={16}/><strong>{keyLabel(item)}</strong>
@@ -1048,12 +1064,13 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
                 {bound && <em>{text('已绑定','Bound')}</em>}
                 {active && <Check size={16} aria-label={t('apiKeyFun.selectedKey')}/>}
               </button>
-              <button className="apikey-fun-icon-button" type="button" title={t('apiKeyFun.keyManager.title')}
-                aria-label={t('apiKeyFun.keyManager.title') + ' · ' + fullKeyLabel(item)}
+              <button className="apikey-fun-icon-button" type="button" title={keyTools + ' · Shift+F10'}
+                aria-haspopup="dialog" disabled={switching || savingModel} aria-label={keyTools + ' · ' + fullKeyLabel(item)}
                 onClick={() => {
                   if (!active) handleUseManagedKey(item);
                   handleCancelRename();
                   setShowApiKey(false);
+                  setDetailPane('details');
                   setSelectedItem(item.id);
                 }}><Ellipsis size={17}/></button>
             </div>;
@@ -1232,20 +1249,38 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
       </div>}
     </dialog>
 
-    <dialog className="relay-dialog relay-drawer" ref={management} aria-label={t('apiKeyFun.keyManager.title')}
+    <dialog className="relay-dialog relay-drawer key-manager" ref={management} aria-label={keyTools}
       onCancel={e => { e.preventDefault(); if (editingId) handleCancelRename(); else setSelectedItem(undefined); }}>
       {selectedKey && <div className="relay-detail">
         <div className="relay-heading">
-          <h2>{t('apiKeyFun.keyManager.title')}</h2>
+          <h2>{fullKeyLabel(selectedKey)}</h2>
           <button aria-label={t('common.close')} className="apikey-fun-icon-button" onClick={() => setSelectedItem(undefined)}><X size={18}/></button>
         </div>
-        {editingId ? <form className="relay-heading" onSubmit={e => void handleSaveRename(selectedKey.id, e)}>
-          <input autoFocus aria-label={t('apiKeyFun.keyManager.editAlias')} value={editNameValue}
-            onChange={e => setEditNameValue(e.target.value)}/>
+        {editingId && <form className="relay-heading key-alias-editor" onSubmit={e => void handleSaveRename(selectedKey.id, e)}>
+          <label><span>{t('apiKeyFun.keyManager.editAlias')}</span>
+            <input autoFocus aria-label={t('apiKeyFun.keyManager.editAlias')} value={editNameValue}
+            onChange={e => setEditNameValue(e.target.value)}/></label>
           <button className="btn btn-secondary" type="button" onClick={handleCancelRename}>{t('common.cancel')}</button>
           <button className="btn btn-primary" type="submit" disabled={!editNameValue.trim() || safeAlias(editNameValue, selectedKey.key) !== editNameValue.trim()}>{t('common.save')}</button>
-        </form> : <div className="relay-heading">
-          <strong>{fullKeyLabel(selectedKey)}</strong>
+        </form>}
+        {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
+        <nav className="key-sections" aria-label={keyTools}>
+          {([
+            ['details', KeyRound, text('密钥详情', 'Key details')],
+            ['usage', Wallet, text('额度统计', 'Usage')],
+            ['apps', AppWindow, text('应用接入', 'Integrations')],
+          ] as const).map(([id, Icon, label]) => <button type="button" key={id}
+            aria-pressed={detailPane === id} onClick={() => {
+              setShowApiKey(false);
+              setDetailPane(id);
+            }}>
+            <Icon size={15}/>{label}
+          </button>)}
+        </nav>
+        <section key={detailPane} className="key-section-content">
+        {detailPane === 'details' && <>
+        {!editingId && <div className="relay-heading">
+          <strong>{t('apiKeyFun.apiKeyLabel')}</strong>
           <button className="btn btn-secondary" onClick={e => handleStartRename(selectedKey,e)}><Pencil size={14}/>{t('apiKeyFun.keyManager.editAlias')}</button>
         </div>}
         <div className="apikey-fun-secret-input">
@@ -1263,8 +1298,15 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
         <p>{providerBaseUrl}</p>
         {check && <p>HTTP {check.status} · {check.latencyMs} ms · {check.at} · {t('apiKeyFun.models.count',{count:check.models.length})}</p>}
         {modelsError && <p role="alert">{modelsError}</p>}
-        {vaultWriteFailed && <p role="alert">{t('apiKeyFun.keyManager.vaultWriteFailed')}</p>}
         {keyActionState[selectedKey.id]?.message && <p>{keyActionState[selectedKey.id].message}</p>}
+        <footer>
+          <button className="btn btn-danger" onClick={() => { deleteError.clear(); setPendingDeleteKey(selectedKey); }}>
+            <Trash2 size={15}/>{t('apiKeyFun.keyManager.deleteButton')}
+          </button>
+        </footer>
+        </>}
+        {detailPane === 'usage' && <>
+        {!usageType && <p>{text('当前站点未设置额度查询服务。可在模型供应商中查看或配置。', 'No usage service configured. Review the provider settings to set it up.')}</p>}
         <h3>{t('apiKeyFun.queryTitle')} · {usageType ? usageAt || '—' : text('未配置','Not configured')}</h3>
         {!usage && selectedKey.lastRemaining && <p>{t('apiKeyFun.keyManager.lastRemaining',{value:selectedKey.lastRemaining})}</p>}
         {usageError && <p role="status">{usageError}</p>}
@@ -1319,6 +1361,11 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
             </div>
           </div>}
 
+        <button className="btn btn-secondary" onClick={viewProvider}>{text('查看模型供应商','View model provider')}</button>
+        </>}
+        {detailPane === 'apps' && <>
+            <p>{text('使用这把密钥配置客户端，保存前可核对模型与接口。', 'Review the models and endpoint before saving client settings.')}</p>
+            {!canPrefillCurrentKey && <p role="status">{queryingModels ? t('apiKeyFun.models.loadingDesc') : text('请在中转站测试连接，读取模型列表后再接入。', 'Test the connection to load models before connecting a client.')}</p>}
             {currentSavedKey && <div className="relay-clients">
               <button className="btn btn-secondary" disabled={!canPrefillCurrentKey} onClick={() => void handleOpenKeyConfig(currentSavedKey, configuredModels)}>
                 <Settings2 size={15} />{ui('config')}
@@ -1391,11 +1438,8 @@ function ApiKeyFunRelayPage({ relay, managedKeys, loadingVault, navigation }: {
 
 
         <button className="btn btn-secondary" onClick={viewProvider}>{text('查看模型供应商','View model provider')}</button>
-        <footer>
-          <button className="btn btn-danger" onClick={() => { deleteError.clear(); setPendingDeleteKey(selectedKey); }}>
-            <Trash2 size={15}/>{t('apiKeyFun.keyManager.deleteButton')}
-          </button>
-        </footer>
+        </>}
+        </section>
       </div>}
     </dialog>
     <dialog ref={removal} className="relay-dialog" aria-label={t('common.delete')}

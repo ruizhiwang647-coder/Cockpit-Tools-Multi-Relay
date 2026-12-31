@@ -530,7 +530,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                   {links.map(link => <button key={link.id} type="button" onClick={() => openRelay(link.id)}
                     title={link.name}>{t('nav.apiRelay')} · {link.name} <ExternalLink size={12} /></button>)}
                 </div>
-                <div className="account-sub-line">
+                <div className="account-sub-line codex-provider-key-row">
                   {provider.apiKeys.length > 0 && primaryApiKey ? (
                     <div className="codex-provider-inline-line codex-provider-api-key-line">
                       <div
@@ -619,7 +619,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                       : t("codex.api.oauthBinding.actionShort", "绑定")}
                   </button>
                 </div>
-                <div className="account-sub-line codex-provider-inline-line">
+                <div className="account-sub-line codex-provider-inline-line codex-provider-model-row">
                   <span
                     className="codex-login-subline codex-provider-inline-text"
                     title={catalog?.join(", ")}
@@ -640,7 +640,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                     {t("common.detail")}
                   </button>
                 </div>
-                <div className="account-sub-line">
+                <div className="account-sub-line codex-provider-address-row">
                   <span className="codex-login-subline" title={apiBaseUrlLine}>
                     {apiBaseUrlLine}
                   </span>

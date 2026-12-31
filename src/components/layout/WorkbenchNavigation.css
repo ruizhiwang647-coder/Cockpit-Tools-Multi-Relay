@@ -169,8 +169,8 @@ html .workbench-shell .flight-bar .quick-jump-trigger kbd { border-radius: 4px; 
 .workbench-tools .workbench-popover {
   position: fixed;
   inset-inline-start: calc(var(--workbench-width) + 8px);
-  top: max(var(--safe-top), 36dvh);
-  max-height: 60dvh;
+  top: max(var(--safe-top), min(36dvh, 100dvh - 444px));
+  max-height: min(440px, calc(100dvh - var(--safe-top) - 12px));
 }
 .workbench-popover p {
   margin: 0;
@@ -244,3 +244,24 @@ html .workbench-shell .flight-bar .quick-jump-trigger kbd { border-radius: 4px; 
 @keyframes workbench-marker { from { opacity: .3; scale: 1 .35; } }
 
 .workbench-shell .workbench-popover button > span:first-child { flex:none; width:17px; height:17px; }
+
+.workbench-filter {
+  flex:none; margin:4px 4px 6px; display:flex; align-items:center; gap:8px; padding:0 10px;
+  border:1px solid var(--border); border-radius:9px; background:var(--bg-tertiary); color:var(--text-muted);
+}
+.workbench-filter:focus-within { color:var(--primary); border-color:var(--primary); background:var(--bg-card); }
+.workbench-filter input {
+  min-height:36px; flex:1; min-width:0; padding:0; border:0; outline:none; box-shadow:none;
+  color:var(--text-primary); background:transparent; font:500 13px var(--font-sans);
+}
+.workbench-filter small {font:550 12px var(--font-sans); font-variant-numeric:tabular-nums}
+.workbench-section {padding:10px 10px 4px; font:600 12px/1.4 var(--font-sans); color:var(--text-muted); text-align:start}
+.workbench-section:not(:first-child) {border-top:1px solid var(--border-light); margin-top:5px}
+.workbench-tools .workbench-trigger > .menu-cue {position:absolute; width:13px; height:13px; inset-inline-end:5px; top:22%; opacity:.84}
+.workbench-platforms .workbench-trigger[aria-expanded=true] .menu-cue {transform:rotate(180deg)}
+.workbench-tools .workbench-trigger[aria-expanded=true] .menu-cue {transform:rotate(90deg)}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-reduced-motion=true]) .workbench-trigger .menu-cue {transition:transform .2s}
+  html:not([data-reduced-motion=true]) .workbench-choices button > span {transition:translate .17s}
+  html:not([data-reduced-motion=true]) .workbench-choices button:is(:hover,:focus-visible) > span:nth-child(2) {translate:3px 0}
+}

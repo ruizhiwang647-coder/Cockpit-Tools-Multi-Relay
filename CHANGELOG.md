@@ -10,6 +10,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.6.1] - 2027-01-01
+
+### Changed
+
+- Filter quick navigation by actions, platforms or relays. Search familiar aliases, change scope from the keyboard, or return to all results after an empty search.
+- Search platform and tool menus. Account and session tools support keyboard navigation, focus restoration on Escape and outside dismissal.
+- Restored previous and next relay actions and search for short relay lists. Use the ellipsis, right-click or Shift+F10 for current relay actions. Deleting still requires confirmation.
+- Split key management into details, usage and integrations. Keep the settings search term when following suggestions across sections.
+- Fixed the alignment of provider details.
+
 ## [1.6.0] - 2026-12-31
 
 ### Added

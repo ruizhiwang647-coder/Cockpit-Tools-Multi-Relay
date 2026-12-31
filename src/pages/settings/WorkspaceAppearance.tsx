@@ -28,7 +28,7 @@ export function WorkspaceAppearance() {
   };
 
   return <section className="settings-group workspace-appearance">
-    <div className="settings-row">
+    <div className="settings-row" data-search-label={t('settings.general.sideNavLayout')}>
       <div className="row-label">
         <div className="row-title" id={id}>{zh ? '导航布局' : 'Navigation'}</div>
         <div className="row-desc">{labels[layout]}</div>

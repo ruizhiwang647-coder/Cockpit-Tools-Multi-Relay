@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { ask } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Activity, CheckCircle2, FileInput, Globe2, Network, Pencil, Plus, Trash2, UserRound, X, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, Activity, CheckCircle2, Ellipsis, FileInput, Globe2, Network, Pencil, Plus, Trash2, UserRound, X, Search } from 'lucide-react';
+import { containsWithScrollbar } from '../../utils/scrollbarContainment';
 import { matchingSites, maskedSuffix, mergeRelay, type MergeChoice } from './relayWorkspace';
 import { selectCodexDestination, selectProviderDestination } from '../layout/relayNavigation';
 import { updateApiKeyFunVault, type ApiKeyFunVaultData } from '../../services/apiKeyFunVault';
@@ -36,6 +37,13 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
   const [dirty, setDirty] = useState(false);
   const ui = (key: string) => t('apiKeyFun.relayUI.' + key);
   const dialog = useRef<HTMLDialogElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [focusStation, setFocusStation] = useState(false);
   const [editor, setEditor] = useState<Mode | null>(null);
   const [draft, setDraft] = useState(makeDraft);
   const [text, setText] = useState('');
@@ -83,12 +91,18 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
     }
   };
 
-  const selectRelay = (id: string) => void run(() => updateApiKeyFunVault(data => {
-    if (id !== BUILTIN_RELAY_ID && !data.relays.some(item => item.id === id)) throw new Error('relay_missing');
-    return id === relay?.id ? data : { ...data, activeRelayId: id };
-  }));
+  function selectRelay(id: string) {
+    if (busy || !vault) return;
+    setFocusStation(true);
+    if (id === relay?.id) return;
+    void run(() => updateApiKeyFunVault(data => {
+      if (id !== BUILTIN_RELAY_ID && !data.relays.some(item => item.id === id)) throw new Error('relay_missing');
+      return { ...data, activeRelayId: id };
+    }));
+  }
 
   const removeRelay = () => void run(async () => {
+    setFocusStation(true);
     if (!relay || !custom || !await ask(t('apiKeyFun.relays.deleteConfirm', { name: relay.name }), {
       title: t('apiKeyFun.relays.delete'), kind: 'warning',
     })) return;
@@ -177,10 +191,51 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
 
   const [query, setQuery] = useState('');
   const stations = options.filter(site => (site.name + ' ' + site.baseUrl).toLowerCase().includes(query.trim().toLowerCase()));
+  const currentIndex = options.findIndex(site => site.id === relay?.id);
+  const menuLabel = tx('中转站操作', 'Relay actions') + ' · ' + relay?.name;
   useEffect(() => {
     setQuery('');
-    requestAnimationFrame(() => document.querySelector('.relay-stops [aria-pressed=true]')?.scrollIntoView({block:'nearest'}));
+    setMenuOpen(false);
+    const frame = requestAnimationFrame(() => list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'}));
+    return () => cancelAnimationFrame(frame);
   }, [relay?.id]);
+  useLayoutEffect(() => {
+    if (!focusStation || busy || editor) return;
+    const active = list.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+    if (relay && !active && query) { setQuery(''); return; }
+    (active ?? addButton.current)?.focus();
+    setFocusStation(false);
+  }, [focusStation, busy, editor, relay, query]);
+
+  function closeMenu() {
+    setMenuOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  useLayoutEffect(() => {
+    const panel = menu.current;
+    const button = trigger.current;
+    if (!menuOpen || !panel || !button) return;
+    const position = () => {
+      const rect = button.getBoundingClientRect();
+      panel.style.left = Math.max(8, Math.min(rect.right + 6, window.innerWidth - panel.offsetWidth - 8)) + 'px';
+      panel.style.top = Math.max(8, Math.min(rect.top, window.innerHeight - panel.offsetHeight - 8)) + 'px';
+    };
+    position();
+    panel.querySelector('button')?.focus({ preventScroll: true });
+    const dismiss = (event: Event) => {
+      const target = event.target as Node;
+      if (!button.contains(target) && !containsWithScrollbar(panel, target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    window.addEventListener('resize', position);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      window.removeEventListener('resize', position);
+    };
+  }, [menuOpen]);
 
   function goToAccounts(providers = false) {
     if (providers && relay) selectProviderDestination(relay.baseUrl);
@@ -195,28 +250,92 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
         <span className="relay-counter">{String(options.length).padStart(2,'0')}</span>
         <button className="apikey-fun-icon-button" title={ui('import')} aria-label={ui('import')}
           disabled={!vault || busy} onClick={() => open('import')}><FileInput size={17}/></button>
-        <button className="apikey-fun-icon-button" title={t('apiKeyFun.relays.add')} aria-label={t('apiKeyFun.relays.add')}
+        <button ref={addButton} className="apikey-fun-icon-button" title={t('apiKeyFun.relays.add')} aria-label={t('apiKeyFun.relays.add')}
           disabled={!vault || busy} onClick={() => open('add')}><Plus size={18}/></button>
       </div>
-      {(options.length > 3 || query) && <label className="relay-search">
+      {options.length > 0 && <label className="relay-search">
         <Search size={15}/>
         <input type="search" aria-label={ui('findSite')} placeholder={ui('findSite')} value={query}
+          onKeyDown={event => {
+            if (event.nativeEvent.isComposing || !stations.length) return;
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              list.current?.querySelector<HTMLButtonElement>('[aria-pressed]')?.focus();
+            }
+            if (event.key === 'Enter') selectRelay(stations[0].id);
+          }}
           onChange={event => setQuery(event.target.value)}/>
       </label>}
-      <div className="relay-stops">
+      <div className="relay-stops" ref={list} onScroll={() => { if (menuOpen) closeMenu(); }}
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing || busy) return;
+          if (menuOpen && event.key === 'Tab') {
+            setMenuOpen(false);
+          } else if (menuOpen && event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            closeMenu();
+          } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+            event.preventDefault();
+            if (!menuOpen && event.target === trigger.current) { setMenuOpen(true); return; }
+            const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(
+              menuOpen ? '[role=menuitem]' : '[aria-pressed]'));
+            const current = buttons.indexOf(event.target as HTMLButtonElement);
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+              : (current + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+            buttons[next]?.focus();
+          }
+        }}>
         {stations.map((site, index) => {
           const active = site.id === relay?.id;
           const Icon = index % 2 ? Network : Globe2;
-          return <div key={site.id} className="relay-stop" data-tone={index % 3}>
+          return <div key={site.id} className="relay-stop" data-tone={index % 3}
+            onContextMenu={event => {
+              if (!active || busy || menuOpen) return;
+              event.preventDefault();
+              setMenuOpen(true);
+            }}
+            onKeyDown={event => {
+              if (active && (event.key === 'ContextMenu' || event.shiftKey && event.key === 'F10')) {
+                event.preventDefault();
+                setMenuOpen(true);
+              }
+            }}>
             <button type="button" title={site.baseUrl} aria-pressed={active} disabled={!vault || busy}
+              aria-keyshortcuts={active ? 'Shift+F10' : undefined}
               onClick={() => selectRelay(site.id)}>
               <Icon size={18}/>
               <span><b>{site.name}</b><small>{site.baseUrl.replace(/^https?:\/\//i, '')}</small></span>
-              {active && !custom && <ChevronRight size={15}/>}
             </button>
-            {active && custom && <button className="apikey-fun-icon-button" disabled={busy}
-              title={t('apiKeyFun.relays.edit')} aria-label={t('apiKeyFun.relays.edit')}
-              onClick={() => open('edit')}><Pencil size={15}/></button>}
+            {active && <button ref={trigger} type="button" className="apikey-fun-icon-button" disabled={busy}
+              title={menuLabel + ' (Shift+F10)'} aria-label={menuLabel} aria-haspopup="menu"
+              aria-expanded={menuOpen} aria-controls={menuOpen ? menuId : undefined}
+              onClick={() => setMenuOpen(value => !value)}><Ellipsis size={17}/></button>}
+            {active && menuOpen && <div id={menuId} ref={menu} className="relay-site-menu"
+              role="menu" aria-label={menuLabel} onClick={event => {
+                if ((event.target as Element).closest('button')) closeMenu();
+              }}>
+              <p><b>{site.name}</b><small>{site.baseUrl}</small></p>
+              {options.length > 1 && <>
+                <button type="button" role="menuitem" tabIndex={-1}
+                  onClick={() => selectRelay(options[(currentIndex - 1 + options.length) % options.length].id)}>
+                  <ArrowUp size={15}/>{ui('previousRelay')}
+                </button>
+                <button type="button" role="menuitem" tabIndex={-1}
+                  onClick={() => selectRelay(options[(currentIndex + 1) % options.length].id)}>
+                  <ArrowDown size={15}/>{ui('nextRelay')}
+                </button>
+              </>}
+              {custom && <button type="button" role="menuitem" tabIndex={-1} onClick={() => open('edit')}>
+                <Pencil size={15}/>{t('apiKeyFun.relays.edit')}
+              </button>}
+              <button type="button" role="menuitem" tabIndex={-1} onClick={() => goToAccounts(true)}>
+                <Network size={15}/>{tx('查看模型供应商', 'View model provider')}
+              </button>
+              {custom && <button type="button" role="menuitem" tabIndex={-1} onClick={removeRelay} className="relay-site-remove">
+                <Trash2 size={15}/>{t('apiKeyFun.relays.delete')}
+              </button>}
+            </div>}
           </div>;
         })}
         {!stations.length && query && <p>{ui('noMatch')}</p>}
@@ -304,14 +423,6 @@ export function ApiRelayPicker({ vault, relay, options }: Props) {
             </div>
             {locked && <p>{t('apiKeyFun.relays.endpointsLocked')}</p>}
           </details>}
-          {editing && <div className="relay-heading">
-            <button type="button" className="btn" disabled={busy || dirty} onClick={() => { open(null); goToAccounts(true); }}>
-              {tx('查看模型供应商', 'View model provider')}
-            </button>
-            <button type="button" className="btn btn-danger" disabled={busy} onClick={removeRelay}>
-              <Trash2 size={15}/>{t('apiKeyFun.relays.delete')}
-            </button>
-          </div>}
         </>}
         {check && <div className="relay-result ok" role="status"><CheckCircle2 size={15} />
           HTTP {check.status} · {check.latencyMs} ms · {t('apiKeyFun.models.count', { count: check.models.length })}

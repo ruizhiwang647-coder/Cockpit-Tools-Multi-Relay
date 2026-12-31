@@ -7,6 +7,7 @@ import { usePrivacyMode } from '../../hooks/usePrivacyMode';
 import { maskSensitiveValue } from '../../utils/privacy';
 import { subscribeApiKeyFunVault } from '../../services/apiKeyFunVault';
 import { relaySearchIndex, selectRelayDestination, type RelaySearchItem } from './relayNavigation';
+import { matchNavigation, type NavigationGroup } from './navigationSearch';
 import './QuickNavigation.css';
 
 export interface Destination {
@@ -15,6 +16,7 @@ export interface Destination {
   icon: ReactNode;
   note?: string;
   keywords?: string;
+  group?: NavigationGroup;
   open: () => void;
 }
 
@@ -43,6 +45,13 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
+  const [group, setGroup] = useState<NavigationGroup>();
+  const categories = [
+    { id: undefined, label: zh ? '全部' : 'All' },
+    { id: 'tools', label: zh ? '功能' : 'Actions' },
+    { id: 'platforms', label: zh ? '平台' : 'Platforms' },
+    ...(includeRelays ? [{ id: 'relays' as const, label: t('nav.apiRelay') }] : []),
+  ] as const;
   const shortcut = /mac/i.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   const label = t('nav.quickJump');
   const term = query.trim().toLowerCase();
@@ -51,6 +60,7 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
     : t('nav.findPage');
   const relayItems: Destination[] = !includeRelays ? [] : relays.map((target, i) => ({
     id: 'jump-relay-' + i,
+    group: 'relays',
     icon: target.keyId ? <KeyRound /> : <Network />,
     label: target.label,
     note: target.note || t('nav.apiRelay'),
@@ -60,11 +70,13 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
       onOpenRelay?.();
     },
   }));
-  const tokens = term.split(/\s+/);
-  const results = [...destinations, ...relayItems].filter(item => {
-    const text = [item.label, item.keywords, item.note].join(' ').toLowerCase();
-    return tokens.every(token => text.includes(token));
-  });
+  const results = matchNavigation([...destinations, ...relayItems], term, group);
+  function selectGroup(value?: NavigationGroup) {
+    setGroup(value);
+    setIndex(0);
+    document.getElementById(listId)?.scrollTo(0, 0);
+    input.current?.focus();
+  }
   const active = Math.min(index, results.length - 1);
 
   function show() {
@@ -107,7 +119,7 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
     </button>
     {createPortal(
       <dialog className="quick-jump" ref={dialog} aria-label={label}
-        onClose={() => { setQuery(''); setIndex(0); setVisible(false); setRelays([]); }}
+        onClose={() => { setQuery(''); setIndex(0); setVisible(false); setRelays([]); setGroup(undefined); }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="quick-jump-input">
           <Search size={18} />
@@ -117,7 +129,16 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
             aria-activedescendant={active >= 0 ? listId + '-' + active : undefined}
             onChange={event => { setQuery(event.target.value); setIndex(0); }}
             onKeyDown={event => {
-              if (event.nativeEvent.isComposing || !results.length) return;
+              if (event.nativeEvent.isComposing) return;
+              if ((event.ctrlKey || event.metaKey) && /^[1-4]$/.test(event.key)) {
+                const category = categories[Number(event.key) - 1];
+                if (category) {
+                  event.preventDefault();
+                  selectGroup(category.id);
+                }
+                return;
+              }
+              if (!results.length) return;
               if (event.key === 'Enter') {
                 event.preventDefault();
                 if (!event.repeat) choose(results[active]);
@@ -132,6 +153,15 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
             }} />
           <button type="button" aria-label={t('common.close')} onClick={() => dialog.current?.close()}>Esc</button>
         </div>
+        <div className="jump-scopes" role="group" aria-label={zh ? '搜索范围' : 'Search scope'}>
+          {categories.map((category, i) => <button key={category.id ?? 'all'} type="button"
+            aria-pressed={group === category.id}
+            title={category.label + ' · ' + shortcut.replace('K', String(i + 1))}
+            onClick={() => selectGroup(category.id)}>
+            {category.label}
+          </button>)}
+          <small aria-live="polite">{zh ? results.length + ' 项' : results.length + ' results'}</small>
+        </div>
         <div className="quick-jump-list" id={listId} role="listbox" aria-label={label}>
           {results.map((item, i) => (
             <div key={item.id} role="option" id={listId + '-' + i} aria-selected={i === active}
@@ -140,7 +170,12 @@ export function QuickNavigation({ expanded, destinations, onOpenRelay }: QuickNa
             </div>
           ))}
         </div>
-        {!results.length && <p role="status">{t('apiKeyFun.relayUI.noMatch')}</p>}
+        {!results.length && <div className="jump-empty" role="status">
+          {t('apiKeyFun.relayUI.noMatch')}
+          <button type="button" onClick={() => { if (!group) setQuery(''); selectGroup(); }}>
+            {group ? (zh ? '在全部中搜索' : 'Search all') : (zh ? '清空搜索' : 'Clear search')}
+          </button>
+        </div>}
         {includeRelays && <div className="quick-jump-guide">
           <span>{zh ? '仅定位配置，不切换账号' : 'Opens the selected view without switching accounts'}</span>
           <kbd>↑ ↓</kbd><kbd>Enter</kbd>

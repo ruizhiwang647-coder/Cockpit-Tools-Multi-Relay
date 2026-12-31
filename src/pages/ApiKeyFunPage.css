@@ -347,3 +347,27 @@
 .relay-merge { display:grid; gap:10px; padding:14px; border-radius:8px; background:var(--primary-light); }
 .relay-dialog .relay-error,.relay-error { color:var(--text-negative); }
 .relay-welcome { justify-content:center; overflow:auto; padding:20px; }
+
+.relay-detail .key-sections {display:flex; align-items:stretch; gap:4px; padding:4px; background:var(--bg-tertiary); border-radius:12px}
+.key-sections button {
+  display:flex; justify-content:center; align-items:center; gap:6px; padding:8px; flex:1; min-width:0; min-height:36px;
+  font:550 13px/1.4 var(--font-sans); border:none; border-radius:9px; color:var(--text-secondary); background:none; cursor:pointer;
+}
+.key-sections button[aria-pressed=true] {color:var(--primary); background:var(--bg-card); box-shadow:var(--shadow-sm)}
+.key-sections button:hover {color:var(--primary)}
+.key-sections button:focus-visible {outline:2px solid var(--primary)}
+.key-manager .key-alias-editor { align-items:flex-end; flex-wrap:wrap; }
+.key-alias-editor label { display:grid; gap:6px; flex:1 1 144px; min-width:0; }
+.key-alias-editor label span { font-size:12px; color:var(--text-secondary); }
+.key-alias-editor label input { width:100%; min-width:0; }
+.key-alias-editor .btn { flex:0 0 auto; min-height:36px; }
+.key-manager .relay-heading h2 {font-size:17px; min-width:0; margin:0; overflow-wrap:anywhere}
+.key-manager .relay-heading .apikey-fun-icon-button {flex:none}
+.key-section-content {display:grid; gap:14px; grid-template-columns:minmax(0,1fr)}
+.key-section-content .relay-clients,.key-section-content .apikey-fun-target-actions {display:grid; gap:10px; grid-template-columns:minmax(0,1fr)}
+.key-section-content .relay-clients .btn {min-height:38px;justify-content:center;width:100%;margin:0}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-reduced-motion=true]) .key-section-content {animation:key-content-in .16s ease-out}
+  html:not([data-reduced-motion=true]) .key-sections button {transition:background .16s,color .16s}
+}
+@keyframes key-content-in {from{opacity:0;transform:translateY(4px)}}

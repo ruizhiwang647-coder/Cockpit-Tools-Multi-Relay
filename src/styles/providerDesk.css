@@ -37,16 +37,17 @@
   .codex-accounts-page .codex-provider-grid:not(.compact) { grid-template-columns:minmax(0,1fr); gap:14px; }
   html .codex-accounts-page .codex-provider-grid:not(.compact) .codex-provider-card {
     display:grid; grid-template-columns:minmax(180px,1fr) minmax(210px,1.22fr) minmax(232px,.95fr);
-    grid-template-areas:"identity key launch" "address model launch" "link model launch";
+    grid-template-areas:"identity key launch" "address model launch" "link connection launch";
     min-height:0; align-items:center; border-radius:24px; gap:7px 24px; padding:16px 20px;
     border-inline-start:5px solid var(--band);
   }
   .codex-provider-grid:not(.compact) .codex-provider-card > .card-top { grid-area:identity; min-width:0; }
   .codex-provider-grid:not(.compact) .codex-provider-card > .card-top::after { display:none; }
-  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(2) { grid-area:key; }
-  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(3) { grid-area:link; }
-  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(4) { grid-area:model; }
-  .codex-provider-grid:not(.compact) .codex-provider-card > .account-sub-line:nth-child(5) { grid-area:address; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-provider-key-row { grid-area:key; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-oauth-binding-line { grid-area:link; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-provider-model-row { grid-area:model; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-provider-address-row { grid-area:address; }
+  .codex-provider-grid:not(.compact) .codex-provider-card > .codex-provider-connection { grid-area:connection; }
   .codex-provider-grid:not(.compact) .codex-provider-card > .codex-quota-section { grid-column:1/-1; }
   .codex-provider-grid:not(.compact) .codex-provider-card > .codex-card-bottom {
     grid-area:launch; margin:0; gap:12px 5px; border-inline-start:1px solid var(--border);

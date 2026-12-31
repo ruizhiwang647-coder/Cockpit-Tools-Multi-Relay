@@ -7,8 +7,7 @@
   padding: clamp(12px, 1.5vw, 20px);
 }
 .session-workflow-title,
-.session-finder-scope,
-.session-maintenance-tools {
+.session-finder-scope {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -19,8 +18,7 @@
 .session-finder .btn,
 .codex-workflow .codex-history-diff button { min-height: 36px; }
 .session-workflow-title [aria-expanded=true],
-.codex-workflow .is-maintenance [aria-expanded=true],
-.codex-account-batch [aria-expanded=true] {
+.codex-tool-menu .btn.btn-secondary[aria-expanded=true] {
   background: var(--primary-light);
   color: var(--primary);
   border-color: var(--primary);
@@ -58,7 +56,45 @@
 .codex-workflow .codex-history-diff { padding: 10px 12px; border-radius: 12px; }
 .codex-workflow .codex-history-diff button[aria-pressed=true] { background: var(--action); color: var(--action-ink); }
 .codex-workflow .codex-history-diff div { max-height: 132px; overflow: auto; }
-.session-maintenance-tools { order: 2; width: 100%; }
+.codex-tool-menu { position: relative; display: inline-flex; max-width: 100%; }
+.codex-tool-menu > .btn { min-height: 36px; gap: 6px; }
+.codex-tool-panel {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(180px, calc(100vw - 20px));
+  max-width: min(330px, calc(100vw - 20px));
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-lg);
+}
+.codex-tool-menu .codex-tool-panel .btn {
+  flex: none;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 36px;
+  padding: 7px 10px;
+  white-space: normal;
+  text-align: start;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-primary);
+  gap: 8px;
+}
+.codex-tool-menu .codex-tool-panel .btn > span { white-space: normal; overflow-wrap: anywhere; }
+.codex-tool-menu .codex-tool-panel .btn.btn-danger { color: var(--danger, #d94747); }
+.codex-tool-menu .codex-tool-panel .btn:is(:hover,:focus-visible):not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+.codex-tool-menu .codex-tool-panel .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .codex-copy-preview {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -305,15 +341,13 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .session-finder, .session-maintenance-tools,
+  .session-finder, .codex-tool-panel,
   .codex-compact-connection[open] > div, .codex-copy-preview, .codex-switch-impact {
     animation: codex-disclose-workflow 170ms ease-out;
   }
-  .session-maintenance-caret, .codex-compact-connection summary svg,
-  .codex-account-batch button[aria-expanded] svg { transition: transform 160ms ease; }
+  .codex-tool-caret, .codex-compact-connection summary svg { transition: transform 160ms ease; }
 }
-[aria-expanded=true] .session-maintenance-caret,
-.codex-account-batch button[aria-expanded=true] svg { transform: rotate(180deg); }
+[aria-expanded=true] .codex-tool-caret { transform: rotate(180deg); }
 .codex-compact-connection[open] summary svg { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) {
   .codex-accounts-page .codex-compact-list .codex-compact-row { transition: none; }

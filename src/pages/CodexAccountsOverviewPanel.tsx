@@ -3,6 +3,7 @@ import { AccountOverviewToolbar } from '../components/AccountOverviewToolbar';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
 import { Fragment, useEffect, useRef, useState } from "react";
 import { CodexResetHistory } from '../components/codex/CodexResetHistory';
+import { CodexToolMenu } from '../components/codex/CodexToolMenu';
 import { CodexResetCreditPicker, CodexResetCreditTarget } from '../components/codex/CodexResetCreditPicker';
 import { createPortal } from "react-dom";
 import { useModalScrollLock } from "../hooks/useModalScrollLock";
@@ -400,6 +401,16 @@ export function CodexAccountsOverviewPanel(
   const { i18n } = useTranslation();
   const zh = i18n.language.startsWith('zh');
   const [showTools, setShowTools] = useState(false);
+  const pelicanButton = (
+    <button type="button" className="btn btn-secondary" onClick={() => useCodexPelicanStore.getState().open([...selected])}>
+      <Play size={14} /><span>{t('pelican.title')}</span>
+    </button>
+  );
+  const toolHint = [
+    !selected.size && t('pelican.title'), t('common.recycleBin.title'),
+    hasDetectableFullQuotaWakeupAccounts && t('codex.wakeup.fullQuotaAction'),
+    errorAccountIds.length > 0 && t('messages.cleanErrorAccountsAction'),
+  ].filter(Boolean).join(zh ? '、' : ' · ');
   return (
         <>
           {recycleBinOpen && <AccountRecycleBinModal
@@ -750,41 +761,34 @@ export function CodexAccountsOverviewPanel(
               </div>
 
               <div className="codex-overview-selection-actions codex-account-batch">
-                <button type="button" className="btn btn-secondary" aria-expanded={showTools}
-                  onClick={() => setShowTools(open => !open)}>
-                  {zh ? '账号工具' : 'Account tools'}<ChevronDown size={14} />
-                </button>
-                {(showTools || selected.size > 0) && <button type="button" className="btn btn-secondary" onClick={() => useCodexPelicanStore.getState().open([...selected])}>
-                  <Play size={14} /><span>{t('pelican.title')}</span>
-                </button>}
-                {showTools && recycleBinButton}
-                {showTools && hasDetectableFullQuotaWakeupAccounts && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary codex-overview-full-quota-wakeup-btn"
-                    onClick={openFullQuotaWakeupTestModal}
-                    title={t(
-                      "codex.wakeup.fullQuotaActionTitle",
-                      "打开账号唤醒测试，账号默认按 5h 额度从高到低排序。",
-                    )}
-                  >
-                    <Power size={14} />
-                    <span>
-                      {t("codex.wakeup.fullQuotaAction", "唤醒账号")}
-                    </span>
-                  </button>
-                )}
-                {showTools && errorAccountIds.length > 0 && (
-                  <button
-                    className="btn btn-danger icon-only codex-overview-clear-error-btn"
-                    onClick={handleClearErrorAccounts}
-                    title={`${t("messages.cleanErrorAccountsAction", "清理 ERROR 账号")} (${errorAccountIds.length})`}
-                  >
-                    <CircleAlert size={14} />
-                  </button>
-                )}
+                <CodexToolMenu label={zh ? '账号工具' : 'Account tools'} hint={toolHint}
+                  open={showTools} onOpenChange={setShowTools}>
+                  {!selected.size && pelicanButton}
+                  {recycleBinButton}
+                  {hasDetectableFullQuotaWakeupAccounts && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary codex-overview-full-quota-wakeup-btn"
+                      onClick={openFullQuotaWakeupTestModal}
+                      title={t(
+                        "codex.wakeup.fullQuotaActionTitle",
+                        "打开账号唤醒测试，账号默认按 5h 额度从高到低排序。",
+                      )}
+                    >
+                      <Power size={14} />
+                      <span>{t("codex.wakeup.fullQuotaAction", "唤醒账号")}</span>
+                    </button>
+                  )}
+                  {errorAccountIds.length > 0 && (
+                    <button type="button" className="btn btn-danger" onClick={handleClearErrorAccounts}>
+                      <CircleAlert size={14} />
+                      <span>{t("messages.cleanErrorAccountsAction", "清理 ERROR 账号")} ({errorAccountIds.length})</span>
+                    </button>
+                  )}
+                </CodexToolMenu>
                 {selected.size > 0 && (
                   <>
+                    {pelicanButton}
                     <button
                       className="btn btn-secondary icon-only"
                       onClick={() => setShowAddToCodexGroupModal(true)}

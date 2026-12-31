@@ -115,7 +115,7 @@ export function SettingsPageView(props: SettingsPageViewProps) {
             </button>
           ))}
         </div>
-        <FindSetting key={activeTab} />
+        <FindSetting activeTab={activeTab} tabs={tabs} onChangeTab={setActiveTab} />
         {!appUpdatesEnabled && activeTab !== 'about' &&
           <button type="button" className="preference-version" onClick={openReleaseCenter}>
             <Download size={16}/><span>{t('settings.about.checkUpdate')}</span><small>{appVersion}</small>

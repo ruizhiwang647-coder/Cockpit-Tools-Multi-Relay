@@ -62,6 +62,19 @@ html[data-theme=dark] .apikey-fun-page { --relay-accent:#98ffdf; --relay-tint:#1
   position:absolute; inset-inline-end:3px; top:calc(50% - 18px);
   justify-content:center; color:var(--relay-accent);
 }
+.relay-site-menu {
+  position:fixed; z-index:100; width:min(240px,100vw - 16px); max-height:calc(100vh - 16px);
+  overflow:auto; padding:6px; border:1px solid var(--border); border-radius:12px;
+  background:var(--bg-card); color:var(--text-primary); box-shadow:var(--shadow-xl);
+}
+.apikey-fun-page .relay-site-menu p {
+  display:grid; gap:4px; padding:7px 10px 10px; margin-bottom:4px; border-bottom:1px solid var(--border);
+}
+.relay-site-menu :is(b,small) { overflow-wrap:anywhere; }
+.apikey-fun-page .relay-site-menu button {
+  width:100%; font-size:13px; min-height:36px; padding:7px 10px; border-radius:7px;
+}
+.apikey-fun-page .relay-site-menu .relay-site-remove { color:var(--text-negative); }
 .relay-stop > button:first-child > svg:first-child, .relay-commit > svg {
   width:38px; height:38px; padding:10px; flex:none; border-radius:11px;
   color:var(--relay-accent); background:color-mix(in srgb,var(--relay-accent) 10%,transparent);

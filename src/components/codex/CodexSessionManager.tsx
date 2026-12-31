@@ -10,6 +10,7 @@ import { SingleSelectDropdown, type SingleSelectOption } from '../SingleSelectDr
 import { useEscClose, useEscCloseTopmost } from '../../hooks/useEscClose';
 import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
 import { CodexSessionFinder } from './CodexSessionFinder';
+import { CodexToolMenu } from './CodexToolMenu';
 import { describeSessionCopy } from './sessionDiagnostics';
 import './CodexWorkflows.css';
 import type {
@@ -1743,7 +1744,6 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
         onTools={() => {
           setShowMaintenance(true);
           setShowFinder(false);
-          requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.session-maintenance-tools button:not(:disabled)')?.focus());
         }}
       />}
       <CodexSessionUsageSummary onOpenDetail={() => setSessionView('usage')} />
@@ -1802,12 +1802,10 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
         </div>
         <div className="codex-session-manager__actions">
           <div className="codex-session-manager__action-group is-maintenance">
-            <button type="button" className="btn btn-secondary codex-session-manager__action-button"
-              aria-expanded={showMaintenance} onClick={() => setShowMaintenance(!showMaintenance)}>
-              <Wrench size={15} />{isZh ? '维护工具' : 'Maintenance'}
-              <ChevronDown className="session-maintenance-caret" size={14} />
-            </button>
-            {showMaintenance && <div className="session-maintenance-tools">
+            <CodexToolMenu label={isZh ? '维护工具' : 'Maintenance'} icon={<Wrench size={15} />}
+              hint={['syncSessions', 'importSessions', 'repairVisibility', 'repairIndex', 'trash']
+                .map(key => t('codex.sessionManager.actions.' + key)).join(isZh ? '、' : ' · ')}
+              open={showMaintenance} onOpenChange={setShowMaintenance}>
               <button
                 className="btn btn-secondary codex-session-manager__action-button"
                 type="button"
@@ -1858,7 +1856,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
                 <Trash2 size={14} />
                 {t('codex.sessionManager.actions.trash', '废纸篓')}
               </button>
-            </div>}
+            </CodexToolMenu>
             <button
               className="btn btn-secondary codex-session-manager__action-button"
               type="button"
